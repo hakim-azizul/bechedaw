@@ -1,0 +1,106 @@
+Purpose: Define checkout, order listing, fulfillment, cancellation, refund requests, and receipt endpoints.
+
+# Order endpoints
+
+> Flow details: [payment-flow.md](payment-flow.md). Admin order endpoints `API-ORDER-10/11` are in [admin.md](admin.md).
+
+## API-ORDER-01 — `POST /api/orders/checkout`
+
+| Item | Detail |
+|---|---|
+| Auth | Bearer + DB user, `requireNotBanned`; buyer (User or Seller-as-buyer) |
+| Request | `{ "listingId", "shippingAddress", "buyerContact": { "name", "phone" } }` |
+| Validation | Own-listing guard, listing approved/not banned/not deleted, atomic reservation filter, no client price (Q-45/Q-06) |
+| Success | `201 { "orderId", "checkoutUrl", "expiresAt" }`; order `pending`/`unpaid`, snapshot, Stripe session 30 min |
+| Errors | `409 ERR_ORDER_NOT_PURCHASABLE`, `422 ERR_VALIDATION` |
+| FR · BR | FR-ORDER-01, FR-ORDER-02, FR-ORDER-10, FR-PAY-01 · BR-ORDER-01, BR-ORDER-03, BR-ORDER-06 |
+
+## API-ORDER-02 — `GET /api/orders/mine`
+
+| Item | Detail |
+|---|---|
+| Auth | Bearer + DB user (buyer view, including Seller-as-buyer) |
+| Request | `?status&page&limit` |
+| Success | `200` paginated orders with id, listing title (snapshot), amount, payment status, order status |
+| Errors | `401` |
+| FR · BR | FR-ORDER-03 · BR-AUTH-06 |
+
+## API-ORDER-03 — `GET /api/orders/:id`
+
+| Item | Detail |
+|---|---|
+| Auth | Owner (`buyerId`/`sellerId`) or Admin |
+| Request | `:id` |
+| Success | `200 { "order", "timeline": [{ status, at, byRole, byUserId }], "sellerInfo", "snapshot" }`; triggers lazy stale cancel (Q-39) |
+| Errors | `403 ERR_NOT_OWNER`, `404` |
+| FR · BR | FR-ORDER-04, FR-ORDER-11 · BR-ORDER-05, BR-ORDER-07 |
+
+## API-ORDER-04 — `POST /api/orders/:id/cancel`
+
+| Item | Detail |
+|---|---|
+| Auth | Buyer owner |
+| Request | none; client confirmation dialog required |
+| Validation | No paid payment; expire Stripe session, release reservation, timeline entry (Q-50) |
+| Success | `200 { "status": "cancelled" }` |
+| Errors | `409 ERR_ORDER_PAID`, `403` |
+| FR · BR | FR-ORDER-07, FR-PAY-11 · BR-ORDER-04, BR-ORDER-07 |
+
+## API-ORDER-05 — `POST /api/orders/:id/mark-shipped`
+
+| Item | Detail |
+|---|---|
+| Auth | Seller owner of the listing |
+| Request | none |
+| Validation | `status=confirmed`; `refundRequest.status != pending` (`409`, Q-53) |
+| Success | `200 { "status": "shipped" }`; timeline entry with `byRole=seller` |
+| Errors | `409 ERR_REFUND_PENDING`, `409 ERR_INVALID_STATUS`, `403` |
+| FR · BR | FR-ORDER-05, FR-ORDER-14 · BR-ORDER-05, BR-ORDER-08 |
+
+## API-ORDER-06 — `POST /api/orders/:id/mark-delivered`
+
+| Item | Detail |
+|---|---|
+| Auth | Buyer owner or Seller owner |
+| Request | none |
+| Validation | `status=shipped`; `refundRequest.status != pending`; sets `deliveredBy`, `deliveredAt` (Q-16/Q-53) |
+| Success | `200 { "status": "delivered", "deliveredBy" }` |
+| Errors | `409 ERR_REFUND_PENDING`, `409 ERR_INVALID_STATUS` |
+| FR · BR | FR-ORDER-06, FR-ORDER-14 · BR-ORDER-05, BR-ORDER-08 |
+
+## API-ORDER-07 — `POST /api/orders/:id/refund-request`
+
+| Item | Detail |
+|---|---|
+| Auth | Buyer owner |
+| Request | `{ "reason": string }` |
+| Validation | Paid order; no existing request; before `delivered` or `deliveredBy=seller` within 3 days; `status=pending` |
+| Success | `201 { "refundRequest": { "status": "pending", ... } }` |
+| Errors | `409 ERR_REFUND_EXISTS`, `409 ERR_REFUND_WINDOW_CLOSED`, `403` |
+| FR · BR | FR-ORDER-08, FR-ORDER-12 · BR-PAY-06, BR-ORDER-08 |
+
+## API-ORDER-08 — `GET /api/orders/sales`
+
+| Item | Detail |
+|---|---|
+| Auth | `requireApprovedSeller` |
+| Request | `?status&page&limit` |
+| Success | `200` paginated orders where `sellerId` = caller; buyer info from `buyerContact` (visible only here) |
+| Errors | `403` |
+| FR · BR | FR-ORDER-03 · BR-AUTH-06 |
+
+## API-ORDER-09 — `GET /api/orders/:id/receipt`
+
+| Item | Detail |
+|---|---|
+| Auth | Buyer owner or Admin |
+| Request | `:id`; `paymentStatus=paid` required |
+| Success | `200` receipt payload (PDF variant is optional OPT-03) |
+| Errors | `409 ERR_NOT_PAID`, `403` |
+| FR · BR | FR-ORDER-09 · BR-DATA-02 |
+
+## Related docs
+
+- [payment-flow.md](payment-flow.md)
+- [admin.md](admin.md)
+- [../database/collections/orders.md](../database/collections/orders.md)

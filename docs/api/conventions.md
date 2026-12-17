@@ -1,0 +1,72 @@
+Purpose: Define the API base URL, response envelope, error format, validation shape, pagination, and authentication header.
+
+# API conventions
+
+> Single source of truth for endpoints: [endpoints-index.md](endpoints-index.md). Enums: [`../domain/state-machines.md`](../domain/state-machines.md).
+
+## Base URL & auth
+
+| Item | Value |
+|---|---|
+| Base URL | `/api` (e.g. `https://api.bechedaw.com/api/listings`) |
+| Auth header | `Authorization: Bearer <JWT>` on protected routes |
+| Session | BetterAuth HTTP-only cookie accepted alongside bearer |
+| Content type | `application/json` except upload endpoints |
+
+## Success envelope
+
+```json
+{
+  "success": true,
+  "data": { "id": "507f1f77bcf86cd799439012" },
+  "meta": { "page": 1, "limit": 12, "total": 36, "totalPages": 3, "hasNext": true }
+}
+```
+
+`meta` is present only on paginated responses.
+
+## Error envelope
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "ERR_PAY_DUPLICATE",
+    "message": "A paid payment already exists for this order.",
+    "details": [{ "field": "orderId", "code": "DUPLICATE", "message": "..." }]
+  }
+}
+```
+
+Machine-readable codes: `ERR_AUTH_*`, `ERR_ROLE_*`, `ERR_VALIDATION`, `ERR_NOT_FOUND`, `ERR_CONFLICT`, `ERR_PAY_*`, `ERR_UPLOAD_*`, `ERR_AI_*`, `ERR_RATE_LIMIT`, `ERR_INTERNAL`.
+
+## Status code usage
+
+| Code | Use |
+|---|---|
+| `400` | Malformed request / invalid query parameter / regex escape failure |
+| `401` | Missing, expired, or invalid JWT; no session |
+| `403` | Role, approval, ban, or ownership check failed |
+| `404` | Resource does not exist or is not visible to caller |
+| `409` | Invariant conflict: duplicate review/payment/application, stale reservation, refund freeze, soft-delete guard |
+| `422` | Schema validation failure (field-level details in `error.details`) |
+| `429` | Rate limit exceeded on auth, checkout, AI, or upload |
+| `500` | Unexpected error; generic message, no stack trace |
+
+## Validation error shape
+
+`details[]` entries: `{ "field": "<dotted.path>", "code": "<MACHINE_CODE>", "message": "<human readable>" }`. Client and server share Zod schemas where practical.
+
+## Pagination
+
+`?page=1&limit=12`; `limit` max 50, default 12; response `meta` as above. Sort/pagination applied in MongoDB before the response (Challenge 2).
+
+## Search parameter contract (Q-57)
+
+`q` is escaped before building a case-insensitive `$regex` over `title` and `description` via `$or`; `location` is an escaped case-insensitive "contains" regex. Regex metacharacters in user input are escaped server-side.
+
+## Related docs
+
+- [endpoints-index.md](endpoints-index.md)
+- [middleware.md](middleware.md)
+- [listings.md](listings.md)

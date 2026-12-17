@@ -1,0 +1,65 @@
+Purpose: Define authentication endpoints and the BetterAuth JWKS route.
+
+# Auth endpoints
+
+> Conventions: [conventions.md](conventions.md). RBAC: [`../domain/roles-and-permissions.md`](../domain/roles-and-permissions.md).
+
+## API-AUTH-01 — `POST /api/auth/register`
+
+| Item | Detail |
+|---|---|
+| Auth | Public |
+| Request | `{ "name", "email", "password", "profileImage?", "intent": "buy" | "sell", "businessName?" }` — client sends **intent only**, never `role` (Q-30) |
+| Validation | Email unique (`409`); password min 6 with upper+lower (`422`); `intent` required; `businessName` required when `intent=sell` |
+| Success | `201 { "userId", "role", "sellerStatus", "session" }` — Buy → `(user, none)` active; Sell → `(seller, pending)` + application with `nidOrDocument=null` (Q-44) |
+| Errors | `409 ERR_EMAIL_EXISTS`, `422 ERR_VALIDATION`, `429 ERR_RATE_LIMIT` |
+| FR · BR | FR-AUTH-01, FR-AUTH-02, FR-AUTH-04, FR-AUTH-08 · BR-AUTH-01, BR-AUTH-02, BR-AUTH-03, BR-SELLER-01 |
+
+## API-AUTH-02 — `POST /api/auth/login`
+
+| Item | Detail |
+|---|---|
+| Auth | Public |
+| Request | `{ "email", "password" }` |
+| Validation | Both required; rate limited |
+| Success | `200 { "token", "user": { "role", "sellerStatus" } }`; BetterAuth session cookie set |
+| Errors | `401 ERR_INVALID_CREDENTIALS`, `429 ERR_RATE_LIMIT` |
+| FR · BR | FR-AUTH-03 · BR-AUTH-02 |
+
+## API-AUTH-03 — `POST /api/auth/logout`
+
+| Item | Detail |
+|---|---|
+| Auth | Bearer |
+| Request | none |
+| Success | `200 { "loggedOut": true }`; cookie cleared, session invalidated |
+| Errors | `401` |
+| FR · BR | FR-AUTH-03 |
+
+## API-AUTH-04 — `GET /api/auth/session`
+
+| Item | Detail |
+|---|---|
+| Auth | Bearer or session cookie |
+| Request | none |
+| Success | `200 { "user", "role", "sellerStatus", "isBanned" }` — used to rehydrate private routes on refresh |
+| Errors | `401 ERR_SESSION_EXPIRED` |
+| FR · BR | FR-AUTH-03, FR-AUTH-10 · BR-AUTH-04 |
+
+## API-AUTH-05 — `GET /api/auth/jwks`
+
+| Item | Detail |
+|---|---|
+| Auth | Public |
+| Request | none |
+| Success | `200` JWKS document used by `jose` in Express ([middleware.md](middleware.md)) |
+| Errors | `500` |
+| FR · BR | FR-AUTH-06 · BR-AUTH-04 |
+
+> FR-AUTH-05 (Google social login) is DEFERRED (Q-38) and intentionally has no endpoint in v1.
+
+## Related docs
+
+- [endpoints-index.md](endpoints-index.md)
+- [middleware.md](middleware.md)
+- [../architecture/auth-architecture.md](../architecture/auth-architecture.md)

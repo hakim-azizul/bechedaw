@@ -1,0 +1,104 @@
+Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
+
+# Listing endpoints
+
+> Conventions: [conventions.md](conventions.md). Admin moderation endpoints `API-LISTING-08`–`11` are defined in [admin.md](admin.md). Enums: [`../domain/state-machines.md`](../domain/state-machines.md).
+
+## Challenge 2 parameter → MongoDB operator map
+
+| Query param | MongoDB filter / operator | Notes |
+|---|---|---|
+| `q` | `$or: [{ title: { $regex: escape(q), $options: 'i' } }, { description: { $regex: escape(q), $options: 'i' } }]` | Escaped case-insensitive partial match (Q-57, BR-SEARCH-02); no `$text` index |
+| `categoryId` | `{ categoryId: ObjectId(value) }` | Invalid ObjectId → `400` |
+| `minPrice` / `maxPrice` | `{ price: { $gte: min, $lte: max } }` | Numbers, major units |
+| `condition` | `{ condition: value }` | Values in state-machines.md; invalid → `422` |
+| `location` | `{ location: { $regex: escape(value), $options: 'i' } }` | Escaped "contains" (Q-57) |
+| `sort=price_asc` | `.sort({ price: 1 })` | |
+| `sort=price_desc` | `.sort({ price: -1 })` | |
+| `sort=newest` | `.sort({ createdAt: -1 })` | |
+| `sort=popular` | `.sort({ views: -1 })` | |
+| `page`, `limit` | `.skip((page-1)*limit).limit(limit)` | Applied after filter and sort in MongoDB |
+| public guard | `{ status: 'approved', sellerIsBanned: false, deletedAt: null }` | Always merged into public queries |
+
+`escape()` replaces regex metacharacters (`.*+?^${}()|[]\`) with escaped literals before building any regex.
+
+## API-LISTING-01 — `GET /api/listings`
+
+| Item | Detail |
+|---|---|
+| Auth | Public |
+| Request | `q, categoryId, minPrice, maxPrice, condition, location, sort, page, limit` |
+| Validation | Params parsed server-side; invalid ObjectId/`condition` → `400`/`422`; regex input escaped |
+| Success | `200 { "data": [listing cards], "meta": { page, limit, total, totalPages, hasNext } }` |
+| Errors | `400 ERR_INVALID_QUERY`, `422 ERR_VALIDATION` |
+| FR · BR | FR-SEARCH-01, FR-SEARCH-02, FR-SEARCH-03, FR-SEARCH-04, FR-SEARCH-05, FR-SEARCH-06, FR-LIST-01 · BR-SEARCH-01, BR-SEARCH-02 |
+
+## API-LISTING-02 — `GET /api/listings/featured`
+
+| Item | Detail |
+|---|---|
+| Auth | Public |
+| Request | none |
+| Success | `200 [{ "_id", "title", "description", "price", "images", "category", "condition", "location", "seller" }]` for `isFeatured=true`, approved, not banned/deleted |
+| Errors | `200 []` empty state |
+| FR · BR | FR-LIST-06 · BR-LIST-04 |
+
+## API-LISTING-03 — `GET /api/listings/:id`
+
+| Item | Detail |
+|---|---|
+| Auth | Public (approved only) or owner/admin |
+| Request | `:id` (ObjectId) |
+| Success | `200` detail with title, description, images, price, condition, category, seller location, `views`; increments `views` once |
+| Errors | `404 ERR_NOT_FOUND` for pending/rejected/deleted/banned-seller listing to non-owner |
+| FR · BR | FR-LIST-05 · BR-LIST-01 |
+
+## API-LISTING-04 — `POST /api/listings`
+
+| Item | Detail |
+|---|---|
+| Auth | `requireNotBanned`, `requireApprovedSeller` |
+| Request | `{ "title", "description", "categoryId", "condition", "price", "location", "images": [publicId...] }` |
+| Validation | All fields required; category exists and active; price > 0 from server; images `jpg/png` ≤ 5 MB via `API-UPLOAD-01`; `status` forced `pending` |
+| Success | `201 { "id", "status": "pending" }` + notification to admin queue |
+| Errors | `403 ERR_SELLER_NOT_APPROVED`, `422 ERR_VALIDATION` |
+| FR · BR | FR-LIST-02 · BR-LIST-01, BR-LIST-02 |
+
+## API-LISTING-05 — `PATCH /api/listings/:id`
+
+| Item | Detail |
+|---|---|
+| Auth | Owner seller (approved) |
+| Request | Partial listing fields |
+| Validation | `buyerId != sellerId` not relevant here; `price` frozen while reserved or confirmed order (`409`); `sold` read-only (`409`); editing `approved` title/description/images/category/condition → `pending`; price/location-only edits keep `approved` (Q-47) |
+| Success | `200 { "id", "status" }` with resulting status |
+| Errors | `409 ERR_PRICE_FROZEN`, `409 ERR_LISTING_SOLD`, `403 ERR_NOT_OWNER` |
+| FR · BR | FR-LIST-03, FR-LIST-12 · BR-LIST-02, BR-LIST-03, BR-LIST-08 |
+
+## API-LISTING-06 — `DELETE /api/listings/:id`
+
+| Item | Detail |
+|---|---|
+| Auth | Owner seller or Admin |
+| Request | `:id` |
+| Validation | Blocked while reservation active or order in `pending \| confirmed \| shipped`; soft delete sets `deletedAt` (Q-46) |
+| Success | `200 { "deletedAt": "<ISO>" }`; order snapshots and reviews unchanged |
+| Errors | `409 ERR_LISTING_IN_USE`, `403` |
+| FR · BR | FR-LIST-04, FR-LIST-11 · BR-LIST-05, BR-LIST-07 |
+
+## API-LISTING-07 — `GET /api/listings/mine`
+
+| Item | Detail |
+|---|---|
+| Auth | `requireApprovedSeller` |
+| Request | `?status=pending|approved|rejected|sold&page&limit` |
+| Success | `200` paginated rows with title, price, status, views, createdAt |
+| Errors | `403` |
+| FR · BR | FR-LIST-02 |
+
+## Related docs
+
+- [endpoints-index.md](endpoints-index.md)
+- [admin.md](admin.md)
+- [uploads.md](uploads.md)
+- [../database/indexes.md](../database/indexes.md)

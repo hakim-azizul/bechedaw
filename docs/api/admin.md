@@ -1,0 +1,123 @@
+Purpose: Define admin-only overview, moderation, order/refund, transaction, and review-management endpoints.
+
+# Admin endpoints
+
+> All require `requireRole(admin)` and DB-authoritative authorization (Q-40). Admin accounts cannot be banned or demoted (Q-48).
+
+## API-ADMIN-01 — `GET /api/admin/overview`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | none |
+| Success | `200 { "totalUsers", "totalSellers", "totalListings", "totalOrders", "totalRevenue", "monthlyListingTrend", "monthlyOrderTrend" }` from aggregation pipelines |
+| Errors | `403` |
+| FR · BR | FR-ADMIN-01, FR-ADMIN-09, FR-ANALYTICS-03, FR-ANALYTICS-05, FR-ANALYTICS-06 |
+
+## API-ADMIN-02 — `GET /api/admin/sellers`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | `?status=pending|approved|rejected&page&limit` |
+| Success | `200` paginated seller accounts with listings/sales summary and Incomplete badge |
+| Errors | `403` |
+| FR · BR | FR-ADMIN-03 · BR-SELLER-01 |
+
+## API-ADMIN-03 — `GET /api/admin/transactions`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | `?status&method&from&to&page&limit` |
+| Success | `200` paginated payments with transactionId, orderId, buyer, seller, amount, method, status; revenue total |
+| Errors | `403` |
+| FR · BR | FR-ADMIN-07, FR-PAY-06 · BR-DATA-02 |
+
+## API-LISTING-08 — `POST /api/listings/:id/approve`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | none |
+| Success | `200 { "status": "approved" }` + `listing_approved` notification |
+| Errors | `409 ERR_INVALID_STATUS`, `403` |
+| FR · BR | FR-LIST-08, FR-ADMIN-04 · BR-LIST-01 |
+
+## API-LISTING-09 — `POST /api/listings/:id/reject`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | `{ "reason": string }` |
+| Success | `200 { "status": "rejected", "rejectionReason" }` + `listing_rejected` notification |
+| Errors | `409 ERR_INVALID_STATUS` |
+| FR · BR | FR-LIST-08, FR-LIST-12 · BR-LIST-01, BR-LIST-08 |
+
+## API-LISTING-10 — `POST /api/listings/:id/feature`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | `{ "isFeatured": boolean }` |
+| Success | `200 { "isFeatured" }` — admin-only (Q-25) |
+| Errors | `403` |
+| FR · BR | FR-LIST-06 · BR-LIST-04 |
+
+## API-LISTING-11 — `POST /api/listings/:id/remove`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | `{ "reason": string }` |
+| Validation | `approved → rejected`; soft retain; cancel pending orders, expire sessions, release reservation (Q-51) |
+| Success | `200 { "status": "rejected", "cancelledOrders": number }` |
+| Errors | `409 ERR_INVALID_STATUS`, `403` |
+| FR · BR | FR-ADMIN-11, FR-LIST-08, FR-LIST-11 · BR-LIST-05, BR-LIST-07, BR-LIST-09, BR-ORDER-07 |
+
+## API-ORDER-10 — `GET /api/orders`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | `?status&paymentStatus&from&to&q=<orderId|user>&page&limit` |
+| Success | `200` paginated all-platform orders |
+| Errors | `403` |
+| FR · BR | FR-ADMIN-06, FR-ORDER-03 |
+
+## API-ORDER-11 — `POST /api/orders/:id/refund-decision`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | `{ "decision": "approved" | "rejected", "adminNote": string }` |
+| Validation | `refundRequest.status=pending`; sets `decidedBy`, `decidedAt`; `order_status` notification (Q-58); freeze guard (Q-53) |
+| Success | `200 { "refundRequest": { "status", "decidedBy", "decidedAt", "adminNote" } }` |
+| Errors | `409 ERR_REFUND_DECIDED`, `403` |
+| FR · BR | FR-ORDER-08, FR-NOTIF-08 · BR-PAY-06, BR-ORDER-08 |
+
+## API-REVIEW-04 — `GET /api/reviews`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | `?q&rating&page&limit` |
+| Success | `200` paginated all reviews |
+| Errors | `403` |
+| FR · BR | FR-ADMIN-08 |
+
+## API-REVIEW-05 — `DELETE /api/reviews/:id`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | `:id`; confirmation dialog on client |
+| Success | `200 { "removed": true }`; trust score recomputed on next read |
+| Errors | `404`, `403` |
+| FR · BR | FR-ADMIN-08, FR-REVIEW-04 · BR-REVIEW-03 |
+
+## Related docs
+
+- [endpoints-index.md](endpoints-index.md)
+- [users.md](users.md)
+- [payment-flow.md](payment-flow.md)

@@ -1,0 +1,83 @@
+Purpose: Define user profile, admin user management, ban/unban, and promotion endpoints.
+
+# User endpoints
+
+> Conventions: [conventions.md](conventions.md). Admin-only user listings in [admin.md](admin.md).
+
+## API-USER-01 — `GET /api/users/me`
+
+| Item | Detail |
+|---|---|
+| Auth | Bearer + DB user |
+| Request | none |
+| Success | `200 { "_id", "name", "email", "profileImage", "phone", "address", "role", "sellerStatus", "wishlistCount" }` — never returns password hash or `buyerContact` |
+| Errors | `401` |
+| FR · BR | FR-AUTH-09, FR-ANALYTICS-08 · BR-DATA-01 |
+
+## API-USER-02 — `PATCH /api/users/me`
+
+| Item | Detail |
+|---|---|
+| Auth | Bearer + DB user |
+| Request | `{ "name?", "profileImage?", "phone?", "address?", "businessName?", "businessDescription?" }` |
+| Validation | Fields optional; URLs must be public Cloudinary delivery URLs; `role`/`sellerStatus`/`isBanned` rejected (`422`) |
+| Success | `200` updated profile |
+| Errors | `422 ERR_IMMUTABLE_FIELD`, `401` |
+| FR · BR | FR-SELLER-02, FR-LIST-10 · BR-AUTH-03 |
+
+## API-USER-03 — `GET /api/users`
+
+| Item | Detail |
+|---|---|
+| Auth | Bearer + DB user, `requireRole(admin)` |
+| Request | `?q=<name|email>&page&limit` — escaped case-insensitive contains regex |
+| Success | `200` paginated user summaries |
+| Errors | `403 ERR_ROLE_ADMIN_ONLY` |
+| FR · BR | FR-ADMIN-02 |
+
+## API-USER-04 — `GET /api/users/:id`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | `:id` (ObjectId) |
+| Success | `200 { "user", "orders": [...] }` |
+| Errors | `404 ERR_NOT_FOUND`, `403` |
+| FR · BR | FR-ADMIN-02 |
+
+## API-USER-05 — `POST /api/users/:id/ban`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | `{ "reason": string }` |
+| Validation | Target `role != admin` and not self (Q-48); seller's reserved listings get pending orders cancelled, sessions expired, holds released (Q-51) |
+| Success | `200 { "isBanned": true, "banReason", "bannedAt" }`; `sellerIsBanned` synced (Phase 2 req 1) |
+| Errors | `403 ERR_ADMIN_PROTECTED`, `404` |
+| FR · BR | FR-ADMIN-02, FR-ADMIN-03, FR-ADMIN-10, FR-ADMIN-11 · BR-ADMIN-01, BR-ADMIN-03, BR-LIST-09 |
+
+## API-USER-06 — `POST /api/users/:id/unban`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | none; `role != admin` |
+| Success | `200 { "isBanned": false }`; sync `sellerIsBanned` |
+| Errors | `403 ERR_ADMIN_PROTECTED`, `404` |
+| FR · BR | FR-ADMIN-02 · BR-ADMIN-01 |
+
+## API-USER-07 — `POST /api/users/:id/promote`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | none; target not banned, `role != admin` |
+| Success | `200 { "role": "seller", "sellerStatus": "approved" }`; open pending application closed as `approved` or approved record created in one transaction (Q-17/Q-49) |
+| Errors | `409 ERR_TRANSACTION_CONFLICT`, `403` |
+| FR · BR | FR-SELLER-05, FR-SELLER-09 · BR-SELLER-03, BR-SELLER-06 |
+
+## Related docs
+
+- [endpoints-index.md](endpoints-index.md)
+- [admin.md](admin.md)
+- [../domain/roles-and-permissions.md](../domain/roles-and-permissions.md)
