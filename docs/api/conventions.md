@@ -75,6 +75,18 @@ Machine-readable codes: ERR_AUTH_*, ERR_ROLE_*, ERR_SELLER_NOT_APPROVED, ERR_ACC
 | Errors | `503` when the database cannot be reached |
 | FR · BR | NFR-REL-01 |
 
+## API-SYSTEM-02 — `GET /`
+
+| Item | Detail |
+|---|---|
+| Auth | Public |
+| Request | none |
+| Success | `200 { "name": "Bechedaw API", "status": "ok" }`; plain JSON without the standard envelope |
+| Errors | none |
+| FR · BR | NFR-REL-01 |
+
+Opening the server URL must not show a 404. The endpoint never touches the database.
+
 ## Related docs
 
 - [endpoints-index.md](endpoints-index.md)

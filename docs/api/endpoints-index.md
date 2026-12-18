@@ -92,6 +92,7 @@ Purpose: Index every endpoint with a stable API-ID, method, path, auth, role, an
 | API-UPLOAD-01 | POST | `/api/uploads/sign` | Bearer+DB | Any | Signed Cloudinary params per upload kind (Q-91) | [uploads.md](uploads.md) |
 | API-UPLOAD-02 | GET | `/api/uploads/document/:id` | Bearer+DB | Admin | Short-lived signed NID URL | [uploads.md](uploads.md) |
 | API-SYSTEM-01 | GET | `/api/health` | Public | — | Deployment health check | [conventions.md](conventions.md) |
+| API-SYSTEM-02 | GET | `/` | Public | — | Server URL message | [conventions.md](conventions.md) |
 
 ## Transition → endpoint map
 

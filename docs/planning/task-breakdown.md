@@ -9,7 +9,7 @@ Purpose: Break the build into tasks of one commit each, with size, dependencies,
 
 | ID | Commit | Size | Task | Depends on | FR / NFR | API | Done when |
 |---|---:|---|---|---|---|---|---|
-| TASK-S-09 | #1 | S | Express scaffold with Vercel serverless entry and `/api/health` | - | NFR-OPS-03, NFR-REL-01 | API-SYSTEM-01 | `/api/health` returns 200 on the live API URL; `.env.example` committed |
+| TASK-S-09 | #1 | S | Express scaffold with Vercel serverless entry and `/api/health` | - | NFR-OPS-03, NFR-REL-01 | API-SYSTEM-01..02 | `/api/health` returns 200 on the live API URL; `.env.example` committed |
 | TASK-C-08 | #2 | S | Next.js App Router scaffold | - | NFR-OPS-03 | - | Live web URL loads without errors |
 | TASK-S-10 | #3 | S | Env validation and cached MongoDB connection | TASK-S-09 | NFR-OPS-03, NFR-SEC-11 | - | API refuses to start with a missing variable; live health check reports the database as connected |
 | TASK-S-11 | #4 | M | Helmet, CORS, body limits, strict validation, error envelope, 404 | TASK-S-10 | NFR-SEC-09, NFR-SEC-21, NFR-SEC-22 | - | Unknown route returns the standard 404 envelope; only the web origin gets CORS headers; no stack trace in production |
