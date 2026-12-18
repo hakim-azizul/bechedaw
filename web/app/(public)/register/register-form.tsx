@@ -4,31 +4,29 @@ import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { ImageField } from "@/components/image-field";
+import { TextField } from "@/components/text-field";
 import { Button } from "@/components/ui/button";
 import {
   Field,
   FieldContent,
   FieldDescription,
-  FieldError,
   FieldGroup,
   FieldLabel,
   FieldLegend,
   FieldSet,
   FieldTitle,
 } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Spinner } from "@/components/ui/spinner";
+import { useFormErrors } from "@/hooks/use-form-errors";
 import { api, ApiError, errorMessage, register } from "@/lib/api";
 import { uploadImage } from "@/lib/upload";
 import { registerFormSchema } from "./register-schema";
 
-type Errors = Record<string, string | undefined>;
-
 export function RegisterForm({ defaultIntent }: { defaultIntent: "buy" | "sell" }) {
   const router = useRouter();
   const [intent, setIntent] = useState<string>(defaultIntent);
-  const [errors, setErrors] = useState<Errors>({});
+  const { errors, showErrors, clearError } = useFormErrors();
   const [pending, setPending] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -39,7 +37,6 @@ export function RegisterForm({ defaultIntent }: { defaultIntent: "buy" | "sell" 
     if (!result.success) return showErrors(form, result.error.issues);
 
     const { profileImage, ...account } = result.data;
-    setErrors({});
     setPending(true);
     try {
       const { role } = await register(account);
@@ -67,19 +64,6 @@ export function RegisterForm({ defaultIntent }: { defaultIntent: "buy" | "sell" 
         action: { label: "Add it now", onClick: () => router.push("/dashboard/user/profile") },
       });
     }
-  }
-
-  // Shows the first message of each field and moves the focus to the first wrong one.
-  function showErrors(form: HTMLFormElement, issues: { path: PropertyKey[]; message: string }[]) {
-    const found: Errors = {};
-    for (const { path, message } of issues) found[String(path[0])] ??= message;
-    setErrors(found);
-    form.querySelector<HTMLElement>(Object.keys(found).map((name) => `[name="${name}"]`).join())?.focus();
-  }
-
-  function clearError(event: FormEvent<HTMLFormElement>) {
-    const { name } = event.target as HTMLInputElement;
-    if (errors[name]) setErrors({ ...errors, [name]: undefined });
   }
 
   return (
@@ -131,23 +115,5 @@ function IntentOption({ value, title, text }: { value: string; title: string; te
         <RadioGroupItem value={value} id={value} />
       </Field>
     </FieldLabel>
-  );
-}
-
-function TextField({
-  name,
-  label,
-  hint,
-  error,
-  ...props
-}: React.ComponentProps<typeof Input> & { name: string; label: string; hint?: string; error?: string }) {
-  return (
-    <Field data-invalid={!!error}>
-      <FieldLabel htmlFor={name}>{label}</FieldLabel>
-      <Input id={name} name={name} aria-invalid={!!error} aria-describedby={`${name}-note`} {...props} />
-      <div id={`${name}-note`} className="empty:hidden">
-        {error ? <FieldError>{error}</FieldError> : hint && <FieldDescription>{hint}</FieldDescription>}
-      </div>
-    </Field>
   );
 }

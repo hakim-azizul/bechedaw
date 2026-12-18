@@ -9,6 +9,13 @@ export const imageSchema = z
   .mime(["image/jpeg", "image/png"], "Choose a JPG or PNG image.")
   .max(5 * 1024 * 1024, "The image can be at most 5 MB.");
 
+// Validates an image field that may stay empty: no file becomes undefined, any other file is checked
+// with imageSchema.
+export const optionalImageSchema = z.preprocess(
+  (file) => (file instanceof File && !file.size ? undefined : file),
+  imageSchema.optional(),
+);
+
 // Uploads straight to Cloudinary with fields signed by our API, and returns the image URL.
 export async function uploadImage(
   kind: "listing-image" | "profile-image" | "category-image",

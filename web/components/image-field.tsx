@@ -4,10 +4,25 @@ import { ImageIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
-// File field for one image, with a preview of the chosen file.
-export function ImageField({ name, label, error }: { name: string; label: string; error?: string }) {
+// File field for one image, with a preview of the chosen file, or of the current image until then.
+export function ImageField({
+  name,
+  label,
+  error,
+  current,
+  previewClassName = "size-14 rounded-full",
+}: {
+  name: string;
+  label: string;
+  error?: string;
+  current?: string | null;
+  previewClassName?: string;
+}) {
   const [preview, setPreview] = useState("");
+
+  const shown = preview || current;
 
   // Frees the browser's copy of the previous file.
   useEffect(() => () => URL.revokeObjectURL(preview), [preview]);
@@ -16,10 +31,15 @@ export function ImageField({ name, label, error }: { name: string; label: string
     <Field data-invalid={!!error}>
       <FieldLabel htmlFor={name}>{label}</FieldLabel>
       <div className="flex items-center gap-3">
-        <div className="flex size-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-secondary text-muted-foreground">
-          {preview ? (
-            // eslint-disable-next-line @next/next/no-img-element -- a local file, nothing to optimize
-            <img src={preview} alt="" className="size-full object-cover" />
+        <div
+          className={cn(
+            "flex shrink-0 items-center justify-center overflow-hidden bg-secondary text-muted-foreground",
+            previewClassName,
+          )}
+        >
+          {shown ? (
+            // eslint-disable-next-line @next/next/no-img-element -- usually a local file, nothing to optimize
+            <img src={shown} alt="" className="size-full object-cover" />
           ) : (
             <ImageIcon className="size-6" aria-hidden />
           )}
