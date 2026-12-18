@@ -12,7 +12,7 @@ Purpose: List every environment variable name and provide `.env.example` skeleto
 | `PORT` | Express port |
 | `CLIENT_ORIGIN` | Exact web origin: allowed CORS origin, BetterAuth trusted origin, and base of the payment cancel URL |
 | `API_URL` | This API's own public URL: base of the Stripe callback URL and of the JWKS URL (Q-83) |
-| `MONGODB_URI` | MongoDB Atlas connection string |
+| `MONGODB_URI` | MongoDB Atlas connection string. The database name is set in code (`bechedaw`), so the string does not need one |
 | `BETTER_AUTH_SECRET` | BetterAuth signing secret |
 | `BETTER_AUTH_URL` | BetterAuth base URL and JWT issuer. Must be the **web** origin, because auth is proxied (Q-83) |
 | `BETTER_AUTH_AUDIENCE` | JWT audience expected by Express verification |

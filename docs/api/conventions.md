@@ -38,7 +38,7 @@ Purpose: Define the API base URL, response envelope, error format, validation sh
 }
 ```
 
-Machine-readable codes: ERR_AUTH_*, ERR_ROLE_*, ERR_SELLER_NOT_APPROVED, ERR_ACCOUNT_BANNED, ERR_VALIDATION, ERR_NOT_FOUND, ERR_CONFLICT, ERR_OWN_LISTING, ERR_LISTING_RESERVED, ERR_LISTING_UNAVAILABLE, ERR_ORDER_NOT_PURCHASABLE, ERR_PAY_*, ERR_UPLOAD_*, ERR_AI_*, ERR_RATE_LIMIT, ERR_INTERNAL.
+Machine-readable codes: ERR_AUTH_*, ERR_ROLE_*, ERR_SELLER_NOT_APPROVED, ERR_ACCOUNT_BANNED, ERR_VALIDATION, ERR_NOT_FOUND, ERR_CONFLICT, ERR_OWN_LISTING, ERR_LISTING_RESERVED, ERR_LISTING_UNAVAILABLE, ERR_ORDER_NOT_PURCHASABLE, ERR_PAY_*, ERR_UPLOAD_*, ERR_AI_*, ERR_RATE_LIMIT, ERR_DATABASE_UNAVAILABLE, ERR_INTERNAL.
 
 ## Status code usage
 
@@ -52,6 +52,7 @@ Machine-readable codes: ERR_AUTH_*, ERR_ROLE_*, ERR_SELLER_NOT_APPROVED, ERR_ACC
 | `422` | Schema validation failure (field-level details in `error.details`) |
 | `429` | Rate limit exceeded on auth, checkout, AI, or upload |
 | `500` | Unexpected error; generic message, no stack trace |
+| `503` | Database unreachable (health check only) |
 
 ## Validation error shape
 
@@ -72,7 +73,7 @@ Machine-readable codes: ERR_AUTH_*, ERR_ROLE_*, ERR_SELLER_NOT_APPROVED, ERR_ACC
 | Auth | Public |
 | Request | none |
 | Success | `200 { "status": "ok", "database": "connected" }`; no version, host or environment details |
-| Errors | `503` when the database cannot be reached |
+| Errors | `503 ERR_DATABASE_UNAVAILABLE` when the database cannot be reached |
 | FR · BR | NFR-REL-01 |
 
 ## API-SYSTEM-02 — `GET /`
