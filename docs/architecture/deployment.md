@@ -2,12 +2,18 @@
 
 # Deployment
 
+## Monorepo deployment (Q-76)
+
+One repository contains web/ and pi/. Deploy as **two hosting projects** from the same repo:
+- Web project: Root Directory web/ (Next.js).
+- API project: Root Directory pi/ (Express).
+
 ## Topology
 
 | Component | Requirement |
 |---|---|
-| Client (Next.js) | HTTPS host with SPA/App Router fallback so every route resolves on hard refresh |
-| Server (Express) | Node process behind HTTPS reverse proxy; CORS limited to client origin. Default target is a long-running Node process; serverless is possible only with the constraints below. |
+| Web (Next.js, web/) | HTTPS host with App Router fallback so every route resolves on hard refresh |
+| API (Express, pi/) | Node process behind HTTPS reverse proxy; CORS limited to exact web origin. Default target is a long-running Node process; serverless is possible only with the constraints below. |
 | MongoDB | Atlas replica set (transactions for approval, promotion, refund/confirmation/ban) |
 | Stripe | Test-mode Checkout; `success_url` = backend callback; webhook endpoint configured with signing secret |
 | Cloudinary | Public listing images; private/restricted document folder |
@@ -31,7 +37,7 @@
 4. Deploy server with all server env vars; confirm `/api/health` returns 200.
 5. Deploy client with only `NEXT_PUBLIC_*` vars; confirm deep-route refresh works.
 6. Configure Stripe webhook `POST /api/payments/webhook` with signing secret; configure `success_url` to `GET /api/payments/callback?session_id=...`.
-7. Verify the three test credentials and a test-mode payment end to end.
+8. Verify the three test credentials and a test-mode payment end to end.
 
 ## Verification checklist
 

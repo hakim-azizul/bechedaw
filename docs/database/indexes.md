@@ -48,3 +48,5 @@ Purpose: List every index with its exact MongoDB specification and the exact que
 - [overview.md](overview.md)
 - [aggregation-pipelines.md](aggregation-pipelines.md)
 - [data-integrity.md](data-integrity.md)
+
+| 30 | `categories` | `{ slug: 1 }` | Unique | `db.categories.findOne({ slug })` — resolve category by slug for `/categories/[slug]` and public API (Q-79). |

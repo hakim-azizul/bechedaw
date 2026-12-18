@@ -6,11 +6,10 @@ Purpose: Turn the brief's "Ensure the Following Things to Get 100% Marks" list a
 
 ## 100% marks list
 
-- [ ] 20+ meaningful client-side commits with descriptive commit messages.
-- [ ] 12+ meaningful server-side commits with descriptive commit messages.
-- [ ] README includes project name, purpose, live URL, key features, test credentials for all three roles, npm packages used.
-- [ ] Frontend configuration keys secured with environment variables.
-- [ ] MongoDB credentials and third-party API keys secured with environment variables.
+- [ ] At least 32 meaningful code commits in total across the repository (organizer-confirmed deviation from the brief's 20 client + 12 server; Q-76). Target 40+; docs-only commits do not count. Count with `git log --oneline -- web api`.
+- [ ] Root README includes project name, purpose, live URL, key features, test credentials for all three roles, npm packages used (listed separately for `web/` and `api/`), and states "`web/` = client (Next.js), `api/` = server (Express)".
+- [ ] Frontend/web configuration keys secured with environment variables (`web/.env.local`, never committed; `web/.env.example` committed).
+- [ ] MongoDB credentials and third-party API keys secured with environment variables (`api/.env`, never committed; `api/.env.example` committed).
 - [ ] Professional design with proper color contrast, alignment, spacing, and consistency.
 - [ ] Unique visual identity; not a generic design.
 - [ ] Project not similar to any previous module, conceptual session, or assignment project.
@@ -58,8 +57,8 @@ Purpose: Turn the brief's "Ensure the Following Things to Get 100% Marks" list a
 - [ ] Admin Email provided.
 - [ ] Admin Password provided.
 - [ ] Live Site Link provided.
-- [ ] GitHub Repository (Server) provided.
-- [ ] GitHub Repository (Client) provided.
+- [ ] GitHub Repository (Server) provided - same monorepo URL (Q-76).
+- [ ] GitHub Repository (Client) provided - same monorepo URL (Q-76).
 
 ## Related docs
 

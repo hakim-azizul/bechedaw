@@ -7,7 +7,8 @@ Purpose: Define the `categories` collection fields, types, constraints, and an e
 | Field | Type | Required | Default | Unique | Notes |
 |---|---|---|---|---|---|
 | `_id` | ObjectId | Yes | server-generated | Yes | ID type decision. |
-| `name` | string | Yes | — | No | e.g. Electronics, Furniture, Vehicles, Books, Fashion, Home Appliances. |
+| `name` | string | Yes | - | No | e.g. Electronics, Furniture, Vehicles, Books, Fashion, Home Appliances. |
+| `slug` | string | Yes | - | Yes | **Extension (Q-79):** unique lowercase ASCII slug generated server-side from `name`; numeric suffix on collision. Used by `/categories/[slug]` and category API slug lookup; admin CRUD keeps using ids. |
 | `description` | string \| null | No | `null` | No | Category blurb. |
 | `image` | string (URL) \| null | No | `null` | No | Public Cloudinary URL. |
 | `isActive` | boolean | Yes | `true` | No | Drives popular-category cards. |
@@ -21,6 +22,7 @@ Purpose: Define the `categories` collection fields, types, constraints, and an e
 {
   "_id": "507f191e810c19729de860ea",
   "name": "Electronics",
+  "slug": "electronics",
   "description": "Phones, laptops, cameras and accessories",
   "image": "https://res.cloudinary.com/demo/image/upload/categories/electronics.png",
   "isActive": true,

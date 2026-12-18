@@ -41,6 +41,9 @@
 | Transactions | Payments table + needs-attention | `API-ADMIN-03`, `API-ADMIN-04`, `API-PAYMENT-07` | Retry refund | Retry confirm |
 | Manage Reviews | Reviews table | `API-REVIEW-04`, `API-REVIEW-05` | Remove review | Remove review dialog |
 
+## Detail views (Q-78)
+Admin order details, user details with their orders, seller listings/sales, and seller buyer info on sales are in-page drawers/dialogs (not routes).
+
 ## Required confirmation dialogs (brief)
 - Delete listing
 - Cancel order

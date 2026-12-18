@@ -1,7 +1,7 @@
 # Bechedaw.com: agent instructions
 
 Role-based marketplace for pre-owned goods. Stack: Next.js (App Router) + Express + MongoDB + BetterAuth (JWT/JWKS), Stripe, Cloudinary, Gemini. Language: TypeScript. UI: ShadCN + Tailwind.
-Repos: `client/`, `server/` (separate git repos, later). `docs/` is the single source of truth.
+Monorepo: `web/` (Next.js client role), `api/` (Express server role), `docs/` in one git repo (Q-76). `docs/` is the single source of truth.
 
 ## Current phase
 Documentation only. NO application code until I say so. No git commands. Never edit files outside `docs/` except AGENTS.md when asked.

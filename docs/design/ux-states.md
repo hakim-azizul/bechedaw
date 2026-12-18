@@ -17,7 +17,7 @@
 | Browse listings | Card skeleton grid | "No listings found" + clear filters | Retry fetch | Results render |
 | Listing detail | Image/content skeleton | Not found page | Retry/return home | Listing renders |
 | Checkout | Form skeleton / button loading | Listing unavailable message | Show API error code-friendly message | Redirect to Stripe |
-| Payment callback/result | "Verifying payment..." spinner | - | `status=refunded` or `pending` message (Q-75) | `status=confirmed` message + order link |
+| Payment callback/result | "Verifying payment..." spinner | - | `status=refunded` or `pending` message (Q-75/Q-80) | `status=confirmed` message + order link (uses non-secret `orderId`; guest sees login prompt) |
 | Payment cancel page | - | - | - | "Payment cancelled" + Retry payment / Cancel order actions (Q-75) |
 | Orders tables | Table skeleton | "No orders yet" | Retry | Rows render |
 | Wishlist | Card/list skeleton | "Wishlist is empty" + browse CTA | Retry | Items render |

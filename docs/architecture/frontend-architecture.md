@@ -1,4 +1,4 @@
-Purpose: Define the Next.js App Router structure, route groups, guards, and session persistence on refresh.
+﻿Purpose: Define the Next.js App Router structure, route groups, guards, and session persistence on refresh.
 
 # Frontend architecture
 
@@ -6,70 +6,75 @@ Purpose: Define the Next.js App Router structure, route groups, guards, and sess
 
 ```text
 app/
-├── (public)/
-│   ├── page.tsx                     # Home (UI-HOME)
-│   ├── listings/page.tsx            # Browse (UI-BROWSE)
-│   ├── listings/[id]/page.tsx       # Listing detail (UI-DETAIL)
-│   ├── categories/[slug]/page.tsx   # Category (UI-CATEGORY)
-│   ├── become-seller/page.tsx       # Q-31: redirects logged-in users
-│   ├── about/page.tsx
-│   ├── contact/page.tsx             # UI only, Q-33
-│   └── terms/page.tsx               # Q-27
-├── (auth)/
-│   ├── login/page.tsx
-│   └── register/page.tsx            # Buy/Sell intent, Q-30
-├── checkout/[listingId]/page.tsx    # Q-26, protected
-├── dashboard/
-│   ├── user/page.tsx                # overview
-│   ├── user/orders/page.tsx
-│   ├── user/orders/[id]/page.tsx
-│   ├── user/reviews/page.tsx
-│   ├── user/become-seller/page.tsx  # Q-31 shared form
-│   ├── user/wishlist/page.tsx       # Q-02 section D
-│   ├── user/profile/page.tsx
-│   ├── seller/page.tsx              # approved only; pending sees status page
-│   ├── seller/listings/page.tsx
-│   ├── seller/listings/create/page.tsx
-│   ├── seller/listings/[id]/edit/page.tsx
-│   ├── seller/sales/page.tsx
-│   ├── seller/purchases/page.tsx
-│   ├── seller/profile/page.tsx
-│   ├── admin/page.tsx
-│   ├── admin/users/page.tsx
-│   ├── admin/sellers/page.tsx
-│   ├── admin/listings/page.tsx
-│   ├── admin/categories/page.tsx
-│   ├── admin/orders/page.tsx
-│   ├── admin/transactions/page.tsx
-│   ├── admin/reviews/page.tsx
-│   └── layout.tsx                   # shared dashboard shell
-├── not-found.tsx                    # 404
-├── unauthorized/page.tsx
-└── layout.tsx                       # Navbar + Footer
+  (public)/
+    page.tsx                     # Home
+    listings/page.tsx            # Browse
+    listings/[id]/page.tsx       # Listing detail
+    categories/page.tsx          # Categories index (Q-78)
+    categories/[slug]/page.tsx   # Category (Q-79)
+    become-seller/page.tsx       # Q-31/Q-80 guest info
+    about/page.tsx
+    contact/page.tsx             # UI only, Q-33
+    terms/page.tsx               # Q-27
+    payment/success/page.tsx     # Q-75/Q-80
+    payment/cancel/page.tsx      # Q-75/Q-80
+    banned/page.tsx              # Q-77/Q-78
+    unauthorized/page.tsx
+  (auth)/
+    login/page.tsx
+    register/page.tsx            # Buy/Sell intent, Q-30
+  checkout/[listingId]/page.tsx  # Q-26/Q-80, protected
+  dashboard/
+    user/page.tsx
+    user/orders/page.tsx
+    user/orders/[id]/page.tsx
+    user/reviews/page.tsx
+    user/wishlist/page.tsx       # Q-02
+    user/become-seller/page.tsx  # Q-31 shared form
+    user/profile/page.tsx
+    seller/page.tsx              # approved overview OR pending/rejected status page (Q-77)
+    seller/listings/page.tsx
+    seller/listings/create/page.tsx
+    seller/listings/[id]/edit/page.tsx
+    seller/sales/page.tsx
+    seller/purchases/page.tsx
+    seller/profile/page.tsx
+    admin/page.tsx
+    admin/users/page.tsx
+    admin/sellers/page.tsx
+    admin/listings/page.tsx
+    admin/categories/page.tsx
+    admin/orders/page.tsx
+    admin/transactions/page.tsx
+    admin/reviews/page.tsx
+    layout.tsx
+  not-found.tsx
+  layout.tsx
 ```
 
-## Route guards
+## Route guards (Q-77/Q-80)
 
 | Layer | Mechanism | Failure behavior |
 |---|---|---|
-| Next middleware | Reads BetterAuth session cookie; redirects unauthenticated users away from private routes | Redirect to `/login?next=<route>` |
-| Client guard | Role check using the JWT `role` claim as a **routing hint only** (Q-40) | Redirect to `/unauthorized` |
-| Server/API guard | Express re-reads `role`, `sellerStatus`, `isBanned` from DB by `sub` (Q-40) | `403` JSON error |
-| Seller guard | `sellerStatus != approved` → status page with NID upload (Q-05) | Status page, no seller data fetched |
-| Admin guard | `role=admin`; admin accounts cannot be banned or demoted (Q-48) | `/unauthorized` |
+| Next middleware | First filter only: checks session cookie presence for protected routes (Q-74) | Guest -> `/login?next=<safe path>` (`next` validated: same-origin relative path starting with single `/`; reject `//`, schemes, backslashes, control chars; else role landing) |
+| Server layout guard | DB-backed session/user read decides role routing/banned/pending-seller/unauthorized (Q-74/Q-77) | Banned non-admin -> `/banned`; apply matrix in [../product/sitemap-and-pages.md](../product/sitemap-and-pages.md) |
+| Server/API guard | Express re-reads `role`, `sellerStatus`, `isBanned` from DB by `sub` (Q-40) | `401/403/404` per API rules |
+| Seller status | `role=seller` pending/rejected -> `/dashboard/seller` status page only; sub-routes redirect to `/dashboard/seller` | No seller data fetched |
+| Admin guard | `role=admin`; admin accounts protected (Q-48) | non-admin -> `/unauthorized` |
+
+Role landing: admin `/dashboard/admin`, user `/dashboard/user`, seller `/dashboard/seller`.
 
 ## Session persistence on refresh
 
 - BetterAuth stores the session in an HTTP-only cookie; no client-only auth state is authoritative. JWT is held only in memory (never localStorage/sessionStorage), obtained from BetterAuth token endpoint using session cookie, and re-obtained on expiry (one retry) (Q-74).
 - Next.js middleware is only a first filter (checks session cookie presence). Role routing (`/dashboard/*`, pending-seller status page, banned page, Unauthorized page) is decided in server layouts from a DB-backed session/user read, so role changes and bans take effect on next navigation (Q-74).
 - API calls include `Authorization: Bearer <JWT>` (cross-domain); Express verifies it via JWKS and then reads DB state (Q-40/Q-74).
-- Logout clears the cookie and invalidates the session server-side.
 
 ## Data flow rules
 
 - Featured listings, search results, dashboards, and AI answers load from API endpoints with skeleton loaders and empty states.
 - No client-side filtering/sorting of listing data (Challenge 2); no client-side aggregation (Challenge 4).
-- Public `/become-seller` and `/dashboard/user/become-seller` share one form component (Q-31).
+- Public `/become-seller` and `/dashboard/user/become-seller` share one form component (Q-31); guest sees info + CTA to register (Q-80).
 
 ## Related docs
 

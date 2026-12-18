@@ -47,6 +47,9 @@ Footer
 ## Auth pages
 Centered card, brand mark, form, helper links.
 
+## Banned page (/banned) (Q-77/Q-78)
+Centered message explaining account is banned and contact/support info.
+
 ## Payment result/cancel
 Centered status card with icon, message from `status=confirmed|refunded|pending` (Q-75), actions (View order / Retry / Back to listings).
 

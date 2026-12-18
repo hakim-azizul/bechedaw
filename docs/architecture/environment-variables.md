@@ -4,7 +4,7 @@
 
 > Q-32 is OPEN: `PAYMENT_CURRENCY` is a single config value; verify BDT support in Stripe test mode, fall back to USD. No secret is exposed to the client.
 
-## Server variables
+## API variables (pi/ project / pi/.env)
 
 | Name | Purpose |
 |---|---|
@@ -29,7 +29,7 @@
 | `TRUST_PROXY` | Proxy trust setting for Express (required behind proxy/serverless) |
 | `RATE_LIMIT_STORE` | Rate-limit store selector/config (MongoDB-backed in serverless; not in-memory) |
 
-## Client variables
+## Web variables (web/ project / web/.env.local)
 
 | Name | Purpose |
 |---|---|
@@ -70,6 +70,13 @@ NEXT_PUBLIC_SITE_URL=
 NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=
 ```
 
+
+## Per-folder / per-project rules (Q-76)
+
+- web/.env.local and pi/.env hold real values and are never committed.
+- web/.env.example and pi/.env.example are committed.
+- Each folder has its own .gitignore; because .env* patterns match .env.example, each must include !.env.example.
+- Web deployment receives only public vars (NEXT_PUBLIC_*). API deployment receives CORS origin, BetterAuth URL/audience/secret, MongoDB, Stripe, Cloudinary, Gemini secrets, and constants (PAYMENT_CURRENCY, PAYMENT_CURRENCY_EXPONENT, CHECKOUT_SESSION_TTL_MIN, TRUST_PROXY, RATE_LIMIT_STORE).
 ## Related docs
 
 - [security.md](security.md)

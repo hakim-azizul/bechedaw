@@ -1,9 +1,19 @@
-Purpose: Placeholder for roadmap — authored in a later phase.
+﻿Purpose: Define delivery roadmap phases mapped to the monorepo commit plan (Q-76).
 
-# roadmap
+# Roadmap
 
-> Placeholder created so cross-references resolve; full content is written in Phase 4/5.
+| Phase | Focus | Outputs | Commit plan |
+|---|---|---|---|
+| 1 | Setup & foundation | repo layout, web/api scaffolds, env, middleware | #1-#6 |
+| 2 | Auth & RBAC | BetterAuth, JWT verify, guards, role shells | #7-#10 |
+| 3 | Catalog | categories/listings/search/filter/sort/pagination | #11-#15 |
+| 4 | Seller flow | applications, approval, listing management | #16-#19 |
+| 5 | Orders & payments | checkout/reservation/Stripe/callback/webhook/refunds | #20-#26, #39 |
+| 6 | Engagement & admin | reviews/wishlist/notifications/admin/aggregations | #27-#32 |
+| 7 | AI/uploads/hardening | Gemini, uploads, security/UX hardening, deploy | #33-#38, #40-#42 |
 
 ## Related docs
 
-- [docs/README.md](../README.md)
+- [task-breakdown.md](task-breakdown.md)
+- [commit-plan.md](commit-plan.md)
+- [../architecture/repositories-and-git.md](../architecture/repositories-and-git.md)

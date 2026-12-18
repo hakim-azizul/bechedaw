@@ -32,6 +32,9 @@ Purpose: Define non-functional requirements with stable NFR-IDs, an owner role, 
 | NFR-SEC-22 | Strict request validation and operator-injection prevention (Q-67): every route validates body/query/params with a strict schema (unknown keys rejected, so role/status/isBanned/price/amount cannot be mass-assigned); all query values are coerced to explicit string/number types; objects such as `?field[$ne]=x` or `{ "$gt": "" }` are rejected before reaching a MongoDB filter; `req.query` is never passed directly to a filter. | System | BR-SEC-01 | A request with `role`, `isBanned`, `status` or `price` in the body of a profile/listing update is rejected (`422`); `?status[$ne]=approved` on a public listing query returns `422` or is ignored, never widening the filter. |
 
 | NFR-SEC-23 | Auth session routing/revocation (Q-74): BetterAuth cookie cache disabled or very short lifetime; Next.js middleware is first filter only (session cookie present); role routing (dashboard, pending-seller status, banned, Unauthorized) is decided in server layouts from DB-backed session/user read. Ban revokes BetterAuth session docs after commit; already-issued JWTs blocked by per-request DB isBanned check. | System | BR-SEC-05 | Role/ban changes take effect on next navigation; revoked/banned sessions cannot access protected routes. |
+| NFR-SEC-24 | Open-redirect prevention (Q-80): 
+ext is accepted only if it is a same-origin relative path starting with a single / and rejects //, URL schemes (e.g. https:), backslashes, and control characters; otherwise ignore and use role landing page. | System | - | Malicious 
+ext values never redirect off-site; valid internal paths work. |
 
 ## Performance
 

@@ -27,11 +27,11 @@ sequenceDiagram
     P->>D: conditional confirmation tx (payment/listing/order)
     alt all guards pass
         P->>D: payment paid, listing sold, order confirmed/paymentStatus=paid
-        P-->>B: 302 redirect ?status=confirmed
+        P-->>B: 302 redirect ?status=confirmed&orderId=<id>
     else guard fails / orphan paid session
         P->>S: refund via payment intent (idempotent)
         P->>D: record paid+refunded/cancelled (or log orphan)
-        P-->>B: 302 redirect ?status=refunded
+        P-->>B: 302 redirect ?status=refunded&orderId=<id>
     end
     S-->>P: POST /api/payments/webhook (raw body, same idempotent handler)
 ```

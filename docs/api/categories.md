@@ -14,13 +14,13 @@ Purpose: Define category read and admin CRUD endpoints.
 | Errors | — |
 | FR · BR | FR-LIST-09, FR-LIST-07 |
 
-## API-CATEGORY-02 — `GET /api/categories/:id`
+## API-CATEGORY-02 - `GET /api/categories/:slug`
 
 | Item | Detail |
 |---|---|
 | Auth | Public |
-| Request | `:id` (ObjectId) |
-| Success | `200` category detail |
+| Request | `:slug` (unique category slug, Q-79) |
+| Success | `200` category detail (resolved by slug) |
 | Errors | `404 ERR_NOT_FOUND` |
 | FR · BR | FR-LIST-09 |
 

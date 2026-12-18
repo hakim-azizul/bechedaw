@@ -15,7 +15,8 @@ Mobile: sidebar collapses to drawer; topbar keeps bell/menu.
 - Order detail: summary, status timeline, payment/receipt box, actions.
 - Reviews/Wishlist/Profile/Become-seller: focused single-column forms/lists.
 
-## Seller dashboard (approved)
+## Seller dashboard (approved, Q-77)
+- Sidebar includes **Buying** group: My Purchases (/dashboard/seller/purchases), Order detail shared (/dashboard/user/orders/[id]), My Reviews (/dashboard/user/reviews), Wishlist (/dashboard/user/wishlist).
 - Overview: stat cards + recent orders.
 - Listings: table with status badges, actions (edit/delete).
 - Create/Edit: two-column form on desktop (details/media) single column mobile.
@@ -30,6 +31,7 @@ Mobile: sidebar collapses to drawer; topbar keeps bell/menu.
 ```
 
 ## Admin dashboard
+- Detail views (order/user/seller sales+buyer info) open as drawers/dialogs, not routes (Q-78).
 - Overview: KPI cards + charts/tables.
 - Management pages: filter bar + data table + row actions + confirmation dialogs.
 - Transactions: needs-attention section above full transactions table.

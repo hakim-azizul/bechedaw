@@ -109,6 +109,9 @@ Legend: `✓` allowed · `✗` denied (server-enforced) · `C` conditional (guar
 | Seller application | Only its owner may view; Admin may review all; non-owner returns `404`. | BR-SELLER-05, BR-SEC-04 |
 | Payment initiation | Order must exist, belong to caller, and not be `cancelled`. | BR-ORDER-04 |
 
+## UI routing matrix (Q-77)
+UI route access follows [../product/sitemap-and-pages.md](../product/sitemap-and-pages.md) (Q-77). API authorization remains DB-authoritative (Q-40); UI routing is not a security boundary.
+
 ## Related docs
 
 - [state-machines.md](state-machines.md)
