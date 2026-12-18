@@ -1,3 +1,5 @@
+Purpose: Task prompt for repairing docs (Q-59..Q-67) and completing Phase 4.
+
 # CONTEXT
 Project: Bechedaw.com, a role-based marketplace for pre-owned goods (Next.js + Express + MongoDB + BetterAuth, Stripe, Cloudinary, Gemini; TypeScript). All work is DOCUMENTATION in `docs/`. NO application code, NO git commands, no files outside `docs/`. The authoritative brief is `docs/requirements/original-brief.md` (read-only, never modify).
 Phases 0-3 are done. Binding decisions: every Q-ID with Status ACCEPTED in `docs/planning/open-questions-and-assumptions.md` (Q-01..Q-67; Q-32 currency is OPEN; Q-38 is DEFERRED). Q-59..Q-67 were recorded there but NOT fully applied to the other docs. This task finishes that repair, then completes Phase 4.
