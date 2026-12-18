@@ -6,10 +6,10 @@ Purpose: Describe BetterAuth's internal collections and their relationship to th
 
 | Collection | Purpose | Key fields | Counted in 8? |
 |---|---|---|---|
-| `session` | Active login sessions | `_id`, `userId` (ObjectId), `token`, `expiresAt`, `createdAt` | No |
-| `account` | Credential and social accounts; **password hash lives here** | `_id`, `userId` (ObjectId), `provider`, `providerAccountId`, `password` (hash), `createdAt` | No |
+| `session` | Active login sessions | `_id`, `userId` (ObjectId), `token`, `expiresAt`, `ipAddress`, `userAgent`, `createdAt`, `updatedAt` | No |
+| `account` | Credential and social accounts; **password hash lives here** | `_id`, `userId` (ObjectId), `providerId` (`credential`), `accountId`, `password` (hash), `createdAt`, `updatedAt` | No |
 | `verification` | Email/token verification records | `_id`, `identifier`, `value`, `expiresAt` | No |
-| `jwks` | Signing keys for the BetterAuth JWT plugin | `_id`, `publicKey`, `privateKey`, `createdAt` | No |
+| `jwks` | Signing keys for the BetterAuth JWT plugin | `_id`, `publicKey`, `privateKey` (encrypted with `BETTER_AUTH_SECRET`), `alg`, `crv`, `createdAt` | No |
 
 ## ID conversion
 
@@ -17,7 +17,7 @@ Purpose: Describe BetterAuth's internal collections and their relationship to th
 - `JWT.sub` is the string form of the user `ObjectId`; `resolveUser` in the Express auth service converts it with `new ObjectId(sub)` before any query.
 - `$lookup` requires identical types on both sides; all `userId` fields above are `ObjectId`.
 
-> ASSUMPTION: Field names for internal collections follow BetterAuth's documented adapter model and must be verified against the installed adapter version at build time; logged as a risk in [`../../planning/risks.md`](../../planning/risks.md).
+> Field names and `ObjectId` types were verified against BetterAuth 1.7.30 on 2026-12-18 (TASK-S-12). The adapter creates the indexes of these collections and the unique `users.email` index by itself. Related risk: [`../../planning/risks.md`](../../planning/risks.md).
 
 ## Related docs
 

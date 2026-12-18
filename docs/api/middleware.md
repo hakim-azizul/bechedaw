@@ -10,8 +10,7 @@ Purpose: Define the Express middleware chain, including JWT/JWKS verification, D
 2. `helmet()`
 3. `cors` (allow only exact `CLIENT_ORIGIN`; allow `Authorization` and `Content-Type` headers; never throw 403; requests with no `Origin` header are allowed for non-browser/callback clients)
 4. `POST /api/payments/webhook` mounted with `express.raw({ type: 'application/json', limit: '1mb' })` **before** JSON parser (BR-PAY-07)
-   Then the auth block, also before the global JSON parser: our own `/api/auth/{register,login,logout,session}` routes (with a route-level JSON parser), then the BetterAuth catch-all handler for `/api/auth/*`, which must read the raw request itself. BetterAuth's native email sign-up and sign-in paths return `404`, so API-AUTH-01/02 are the only way in.
-5. `express.json({ limit: '1mb' })` for all other routes
+5. `express.json({ limit: '1mb' })` for all other routes, including `/api/auth/*`. BetterAuth's own handler serves only `GET /api/auth/jwks` and `GET /api/auth/token`, which have no body. Its other endpoints are not mounted and return `404`, so API-AUTH-01/02 are the only way in.
 6. `rateLimit(bucket)` (MongoDB-backed store; the API is serverless, Q-86)
 7. route-level: `verifyJwt` (skipped for PUBLIC ROUTES) -> `resolveUser` -> `requireNotBanned` / `requireRole` / `requireApprovedSeller` / `requireOwnership`. For optional-auth public routes (Q-82a) run `optionalAuth` instead of required `verifyJwt`: valid Bearer token is resolved like `verifyJwt`+`resolveUser` (DB values only); missing token => anonymous; invalid/expired token => anonymous (never 401 on that route).
 8. controller; it calls `validate(schema, data)` first. Express 5 forwards errors of async controllers by itself (Q-94)

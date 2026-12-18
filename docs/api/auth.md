@@ -11,8 +11,8 @@ Purpose: Define authentication endpoints and the BetterAuth JWKS route.
 |---|---|
 | Auth | Public |
 | Request | `{ "name", "email", "password", "intent": "buy" \| "sell", "businessName?" }` — client sends **intent only**, never `role` (Q-30). The profile image is not part of this request (see below). |
-| Validation | Email unique (`409`); password min 6 with upper+lower (`422`); `intent` required; `businessName` required when `intent=sell` |
-| Success | `201 { "userId", "role", "sellerStatus", "session" }` — Buy → `(user, none)` active; Sell → `(seller, pending)` + application with `nidOrDocument=null` (Q-44) |
+| Validation | Email unique (`409`); password min 6 with upper+lower (`422`); `intent` required; `businessName` required when `intent=sell` and refused when `intent=buy`; unknown fields such as `role` are refused (`422`, Q-67) |
+| Success | `201 { "userId", "role", "sellerStatus" }`; the session itself is only in the HTTP-only cookie, never in the body — Buy → `(user, none)` active; Sell → `(seller, pending)` + application with `nidOrDocument=null` (Q-44) |
 | Errors | `409 ERR_EMAIL_EXISTS`, `422 ERR_VALIDATION`, `429 ERR_RATE_LIMIT` |
 | FR · BR | FR-AUTH-01, FR-AUTH-02, FR-AUTH-04, FR-AUTH-08 · BR-AUTH-01, BR-AUTH-02, BR-AUTH-03, BR-SELLER-01 |
 

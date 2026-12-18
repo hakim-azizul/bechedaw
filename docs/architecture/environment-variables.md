@@ -12,7 +12,8 @@ Purpose: List every environment variable name and provide `.env.example` skeleto
 | `PORT` | Express port |
 | `CLIENT_ORIGIN` | Exact web origin: allowed CORS origin, BetterAuth trusted origin, and base of the payment cancel URL |
 | `API_URL` | This API's own public URL: base of the Stripe callback URL and of the JWKS URL (Q-83) |
-| `MONGODB_URI` | MongoDB Atlas connection string. The database name is set in code (`bechedaw`), so the string does not need one |
+| `MONGODB_URI` | MongoDB Atlas connection string. The string does not need a database name |
+| `MONGODB_DB` | Database name, default `bechedaw`. Not set on Vercel; local development uses `bechedaw-dev` (Q-95) |
 | `BETTER_AUTH_SECRET` | BetterAuth signing secret |
 | `BETTER_AUTH_URL` | BetterAuth base URL and JWT issuer. Must be the **web** origin, because auth is proxied (Q-83) |
 | `BETTER_AUTH_AUDIENCE` | JWT audience expected by Express verification |
@@ -46,6 +47,7 @@ PORT=
 CLIENT_ORIGIN=
 API_URL=
 MONGODB_URI=
+MONGODB_DB=
 BETTER_AUTH_SECRET=
 BETTER_AUTH_URL=
 BETTER_AUTH_AUDIENCE=

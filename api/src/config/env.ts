@@ -1,11 +1,18 @@
 import { z } from "zod";
 
+// Validates a full web address and keeps only its origin, so a trailing slash does no harm.
+const originSchema = z.url().transform((url) => new URL(url).origin);
+
 // Validates the environment variables at startup. Each one is added by the task that first uses it.
-// - MONGODB_URI: any non-empty text
-// - CLIENT_ORIGIN: a full web address; only its origin is kept, so a trailing slash does no harm
+// - MONGODB_DB: optional; production uses the default, local development sets its own database
+// - BETTER_AUTH_SECRET: at least 32 characters, because it signs cookies and encrypts the JWT key
 const envSchema = z.object({
   MONGODB_URI: z.string().trim().min(1),
-  CLIENT_ORIGIN: z.url().transform((url) => new URL(url).origin),
+  MONGODB_DB: z.string().trim().min(1).default("bechedaw"),
+  CLIENT_ORIGIN: originSchema,
+  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_URL: originSchema,
+  BETTER_AUTH_AUDIENCE: z.string().trim().min(1),
 });
 
 const result = envSchema.safeParse(process.env);

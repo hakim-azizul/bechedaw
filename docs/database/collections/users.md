@@ -21,6 +21,7 @@ Purpose: Define the `users` collection fields, types, constraints, and an exampl
 | `wishlist` | ObjectId[] | Yes | `[]` | No | Listing ids embedded; no separate wishlist collection. |
 | `createdAt` | Date | Yes | `now` | No | Server-set. |
 | `updatedAt` | Date | Yes | `now` | No | Server-set. |
+| `emailVerified` | boolean | Yes | `false` | No | Written by BetterAuth; not used by the app. |
 | `banReason` | string \| null | No | `null` | No | **Extension (Q-18).** |
 | `bannedAt` | Date \| null | No | `null` | No | **Extension (Q-18).** |
 

@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit --module NodeNext --moduleResolution NodeNext"
   },
   "dependencies": {
+    "better-auth": "^1.7.30",
     "cors": "^2.8.6",
     "express": "^5.3.0",
     "helmet": "^9.0.0",

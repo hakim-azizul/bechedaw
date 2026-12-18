@@ -7,4 +7,4 @@ export const client = new MongoClient(env.MONGODB_URI, {
   serverSelectionTimeoutMS: 5000,
 });
 
-export const db = client.db("bechedaw");
+export const db = client.db(env.MONGODB_DB);

@@ -4,6 +4,7 @@ import helmet from "helmet";
 import { env } from "./config/env.js";
 import { db } from "./config/mongo.js";
 import { errorHandler, HttpError, notFound } from "./middleware/errors.js";
+import { authRoutes } from "./modules/auth/auth.routes.js";
 
 // Vercel detects this file as the entry point and serves the default export.
 const app = express();
@@ -29,6 +30,8 @@ app.get("/api/health", async (_req, res) => {
   });
   res.json({ success: true, data: { status: "ok", database: "connected" } });
 });
+
+app.use("/api/auth", authRoutes);
 
 // These two stay last: unknown routes first, then every error.
 app.use(notFound);
