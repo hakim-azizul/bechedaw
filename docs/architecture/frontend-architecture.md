@@ -20,7 +20,6 @@ app/
     payment/cancel/page.tsx      # Q-75/Q-80
     banned/page.tsx              # Q-77/Q-78
     unauthorized/page.tsx
-  (auth)/
     login/page.tsx
     register/page.tsx            # Buy/Sell intent, Q-30
   checkout/[listingId]/page.tsx  # Q-26/Q-80, protected
@@ -57,13 +56,15 @@ app/
 
 | Layer | Mechanism | Failure behavior |
 |---|---|---|
-| Next middleware | First filter only: checks session cookie presence for protected routes (Q-74) | Guest -> `/login?next=<safe path>` (`next` validated: same-origin relative path starting with single `/`; reject `//`, schemes, backslashes, control chars; else role landing) |
-| Server layout guard | DB-backed session/user read decides role routing/banned/pending-seller/unauthorized (Q-74/Q-77) | Banned non-admin -> `/banned`; apply matrix in [../product/sitemap-and-pages.md](../product/sitemap-and-pages.md) |
+| `proxy.ts` (Next.js 16's name for middleware) | First filter only: checks session cookie presence for protected routes (Q-74) | Guest -> `/login?next=<safe path>` (`next` validated: same-origin relative path starting with single `/`; reject `//`, schemes, backslashes, control chars; else role landing) |
+| Page guard (`guardDashboard`, first line of every dashboard page) | DB-backed session/user read decides role routing/banned/pending-seller/unauthorized (Q-74/Q-77) | Banned non-admin -> `/banned`; apply matrix in [../product/sitemap-and-pages.md](../product/sitemap-and-pages.md) |
 | Server/API guard | Express re-reads `role`, `sellerStatus`, `isBanned` from DB by `sub` (Q-40) | `401/403/404` per API rules |
 | Seller status | `role=seller` pending/rejected -> `/dashboard/seller` status page only; sub-routes redirect to `/dashboard/seller` | No seller data fetched |
 | Admin guard | `role=admin`; admin accounts protected (Q-48) | non-admin -> `/unauthorized` |
 
 Role landing: admin `/dashboard/admin`, user `/dashboard/user`, seller `/dashboard/seller`.
+
+The matrix is one function, `dashboardRedirect` in `lib/redirects.ts`. It runs in the pages, not in the layout, because Next.js does not run a layout again when the user moves between its pages (NFR-SEC-23). The layout only draws the sidebar of the role. `dashboard/[...path]` applies the same guard to unknown addresses and then shows the 404 page.
 
 ## Session persistence on refresh
 

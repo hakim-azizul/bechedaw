@@ -30,8 +30,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 10 | TASK-S-14 | Dec 19 | DONE | Live; the 11th failed login returns 429 and the real client IP is seen through the web proxy. Extra commit: count only failed logins (Q-99) |
 | 11 | TASK-S-15 | Dec 19 | DONE | Proven against the real Cloudinary account. For TASK-S-20: use Cloudinary's expiring `image/download` link. Tested: it opens private PDFs without the account setting "Allow delivery of PDF and ZIP files", which stays off |
 | 12 | TASK-C-12 | Dec 19 | DONE | Includes the navbar profile menu. Dashboards and `/banned` open the 404 page until TASK-C-14 |
-| 13 | TASK-C-13 | Dec 19 | REVIEW | Also the admin menu items (Q-77 amendment) |
-| 14 | TASK-C-14 | Dec 19 | TODO | |
+| 13 | TASK-C-13 | Dec 19 | DONE | Also the admin menu items (Q-77 amendment). The owner's admin, buyer and seller demo accounts exist in production |
+| 14 | TASK-C-14 | Dec 19 | REVIEW | Overviews are placeholders until TASK-C-32. Sidebar links to pages not built yet open the 404 page |
 | 15 | TASK-S-16 | Dec 19 | TODO | |
 | 16 | TASK-S-17 | Dec 19 | TODO | |
 | 17 | TASK-C-15 | Dec 19 | TODO | |

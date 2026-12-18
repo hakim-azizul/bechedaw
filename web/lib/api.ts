@@ -1,3 +1,4 @@
+import { loginPath } from "@/lib/redirects";
 import type { Session } from "@/lib/session";
 
 // Browser-side API client. Auth requests go through our own domain, because the login cookie
@@ -75,8 +76,7 @@ async function fetchToken(): Promise<string> {
   if (res.status === 401) {
     const here = window.location.pathname + window.location.search;
     // A full page load on purpose: this code is not a component, so it has no router.
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.assign(`/login?next=${encodeURIComponent(here)}`);
+    window.location.assign(loginPath(here));
     throw new ApiError("Please log in again.", "ERR_LOGIN_REQUIRED");
   }
   return (await read(res)).token;

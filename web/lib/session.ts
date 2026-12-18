@@ -1,5 +1,8 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { cache } from "react";
+import { dashboardRedirect, loginPath } from "@/lib/redirects";
+import { hasSessionCookie } from "@/lib/session-cookie";
 
 export type Session = {
   user: { id: string; name: string; email: string; profileImage: string | null };
@@ -13,7 +16,7 @@ export type Session = {
 // cache() shares one answer between all components of the same request.
 export const getSession = cache(async (): Promise<Session | null> => {
   const cookieStore = await cookies();
-  if (!cookieStore.getAll().some(({ name }) => name.endsWith("better-auth.session_token"))) return null;
+  if (!hasSessionCookie(cookieStore)) return null;
 
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/auth/session`, {
     headers: { Cookie: cookieStore.toString() },
@@ -23,3 +26,13 @@ export const getSession = cache(async (): Promise<Session | null> => {
   if (!res.ok) throw new Error(`The session could not be loaded (${res.status}).`);
   return (await res.json()).data;
 });
+
+// Every dashboard page starts with this. It is not in the layout, because Next.js does not run a
+// layout again when the user moves between its pages, so a ban or a new role would go unnoticed.
+export async function guardDashboard(path: string): Promise<Session> {
+  const session = await getSession();
+  if (!session) redirect(loginPath(path));
+  const target = dashboardRedirect(session, path);
+  if (target) redirect(target);
+  return session;
+}

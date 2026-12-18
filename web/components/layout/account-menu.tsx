@@ -2,9 +2,7 @@
 
 import { LayoutDashboardIcon, LogOutIcon, PackageIcon, SettingsIcon, TagIcon } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { toast } from "sonner";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { useLogout } from "@/components/layout/use-logout";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -14,37 +12,19 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { errorMessage, logout } from "@/lib/api";
+import { UserAvatar } from "@/components/user-avatar";
 import type { Session } from "@/lib/session";
 
 // Profile image with a menu whose links depend on the role (docs/product/sitemap-and-pages.md).
 export function AccountMenu({ session }: { session: Session }) {
-  const router = useRouter();
   const { user } = session;
-
-  async function handleLogout() {
-    try {
-      await logout();
-      toast.success("You are logged out.");
-      router.push("/");
-      router.refresh();
-    } catch (err) {
-      toast.error(errorMessage(err));
-    }
-  }
+  const handleLogout = useLogout();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="shrink-0 rounded-full" aria-label="Account menu">
-          <Avatar className="size-9">
-            {/* Cloudinary sends a small square version instead of the full photo. */}
-            <AvatarImage
-              src={user.profileImage?.replace("/upload/", "/upload/c_fill,w_96,h_96,q_auto/")}
-              alt=""
-            />
-            <AvatarFallback>{user.name.charAt(0).toUpperCase()}</AvatarFallback>
-          </Avatar>
+          <UserAvatar user={user} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
