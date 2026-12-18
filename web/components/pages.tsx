@@ -8,6 +8,11 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination";
 
+// Reads ?page= from the URL. Anything that is not a page number means page 1.
+export function readPage(value: string | string[] | undefined) {
+  return Math.max(1, Math.floor(Number(value)) || 1);
+}
+
 // Links to the pages of a list. `url` gives the address of a page number. Shows nothing for one page.
 export function Pages({ page, totalPages, url }: { page: number; totalPages: number; url: (page: number) => string }) {
   if (totalPages <= 1) return null;

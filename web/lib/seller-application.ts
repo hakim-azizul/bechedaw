@@ -7,6 +7,7 @@ export type SellerApplication = {
   businessDescription: string | null;
   nidOrDocument: string | null;
   rejectionReason: string | null;
+  createdAt: string;
 };
 
 // Server only: the newest application of the logged-in user, or null when they never applied.

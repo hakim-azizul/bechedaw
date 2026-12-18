@@ -35,23 +35,31 @@ export const SORTS = {
 // The search parameters of API-LISTING-01 that a visitor can set. They are kept in the page URL, so a
 // refresh, the back button and a shared link all show the same results.
 const FILTERS = ["q", "categoryId", "minPrice", "maxPrice", "condition", "location", "sort", "page"] as const;
-export type Filters = Partial<Record<(typeof FILTERS)[number], string>>;
+// Admins have three more (API-ADMIN-05).
+const ADMIN_FILTERS = [...FILTERS, "status", "sellerId", "isFeatured"] as const;
+export type Filters = Partial<Record<(typeof ADMIN_FILTERS)[number], string>>;
 
 // Reads the filters from the URL. Empty and unknown parameters are left out, because the API refuses them.
-export function readFilters(params: Record<string, string | string[] | undefined>): Filters {
+export function readFilters(params: Record<string, string | string[] | undefined>, isAdmin = false): Filters {
   return Object.fromEntries(
-    FILTERS.map((name) => [name, [params[name]].flat()[0]?.trim()]).filter(([, value]) => value),
+    (isAdmin ? ADMIN_FILTERS : FILTERS).map((name) => [name, [params[name]].flat()[0]?.trim()]).filter(([, value]) => value),
   );
 }
 
 export function filtersUrl(path: string, filters: Filters) {
-  const query = new URLSearchParams(filters).toString();
+  const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value)).toString();
   return query ? `${path}?${query}` : path;
 }
 
 // Server only. An invalid value in the URL, such as maxPrice=abc, finds nothing.
-export async function searchListings(filters: Filters): Promise<{ data: Listing[]; meta: PageMeta }> {
-  const res = await fetch(filtersUrl(`${process.env.NEXT_PUBLIC_API_URL}/api/listings`, filters), {
+// With the token of an admin it searches listings in every status.
+export async function searchListings(
+  filters: Filters,
+  adminToken?: string,
+): Promise<{ data: Listing[]; meta: PageMeta }> {
+  const path = adminToken ? "/api/admin/listings" : "/api/listings";
+  const res = await fetch(filtersUrl(process.env.NEXT_PUBLIC_API_URL + path, filters), {
+    headers: adminToken ? { Authorization: `Bearer ${adminToken}` } : undefined,
     cache: "no-store",
   });
   if (res.status === 422) {

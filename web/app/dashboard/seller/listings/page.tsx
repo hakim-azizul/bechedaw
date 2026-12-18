@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/dashboard/page-title";
 import { StatusBadge } from "@/components/listings/status-badge";
-import { Pages } from "@/components/pages";
+import { Pages, readPage } from "@/components/pages";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,7 +23,7 @@ const PATH = "/dashboard/seller/listings";
 
 export default async function MyListingsPage({ searchParams }: PageProps<"/dashboard/seller/listings">) {
   await guardDashboard(PATH);
-  const page = Math.max(1, Math.floor(Number((await searchParams).page)) || 1);
+  const page = readPage((await searchParams).page);
 
   return (
     <>

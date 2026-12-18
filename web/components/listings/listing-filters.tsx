@@ -9,21 +9,26 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Spinner } from "@/components/ui/spinner";
 import type { Category } from "@/lib/categories";
-import { CONDITIONS, filtersUrl, readFilters, SORTS, type Filters } from "@/lib/listings";
+import { CONDITIONS, filtersUrl, SORTS, type Filters } from "@/lib/listings";
 
 type Props = { path: string; filters: Filters };
 
 // Puts the filters in the URL; the server then shows the matching listings. `categories` is left out
-// on a category page, where the category is fixed.
-export function ListingFilters({ path, filters, categories }: Props & { categories?: Category[] }) {
+// on a category page, where the category is fixed. `isAdmin` adds the filters for moderation.
+export function ListingFilters({
+  path,
+  filters,
+  categories,
+  isAdmin,
+}: Props & { categories?: Category[]; isAdmin?: boolean }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   function search(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const values = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
-    // A new search starts at page 1, so `page` is not passed on.
-    const url = filtersUrl(path, readFilters({ ...values, sort: filters.sort }));
+    // A new search starts at page 1, so `page` is emptied.
+    const url = filtersUrl(path, { ...filters, ...values, page: "" });
     startTransition(() => router.push(url, { scroll: false }));
   }
 
@@ -39,6 +44,22 @@ export function ListingFilters({ path, filters, categories }: Props & { categori
       <FilterField name="q" label="Search" className="col-span-2">
         <Input id="q" name="q" type="search" maxLength={100} placeholder="Title or description" defaultValue={filters.q} />
       </FilterField>
+      {isAdmin && (
+        <>
+          <FilterField name="status" label="Status">
+            <NativeSelect id="status" name="status" className="w-full" defaultValue={filters.status}>
+              <NativeSelectOption value="">Any status</NativeSelectOption>
+              <Options of={{ pending: "Pending", approved: "Approved", rejected: "Rejected", sold: "Sold" }} />
+            </NativeSelect>
+          </FilterField>
+          <FilterField name="isFeatured" label="Featured">
+            <NativeSelect id="isFeatured" name="isFeatured" className="w-full" defaultValue={filters.isFeatured}>
+              <NativeSelectOption value="">All</NativeSelectOption>
+              <Options of={{ true: "Featured", false: "Not featured" }} />
+            </NativeSelect>
+          </FilterField>
+        </>
+      )}
       {categories && (
         <FilterField name="categoryId" label="Category">
           <NativeSelect id="categoryId" name="categoryId" className="w-full" defaultValue={filters.categoryId}>
@@ -83,9 +104,7 @@ export function SortSelect({ path, filters }: Props) {
       <NativeSelect
         value={filters.sort ?? "newest"}
         onChange={({ target }) =>
-          router.push(filtersUrl(path, { ...readFilters({ ...filters, page: "" }), sort: target.value }), {
-            scroll: false,
-          })
+          router.push(filtersUrl(path, { ...filters, page: "", sort: target.value }), { scroll: false })
         }
       >
         <Options of={SORTS} />

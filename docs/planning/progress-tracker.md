@@ -46,8 +46,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 26 | TASK-C-19 | Dec 20 | DONE | Buy Now opens the 404 page until TASK-C-24. The seller's review list comes with TASK-C-28. The BDT check of TASK-S-23 is already done (Q-32) |
 | 27 | TASK-C-20 | Dec 20 | DONE | Also the minimum price of Q-104 in the API. Testimonials come with TASK-C-28; `/become-seller` with TASK-C-22 |
 | 28 | TASK-C-21 | Dec 20 | DONE | |
-| 29 | TASK-C-22 | Dec 20 | REVIEW | |
-| 30 | TASK-C-23 | Dec 20 | TODO | |
+| 29 | TASK-C-22 | Dec 20 | DONE | |
+| 30 | TASK-C-23 | Dec 20 | REVIEW | Still open after the deploy: approve the demo seller on the live site, then the production seed. The ban action comes with TASK-C-30 |
 | 31 | TASK-S-23 | Dec 20 | TODO | |
 | 32 | TASK-S-24 | Dec 21 | TODO | |
 | 33 | TASK-S-25 | Dec 21 | TODO | |
