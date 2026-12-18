@@ -16,7 +16,7 @@ Purpose: Record the pinned technology choices and the decisions that fix them.
 | Database | MongoDB Atlas (replica set required for transactions), native `mongodb` driver | Brief; Q-49, Q-42, Q-93 |
 | ID type | `ObjectId` everywhere; JWT `sub` is its string form | Phase 2 ID decision |
 | Payments | Stripe Checkout, test mode; backend callback + webhook | Q-13, Q-21; SSLCommerz not used |
-| Currency | One config value; BDT verify then fallback USD | Q-32 OPEN |
+| Currency | One config value: BDT, verified with Stripe | Q-32 |
 | File storage | Cloudinary — public listing images, private NID documents | Q-11 |
 | AI | Google Gemini API via backend proxy only | Brief Challenge 1 |
 | Analytics | MongoDB aggregation pipelines | Brief Challenge 4 |

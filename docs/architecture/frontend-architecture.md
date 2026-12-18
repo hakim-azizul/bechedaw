@@ -80,6 +80,7 @@ The matrix is one function, `dashboardRedirect` in `lib/redirects.ts`. It runs i
 
 ## Data flow rules
 
+- A link to `/listings/[id]` for buyers needs `prefetch={false}`: prefetching loads the listing, and the API counts that as a view.
 - Featured listings, search results, dashboards, and AI answers load from API endpoints with skeleton loaders and empty states.
 - No client-side filtering/sorting of listing data (Challenge 2); no client-side aggregation (Challenge 4).
 - Public `/become-seller` and `/dashboard/user/become-seller` share one form component (Q-31); guest sees info + CTA to register (Q-80).

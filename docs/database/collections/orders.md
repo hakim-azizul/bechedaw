@@ -34,7 +34,7 @@ Purpose: Define the `orders` collection fields, types, constraints, and an examp
 | `expiresAt` | Date \| null | No | `null` | No | **Extension (Q-39/B):** order-level reservation expiry = Stripe session expiry + 5 min; used with `status=pending` for lazy stale sweep. |
 | `buyerContact.name` | string | Yes | — | No | **Extension (B):** copied at checkout; visible only to this order's seller and admin. |
 | `buyerContact.phone` | string | Yes | — | No | **Extension (B):** same visibility rule. |
-| `currency` | string | Yes | config value | No | **Extension (B/Q-32):** single config value; Q-32 still OPEN (BDT verify, USD fallback). |
+| `currency` | string | Yes | config value | No | **Extension (B/Q-32):** single config value, BDT. |
 
 > ASSUMPTION: The snapshot, timeline, delivery metadata, refund subdocument, expiry, contact, and currency fields extend the brief. `buyerContact` is never exposed in buyer-to-buyer responses; only the order's seller and admin may read it.
 > Invariant: `amount === snapshot.price` in v1 (no shipping fee, Q-10).

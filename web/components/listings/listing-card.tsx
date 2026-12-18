@@ -49,8 +49,9 @@ export function ListingCard({ listing }: { listing: Listing }) {
       </CardContent>
       <CardFooter>
         <Button asChild variant="outline" className="w-full">
-          {/* after:inset-0 makes the whole card clickable with this one link. */}
-          <Link href={`/listings/${listing._id}`} className="after:absolute after:inset-0">
+          {/* after:inset-0 makes the whole card clickable with this one link. Without prefetch, because
+              Next.js would load every listing on the screen and the API would count that as a view. */}
+          <Link href={`/listings/${listing._id}`} prefetch={false} className="after:absolute after:inset-0">
             View Details
             <span className="sr-only">: {listing.title}</span>
           </Link>

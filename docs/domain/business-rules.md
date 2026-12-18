@@ -56,7 +56,7 @@ Purpose: List every invariant the system must enforce, with stable BR-IDs and th
 | BR-PAY-02 | Callback/webhook idempotent; no duplicate successful payment or duplicate confirmation. | Q-21 | FR-PAY-02, FR-PAY-03 |
 | BR-PAY-03 | Payment responses verified server-side with Stripe API before status updates. | Brief §Payment Requirements; Q-21 | FR-PAY-02, FR-PAY-03 |
 | BR-PAY-04 | `payments.method` is `stripe`. | Q-13, Q-21 | FR-PAY-04 |
-| BR-PAY-05 | Amounts are numbers in major units, converted to minor units only at gateway boundary; single currency config (Q-32 OPEN). | Q-32 | FR-PAY-05 |
+| BR-PAY-05 | Amounts are numbers in major units, converted to minor units only at gateway boundary; single currency config, BDT. | Q-32 | FR-PAY-05 |
 | BR-PAY-06 | Refund request follows `pending → approved \| rejected` (buyer creates, admin decides); eligible before `delivered` or within 3 days when `deliveredBy=seller`. Order/payment become `refunded` only after Stripe success; failure changes nothing and shows admin error. | Q-08, Q-41, Q-42 | FR-ORDER-08, FR-ORDER-12, FR-PAY-10 |
 | BR-PAY-07 | Webhook verifies `stripe-signature` against raw body; raw parser mounted before JSON parser. | Q-42 | FR-PAY-08 |
 | BR-PAY-08 | One payment record per attempt; `failed` terminal; partial unique index allows at most one `status=paid` payment per order. | Q-43 | FR-PAY-02, FR-PAY-04, FR-PAY-09 |
@@ -82,7 +82,7 @@ Purpose: List every invariant the system must enforce, with stable BR-IDs and th
 | BR-SEC-05 | Banning revokes BetterAuth sessions by deleting the user's BetterAuth `session` documents after commit; already-issued JWTs remain blocked by per-request DB `isBanned` check. BetterAuth cookie cache disabled or very short lifetime; Next.js middleware is first filter only (session cookie present) and role routing/banned/pending-seller/unauthorized decisions are made in server layouts from DB-backed session/user read so role/ban changes take effect on next navigation (Q-74). | Q-67, Q-74 | FR-ADMIN-02, FR-ADMIN-03, FR-ADMIN-13, NFR-SEC-06, NFR-SEC-23 |
 | BR-SEC-06 | Add Helmet, `express.json({ limit })`, a central error handler, and a 404 handler in the chain order (Q-67). Rate limiting uses a MongoDB-backed store because the API is serverless (Q-86); set `trust proxy` correctly (Q-67). | Q-67 | NFR-SEC-21, NFR-SEC-10 |
 
-> ASSUMPTION: BR-PAY-05 depends on Q-32 (OPEN). BR-ORDER-07's session expiration and BR-PAY-09's listing rule extend the brief per Q-50/Q-52.
+> ASSUMPTION: BR-PAY-05 depends on Q-32. BR-ORDER-07's session expiration and BR-PAY-09's listing rule extend the brief per Q-50/Q-52.
 
 ## Related docs
 

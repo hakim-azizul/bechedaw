@@ -15,7 +15,7 @@ export async function apiGet<T>(path: string): Promise<T> {
 }
 
 // Exchanges the login cookie for a short-lived token. cache() shares it within one page request only.
-const getToken = cache(async (): Promise<string> => {
+export const getToken = cache(async (): Promise<string> => {
   const res = await fetch(`${API}/auth/token`, {
     headers: { Cookie: (await cookies()).toString() },
     cache: "no-store",

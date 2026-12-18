@@ -2,7 +2,7 @@ Purpose: Specify the checkout, verification, retry, cancellation, and refund pay
 
 # Payment flow
 
-> Single source of truth: enums/transitions in [../domain/state-machines.md](../domain/state-machines.md), fields in [../database/collections/](../database/collections/), BRs in [../domain/business-rules.md](../domain/business-rules.md). Constants: `CHECKOUT_SESSION_TTL_MIN = 31` (BR-PAY-14); currency exponent from config (Q-32 OPEN).
+> Single source of truth: enums/transitions in [../domain/state-machines.md](../domain/state-machines.md), fields in [../database/collections/](../database/collections/), BRs in [../domain/business-rules.md](../domain/business-rules.md). Constants: `CHECKOUT_SESSION_TTL_MIN = 31` (BR-PAY-14); currency exponent from config (Q-32).
 
 ```mermaid
 sequenceDiagram
@@ -46,7 +46,7 @@ sequenceDiagram
 | Stale-first | If an existing pending order is stale (`expiresAt < now`), cancel it BEFORE reservation attempt: retrieve session status, call `sessions.expire` only when not complete, release reservation, mark that attempt's pending payment row `failed`, timeline entry (Q-65/Q-71c). |
 | Reservation filter (atomic) | `{ _id: listingId, status:'approved', sellerIsBanned:false, deletedAt:null, sellerId:{ $ne: buyerId }, $or:[ { reservedBy:null }, { reservedUntil:{ $lt: now } }, { reservedBy: buyerId, reservedUntil:{ $gte: now } } ] }` |
 | Atomic update | `$set: { reservedBy: buyerId, reservedUntil: new Date(sessionExpiry + 5*60*1000) }` (sessionExpiry = `now + CHECKOUT_SESSION_TTL_MIN minutes`). `null` => re-read listing and return `ERR_OWN_LISTING` / `ERR_LISTING_RESERVED` / `ERR_LISTING_UNAVAILABLE` (Q-45/Q-71e). |
-| Order insert | `status=pending`, `paymentStatus=unpaid`, `amount = snapshot.price = listing.price` (BR-ORDER-01), snapshot, `expiresAt = sessionExpiry + 5min`, `currency` (Q-32 OPEN), `buyerContact`, `timeline[0]` byRole=buyer. |
+| Order insert | `status=pending`, `paymentStatus=unpaid`, `amount = snapshot.price = listing.price` (BR-ORDER-01), snapshot, `expiresAt = sessionExpiry + 5min`, `currency` (Q-32), `buyerContact`, `timeline[0]` byRole=buyer. |
 | Stripe session | Create Stripe session with `expires_at = now + CHECKOUT_SESSION_TTL_MIN*60`, `payment_method_types:['card']`, `client_reference_id=orderId`, `success_url=<backend callback>`, `cancel_url=<frontend payment-cancel page>` (cancel_url changes no state; Q-75). |
 | DB write (one write) | Then ONE DB write inserts payment row (`orderId`, `amount`, `method='stripe'`, `status='pending'`, `transactionId=session.id`, `gatewayResponse.paymentIntentId` may be null at creation) and sets `orders.sessionId = session.id` (CURRENT live session). |
 | Compensation | If that DB write fails: expire the Stripe session, release reservation, cancel order (and mark any created pending payment row failed as applicable). No external Stripe calls inside DB tx (BR-EXT-01). |

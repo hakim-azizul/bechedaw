@@ -8,7 +8,7 @@ Purpose: Specify the database-level mechanisms that keep reservations, history, 
 
 - `CHECKOUT_SESSION_TTL_MIN = 31` (Stripe requires at least 30 minutes after creation, Q-62).
 - `reservedUntil` and `orders.expiresAt` = Stripe session expiry + 5 min.
-- ONE shared money helper converts major units to minor units with `Math.round(amount * 10 ** exponent)` (JS `**`, not `^`); currency exponent comes from config (Q-32 OPEN).
+- ONE shared money helper converts major units to minor units with `Math.round(amount * 10 ** exponent)` (JS `**`, not `^`); currency exponent comes from config (Q-32).
 
 ## Atomic reservation — Q-06/Q-39/Q-63
 

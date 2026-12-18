@@ -1,0 +1,148 @@
+import { CalendarIcon, CircleCheckIcon, ClockIcon, EyeIcon, EyeOffIcon, MapPinIcon, StarIcon, TagIcon } from "lucide-react";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ListingGallery } from "@/components/listings/listing-gallery";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { formatPrice } from "@/lib/format";
+import { getListing, type ListingDetails } from "@/lib/listing-details";
+import { CONDITIONS } from "@/lib/listings";
+import { getSession } from "@/lib/session";
+
+type Props = PageProps<"/listings/[id]">;
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const listing = await getListing((await params).id);
+  return { title: listing?.title ?? "Listing not found", description: listing?.description.slice(0, 160) };
+}
+
+export default async function ListingPage({ params }: Props) {
+  const listing = await getListing((await params).id);
+  if (!listing) notFound();
+
+  const { title, price, condition, category, seller } = listing;
+  const date = new Date(listing.createdAt).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "Asia/Dhaka" });
+
+  return (
+    <div className="mx-auto w-full max-w-7xl space-y-8 px-4 py-12 sm:px-6">
+      {listing.preview && <PreviewBanner listing={listing} />}
+      <div className="grid gap-8 lg:grid-cols-2">
+        <ListingGallery images={listing.images} title={title} />
+        <div className="min-w-0 space-y-6">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button asChild variant="link" className="h-auto p-0">
+                <Link href={`/categories/${category.slug}`}>{category.name}</Link>
+              </Button>
+              <Badge variant="secondary">
+                <TagIcon aria-hidden />
+                {CONDITIONS[condition]}
+              </Badge>
+              {listing.status === "sold" && (
+                <Badge>
+                  <CircleCheckIcon aria-hidden />
+                  Sold
+                </Badge>
+              )}
+            </div>
+            <h1 className="text-3xl break-words">{title}</h1>
+            <p className="text-2xl font-semibold">{formatPrice(price)}</p>
+            <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground [&_li]:flex [&_li]:items-center [&_li]:gap-1.5 [&_svg]:size-4 [&_svg]:shrink-0">
+              <li>
+                <MapPinIcon aria-hidden />
+                {listing.location}
+              </li>
+              <li>
+                <CalendarIcon aria-hidden />
+                {date}
+              </li>
+              <li>
+                <EyeIcon aria-hidden />
+                {listing.views === 1 ? "1 view" : `${listing.views} views`}
+              </li>
+            </ul>
+          </div>
+          <BuyNow listing={listing} />
+          <Card>
+            <CardContent className="space-y-1">
+              <p className="text-sm text-muted-foreground">Sold by</p>
+              <p className="font-semibold break-words">{seller.name}</p>
+              <TrustScore {...seller.trustScore} />
+            </CardContent>
+          </Card>
+          <section className="space-y-2">
+            <h2 className="text-xl">Description</h2>
+            <p className="break-words whitespace-pre-line text-muted-foreground">{listing.description}</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Only offers what the checkout will accept: admins and the seller cannot buy this listing.
+async function BuyNow({ listing }: { listing: ListingDetails }) {
+  if (listing.status !== "approved" || listing.preview) return null;
+
+  const session = await getSession();
+  if (session?.role === "admin") return null;
+  if (session?.user.id === listing.seller._id) {
+    return <p className="text-sm text-muted-foreground">This is your own listing.</p>;
+  }
+  if (listing.isReserved) {
+    return (
+      <div className="space-y-2">
+        <Button size="lg" className="w-full" disabled>
+          <ClockIcon />
+          Reserved
+        </Button>
+        <p className="text-sm text-muted-foreground">
+          Another buyer is paying for this item right now. If they do not finish, it becomes available again.
+        </p>
+      </div>
+    );
+  }
+  return (
+    <Button asChild size="lg" className="w-full">
+      <Link href={`/checkout/${listing._id}`}>Buy Now</Link>
+    </Button>
+  );
+}
+
+function TrustScore({ averageRating, reviewCount }: ListingDetails["seller"]["trustScore"]) {
+  if (averageRating === null) return <p className="text-sm text-muted-foreground">No reviews yet</p>;
+  return (
+    <p className="flex items-center gap-1.5 text-sm">
+      <StarIcon className="size-4 fill-current text-brand-accent" aria-hidden />
+      <span className="font-medium">
+        {averageRating.toFixed(1)}
+        <span className="sr-only"> out of 5</span>
+      </span>
+      <span className="text-muted-foreground">
+        ({reviewCount === 1 ? "1 review" : `${reviewCount} reviews`})
+      </span>
+    </p>
+  );
+}
+
+function PreviewBanner({ listing: { status, rejectionReason } }: { listing: ListingDetails }) {
+  const text = {
+    pending: "This listing is waiting for approval.",
+    rejected: `This listing was rejected. Reason: ${rejectionReason}`,
+    // Only admins get here with these two.
+    approved: "This listing is deleted, or its seller is banned.",
+    sold: "This listing is deleted, or its seller is banned.",
+  }[status];
+
+  return (
+    <div className="flex gap-3 rounded-xl border border-warning/40 bg-card p-4">
+      <EyeOffIcon className="mt-0.5 size-5 shrink-0 text-warning" aria-hidden />
+      <div className="min-w-0">
+        <p className="font-semibold">Preview: buyers cannot see this page</p>
+        <p className="text-sm break-words text-muted-foreground">{text}</p>
+      </div>
+    </div>
+  );
+}

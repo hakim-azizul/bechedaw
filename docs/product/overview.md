@@ -28,7 +28,7 @@ Bechedaw.com is a role-based marketplace where people buy and sell pre-owned goo
 - Real shipping carriers, physical return logistics (Q-52 note).
 - Google social login (Q-38 DEFERRED).
 - Seller promotion payments (Q-25 admin-controlled only).
-- Multi-currency runtime selection (Q-32 OPEN; single config).
+- Multi-currency runtime selection (Q-32; single config).
 
 ## Success criteria
 - Meets grading/acceptance expectations in [../requirements/grading-checklist.md](../requirements/grading-checklist.md).

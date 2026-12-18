@@ -31,7 +31,7 @@ NFR IDs are defined only in [non-functional-requirements.md](non-functional-requ
 | Documents/images | Cloudinary (public images, private documents) | Cloudinary env vars in server env |
 | AI | Google Gemini via backend proxy | Gemini key in server env |
 
-> ASSUMPTION: Q-32 currency is not locked; BDT support in Stripe test mode must be verified before final deployment config.
+> ASSUMPTION: Q-32: the currency is BDT, verified in Stripe test mode.
 
 ## Related docs
 

@@ -3,13 +3,13 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 # Open questions & assumptions
 
 > Input: [`../requirements/original-brief.md`](../requirements/original-brief.md) — read-only, never modified.
-> Decisions: every Q-ID is `Status: ACCEPTED` and binding except Q-32 (`OPEN`, pending a Stripe BDT test), Q-38 (`DEFERRED`, no Google login in v1) and Q-81 (number not used). Amendments: Q-59/Q-60 by Q-68; Q-63/Q-68/Q-71d by Q-72; Q-61 refund key by Q-73; Q-37 by Q-84; Q-74 by Q-83; Q-67 rate-limit option by Q-86. An `> ASSUMPTION:` line marks extensions beyond the brief.
+> Decisions: every Q-ID is `Status: ACCEPTED` and binding except Q-104 (`OPEN`), Q-38 (`DEFERRED`, no Google login in v1) and Q-81 (number not used). Amendments: Q-59/Q-60 by Q-68; Q-63/Q-68/Q-71d by Q-72; Q-61 refund key by Q-73; Q-37 by Q-84; Q-74 by Q-83; Q-67 rate-limit option by Q-86. An `> ASSUMPTION:` line marks extensions beyond the brief.
 
 ## Status legend
 
 | Status | Meaning |
 |---|---|
-| `OPEN` | Owner decision or verification pending; recommendation is not yet binding (Q-32 only). |
+| `OPEN` | Owner decision or verification pending; recommendation is not yet binding (Q-104 only). |
 | `ACCEPTED` | Owner confirmed; downstream docs may state it as fact. |
 | `DEFERRED` | Not in v1; may be revisited later (Q-38 only). |
 
@@ -48,7 +48,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-29 | BetterAuth storage model and password location | Brief §Authentication / §Data Design | ACCEPTED |
 | Q-30 | Registration role security (client intent only) | Brief §Authentication / §Challenge 3 | ACCEPTED |
 | Q-31 | Become a Seller public page vs dashboard route | Brief §Layout & Pages / §User Dashboard F | ACCEPTED |
-| Q-32 | Currency: BDT vs USD and minor-unit conversion | Brief §AI example / §Payment Integration | OPEN |
+| Q-32 | Currency: BDT vs USD and minor-unit conversion | Brief §AI example / §Payment Integration | ACCEPTED |
 | Q-33 | Contact page behavior | Brief §Main Layout & Pages | ACCEPTED |
 | Q-34 | Notifications UI (bell + unread count) | Brief §Navbar / §Notifications | ACCEPTED |
 | Q-35 | `refundRequest.status` value set undefined | Q-08 / state-machines.md | ACCEPTED |
@@ -120,6 +120,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-101 | Content edits while a buyer is paying | Build / Q-22 / Q-47 | ACCEPTED |
 | Q-102 | Number of listing images | Build | ACCEPTED |
 | Q-103 | Promote and apply cases for approved sellers | Build / Q-17 / Q-49 | ACCEPTED |
+| Q-104 | Lowest listing price | Build / Q-32 | OPEN |
 
 ## Detail
 
@@ -156,7 +157,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-29 | Brief §Authentication / §Data Design | Brief requires BetterAuth with the MongoDB adapter but also lists `password` in `users`; the auth storage layout is undefined. | (a) Map BetterAuth user model to `users`, keep internal auth collections separate; (b) store the password hash in `users.password`. | (a) Configure the BetterAuth user model name as `users` (MongoDB adapter). BetterAuth internal collections (`session`, `account`, `verification`, `jwks`) are listed as internal auth collections, not counted among the 8 business collections. The password hash lives in BetterAuth's `account` collection, so `users.password` is not stored. | ACCEPTED |
 | Q-30 | Brief §Authentication / §Challenge 3 | Registration asks for "role selection (Buy or Sell)", which could permit a client-supplied role payload. | (a) Client sends role; (b) client sends intent, server derives role. | (b) `role` and `sellerStatus` are BetterAuth `additionalFields` with `input: false`. The client sends only an intent (`buy \| sell`); the server derives `role`/`sellerStatus`. No client-supplied role is ever trusted. | ACCEPTED |
 | Q-31 | Brief §Layout & Pages / §User Dashboard F | "Become a Seller Page (for existing users)" and `/dashboard/user/become-seller` could be two separate forms. | (a) One shared form at both routes; (b) two independent forms. | (a) One shared form component serves both the public page and `/dashboard/user/become-seller`; public `/become-seller` redirects logged-in users to the dashboard route. | ACCEPTED |
-| Q-32 | Brief §AI example / §Payment Integration | Example says "30,000 BDT" but no currency config or minor-unit policy is defined. | (a) BDT; (b) USD; (c) config constant with verification. | (c) Single config constant; verify BDT support in Stripe test mode before locking, fall back to USD. Amounts are stored as numbers in major units and converted to minor units only at the gateway boundary. | OPEN |
+| Q-32 | Brief §AI example / §Payment Integration | Example says "30,000 BDT" but no currency config or minor-unit policy is defined. | (a) BDT; (b) USD; (c) config constant with verification. | (c) Single config constant, set to **BDT**. Verified on 2026-12-19 with the owner's test key: Checkout Sessions open and test-card payments of 350, 24,500 and 2,850,000 BDT succeed and can be refunded; a session at our highest allowed price opens too. Stripe refuses an amount below about 0.50 USD (Q-104). Amounts are stored as numbers in major units and converted to minor units only at the gateway boundary. | ACCEPTED |
 | Q-33 | Brief §Main Layout & Pages | Contact Page behavior (persistence vs UI only) is unspecified. | (a) UI + validation + toast; (b) persist messages. | (a) UI + validation + success toast only; nothing persisted. | ACCEPTED |
 | Q-34 | Brief §Navbar / §Notifications | Notifications are specified but no UI surface or unread indicator is defined. | (a) Toast only; (b) bell + dropdown with unread count; (c) both. | (b) Bell icon + dropdown with unread count in navbar and dashboard header, backed by the `notifications` collection. | ACCEPTED |
 | Q-35 | Q-08 / state-machines.md | Q-08 defines `refundRequest { status, reason, requestedAt, decidedAt }` but not its value set. | (a) `pending \| approved \| rejected`; (b) `requested \| approved \| rejected`; (c) boolean flag. | (a) Reuse the seller-application value set `pending \| approved \| rejected` for consistency with the admin decision flow. | ACCEPTED |
@@ -227,6 +228,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-101 | Build, TASK-S-18 | Q-22 lets a seller edit the content of a reserved listing, and Q-47 then returns it to `pending`. A buyer who is paying at that moment fails the purchasability re-check (BR-ORDER-07) and is refunded. | (a) Keep it; (b) refuse content edits while the listing is reserved. | (b) `409 ERR_LISTING_RESERVED` until the buyer has paid or the reservation ends. The location can still change. Amends Q-22. | ACCEPTED |
 | Q-102 | Build, TASK-S-18 | The brief asks for images but gives no number. | (a) No limit; (b) 1 to 5. | (b) At least 1 and at most 5 images. | ACCEPTED |
 | Q-103 | Build, TASK-S-20 | Q-17 and Q-49 do not say what happens when an approved seller applies or is promoted again, or which business name a promoted user without an application gets. | (a) Allow both and leave the business name empty; (b) refuse both and use the user's own name. | (b) Applying: `403`. Promoting: `409 ERR_CONFLICT`. The business name falls back to the user's name, which the seller can change in the profile. | ACCEPTED |
+| Q-104 | Build, BDT check | Listings may cost anything above 0, but Stripe refuses a payment below about 0.50 USD: 60 BDT failed and 65 BDT worked. | (a) Keep it; the checkout of such a listing fails; (b) a minimum listing price of 100 BDT, which leaves room for exchange rate changes. | (b) Recommended. Waits for the owner's answer. | OPEN |
 
 ## Assumption log
 
@@ -261,7 +263,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 > ASSUMPTION: Q-29 — BetterAuth owns auth storage, so `users.password` from the brief is replaced by the hash in `account`; internal collections are not business collections.
 > ASSUMPTION: Q-30 — "role selection" is interpreted as an intent signal; `input: false` prevents privilege escalation via payload.
 > ASSUMPTION: Q-31 — One shared form avoids divergent validation between the public and dashboard entry points.
-> ASSUMPTION: Q-32 — A single currency constant and major-unit storage are needed before gateway conversion; BDT support is unverified.
+> ASSUMPTION: Q-32 — A single currency constant and major-unit storage are needed before gateway conversion; BDT support was verified on 2026-12-19.
 > ASSUMPTION: Q-33 — No message collection exists in the brief, so the contact form is UI-only.
 > ASSUMPTION: Q-34 — A bell with unread count is the minimal UI for the required notification triggers.
 > ASSUMPTION: Q-35 — Reusing the application status values keeps the refund decision vocabulary consistent.

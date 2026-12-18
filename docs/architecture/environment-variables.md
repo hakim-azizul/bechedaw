@@ -2,7 +2,7 @@ Purpose: List every environment variable name and provide `.env.example` skeleto
 
 # Environment variables
 
-> Q-32 is OPEN: `PAYMENT_CURRENCY` is a single config value; verify BDT support in Stripe test mode, fall back to USD. No secret is exposed to the client.
+> `PAYMENT_CURRENCY` is a single config value: BDT, verified in Stripe test mode (Q-32). No secret is exposed to the client.
 
 ## API variables (`api/` project, `api/.env`)
 
@@ -20,7 +20,7 @@ Purpose: List every environment variable name and provide `.env.example` skeleto
 | `STRIPE_SECRET_KEY` | Stripe secret key (test mode) |
 | `STRIPE_WEBHOOK_SECRET` | Webhook signature secret |
 | `PAYMENT_SUCCESS_URL` | Frontend redirect target after backend callback |
-| `PAYMENT_CURRENCY` | Single currency config value (Q-32 OPEN) |
+| `PAYMENT_CURRENCY` | Single currency config value: `bdt` (Q-32) |
 | `PAYMENT_CURRENCY_EXPONENT` | Minor-unit exponent for `PAYMENT_CURRENCY` (e.g. 2 for USD/BDT); used by money helper (Q-71b) |
 | `CHECKOUT_SESSION_TTL_MIN` | Checkout session TTL minutes (constant 31, Q-62) |
 | `GEMINI_API_KEY` | Gemini API key |

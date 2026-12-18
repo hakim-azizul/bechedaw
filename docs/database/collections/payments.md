@@ -44,7 +44,7 @@ Purpose: Define the `payments` collection fields, types, constraints, and an exa
 }
 ```
 
-Currency is illustrative and provisional (Q-32 OPEN).
+The currency is BDT (Q-32).
 
 ## Related docs
 

@@ -5,7 +5,7 @@ Purpose: Track technical and delivery risks that could invalidate accepted decis
 | ID | Risk | Impact | Mitigation | Status |
 |---|---|---|---|---|
 | R-01 | BetterAuth MongoDB adapter ID behavior differs from the documented `ObjectId` mapping; `sub`↔`_id` conversion or `$lookup` types break | Auth failures, broken joins | **Verify against the installed adapter at build time**; assert `users._id instanceof ObjectId` in a smoke test; keep conversion in one `resolveUser` function (ADR-001) | OPEN |
-| R-02 | Q-32 currency unresolved: BDT may not work in the owner's Stripe test account | Payment failures | BDT test charge on 2026-12-20, before any payment code; `PAYMENT_CURRENCY` single config with USD fallback | OPEN |
+| R-02 | BDT may not work in the owner's Stripe test account | Payment failures | BDT test payments succeeded on 2026-12-19 (Q-32) | CLOSED |
 | R-03 | MongoDB standalone deployment cannot run transactions | Seller approval/promotion/refund cannot be atomic | Require Atlas replica set; test `withTransaction` in staging | OPEN |
 | R-04 | Stripe webhook raw body consumed by JSON middleware | Signature verification fails, silent payment gap | Mount raw parser on webhook route before `express.json()`; integration test with Stripe CLI | OPEN |
 | R-05 | Soft-deleted or banned-seller listings leak into public search | Trust and moderation failure | Central query guard `{status:'approved', sellerIsBanned:false, deletedAt:null}`; test negative cases | OPEN |

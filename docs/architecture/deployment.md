@@ -63,7 +63,7 @@ Checked against Vercel's official docs on 2026-12-18:
 - [ ] Refreshing any route works; private-route refresh keeps the session.
 - [ ] Admin/User/Seller auth and RBAC pass in production.
 - [ ] Payment callback and webhook both work and are idempotent.
-- [ ] Q-32 currency verified (BDT or USD fallback); `PAYMENT_CURRENCY` and exponent config set.
+- [ ] `PAYMENT_CURRENCY` (BDT, Q-32) and exponent config set.
 - [ ] `CHECKOUT_SESSION_TTL_MIN=31` configured and Stripe session uses it.
 
 ## Related docs

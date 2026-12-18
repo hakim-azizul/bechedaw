@@ -33,7 +33,7 @@ Purpose: Define the database topology, the single ID type used everywhere, and t
 
 ## Conventions
 
-- Money is a **number in major units**; minor-unit conversion happens only at the Stripe boundary; currency is one config value (Q-32 OPEN).
+- Money is a **number in major units**; minor-unit conversion happens only at the Stripe boundary; currency is one config value, BDT (Q-32).
 - All dates are UTC `Date`; `createdAt`/`updatedAt` are server-set.
 - Every extension beyond the brief is marked `> ASSUMPTION:` in its collection file.
 - Soft delete uses `deletedAt`; no business record is hard-deleted while referenced (Q-46).
