@@ -7,7 +7,7 @@ Purpose: Record the pinned technology choices and the decisions that fix them.
 | Layer | Choice | Decision |
 |---|---|---|
 | Frontend framework | Next.js (App Router), pinned to 16.4.6: Windows Smart App Control blocks the unsigned compiler of 16.5.3 on the development machine, and versions before 16.4.5 have known vulnerabilities | Brief |
-| UI library | ShadCN UI + Tailwind CSS | Q-13 (ShadCN pinned) |
+| UI library | ShadCN UI (official CLI, Radix base) + Tailwind CSS | Q-13 (ShadCN pinned) |
 | Animation | Framer Motion / Motion | Brief |
 | Language | TypeScript on client **and** server | Q-28 |
 | Auth | BetterAuth + MongoDB adapter + JWT plugin | Brief, Q-29, Q-30 |

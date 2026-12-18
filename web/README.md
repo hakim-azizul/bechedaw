@@ -7,3 +7,12 @@ npm install
 cp .env.example .env.local
 npm run dev
 ```
+
+## Main packages
+
+- **Next.js** and **React**: App Router pages
+- **ShadCN UI**: UI components in `components/ui`, built on Radix UI (`radix-ui`)
+- **Tailwind CSS**: styling; the theme is in `app/globals.css`
+- **Lucide** (`lucide-react`): icons
+
+Add a ShadCN component with `npx shadcn@latest add <name>`. When the CLI asks to overwrite an existing component, answer no: some have our own sizes and variants.

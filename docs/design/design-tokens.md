@@ -16,11 +16,13 @@ Use CSS variables (ShadCN-compatible) mapped to [visual-identity.md](visual-iden
 | `--secondary` | #F0FDFA |
 | `--muted` | #F3F4F6 |
 | `--muted-foreground` | #4B5563 |
-| `--accent` | #C2410C |
+| `--secondary-foreground` | #115E59 |
+| `--brand-accent` | #C2410C (orange highlight) |
+| `--accent` | #F3F4F6 (ShadCN's hover background in menus; not the orange highlight) |
 | `--success` | #166534 |
 | `--warning` | #B45309 |
 | `--destructive` | #B91C1C |
-| `--border` | #E5E7EB |
+| `--border`, `--input` | #E5E7EB |
 | `--ring` | #0F766E |
 
 ## Typography
@@ -30,7 +32,7 @@ Use CSS variables (ShadCN-compatible) mapped to [visual-identity.md](visual-iden
 
 ## Spacing / radius / shadow
 - Spacing scale: 4/8/12/16/24/32/48/64 px.
-- Radius: `sm 6px`, `md 10px`, `lg 14px`, `full`.
+- Radius: `sm 6px`, `md 10px` (buttons, form controls), `lg 14px` (cards, dialogs; `xl` has the same value), `full`.
 - Shadows: `sm` subtle, `md` cards, none for dense tables.
 
 ## Layout

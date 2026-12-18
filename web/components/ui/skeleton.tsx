@@ -1,7 +1,13 @@
-import type { ComponentProps } from "react";
-import { cn } from "@/lib/utils";
+import { cn } from "cn"
 
-// Gray placeholder with the size of the content that is still loading.
-export function Skeleton({ className, ...props }: ComponentProps<"div">) {
-  return <div aria-hidden className={cn("animate-pulse rounded-md bg-muted", className)} {...props} />;
+function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      data-slot="skeleton"
+      className={cn("animate-pulse rounded-md bg-muted", className)}
+      {...props}
+    />
+  )
 }
+
+export { Skeleton }

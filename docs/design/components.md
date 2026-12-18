@@ -4,6 +4,8 @@ Purpose: Specify reusable UI components and their states.
 
 ## Core components (ShadCN-based)
 
+Components come from the official ShadCN CLI (`web/components.json`, Radix base) and live in `web/components/ui`. Add each one with the CLI when a task first needs it. Own changes are limited to the theme tokens, 40px control height, corners, the primary hover color, and the badge variants `success`, `warning` and `featured`. A loading button is a disabled button with a `Spinner` inside.
+
 | Component | Spec | States |
 |---|---|---|
 | Button | Primary/secondary/outline/destructive/ghost; min height 40px; icon+label | default, hover, focus, loading, disabled |
