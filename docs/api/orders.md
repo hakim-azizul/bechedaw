@@ -32,7 +32,7 @@ Purpose: Define checkout, order listing, fulfillment, cancellation, refund reque
 | Auth | Owner (`buyerId`/`sellerId`) or Admin |
 | Request | `:id` |
 | Success | `200 { "order", "timeline": [{ status, at, byRole, byUserId }], "sellerInfo", "snapshot" }`; triggers lazy stale cancel (Q-39) |
-| Errors | `403 ERR_NOT_OWNER`, `404` |
+| Errors | `404 ERR_NOT_FOUND` (non-owner, BR-SEC-04), `404` |
 | FR · BR | FR-ORDER-04, FR-ORDER-11 · BR-ORDER-05, BR-ORDER-07 |
 
 ## API-ORDER-04 — `POST /api/orders/:id/cancel`

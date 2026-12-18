@@ -14,7 +14,7 @@ Purpose: Define the Express middleware chain, including JWT/JWKS verification, D
 | `requireRole(...roles)` | Authorize from **DB** `req.user.role` only, never JWT claim (Q-40) | `403` |
 | `requireApprovedSeller` | `role=seller` AND `sellerStatus=approved` | `403` or pending status page |
 | `requireNotBanned` | `isBanned=false` | `403` |
-| `requireOwnership(field)` | Compare resource owner id to `req.user._id` unless admin (no IDOR, FR-AUTH-07) | `403` / `404` |
+| `requireOwnership(field)` | Compare resource owner id to `req.user._id` inside the query filter (no IDOR, FR-AUTH-07, BR-SEC-04); per-resource predicates (order: buyer OR seller OR admin) | `404` for non-owner, `403` for wrong role |
 | `validate(schema)` | Zod validation of body/query/params; produces `error.details[]` | `422` |
 | `rateLimit(bucket)` | Auth, checkout, AI, upload buckets | `429` |
 

@@ -31,7 +31,7 @@ Purpose: Define notification inbox and unread-count endpoints.
 | Auth | Bearer + DB user, owner of notification |
 | Request | `:id` |
 | Success | `200 { "isRead": true }` |
-| Errors | `403 ERR_NOT_OWNER`, `404` |
+| Errors | `404 ERR_NOT_FOUND` (non-owner, BR-SEC-04), `404` |
 | FR · BR | FR-NOTIF-07 |
 
 ## API-NOTIF-04 — `POST /api/notifications/read-all`

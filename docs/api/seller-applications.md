@@ -33,7 +33,7 @@ Purpose: Define seller application submission, document attachment, status, and 
 | Request | `{ "publicId": string }` from `API-UPLOAD-01` with `kind=nid-document` |
 | Validation | Application `status=pending`, `nidOrDocument == null`; type/size validated; private storage only |
 | Success | `200 { "nidOrDocument": "<private ref>" }` — `(seller,pending)` stays `(seller,pending)` (Q-54) |
-| Errors | `409 ERR_DOCUMENT_ALREADY_SET`, `422 ERR_UPLOAD_TYPE`, `403 ERR_NOT_OWNER` |
+| Errors | `409 ERR_DOCUMENT_ALREADY_SET`, `422 ERR_UPLOAD_TYPE`, `404 ERR_NOT_FOUND` (non-owner, BR-SEC-04) |
 | FR · BR | FR-SELLER-10 · BR-SELLER-08, BR-SELLER-04 |
 
 ## API-SELLERAPP-04 — `GET /api/seller-applications`

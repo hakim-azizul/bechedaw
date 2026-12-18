@@ -46,8 +46,8 @@ Machine-readable codes: `ERR_AUTH_*`, `ERR_ROLE_*`, `ERR_VALIDATION`, `ERR_NOT_F
 |---|---|
 | `400` | Malformed request / invalid query parameter / regex escape failure |
 | `401` | Missing, expired, or invalid JWT; no session |
-| `403` | Role, approval, ban, or ownership check failed |
-| `404` | Resource does not exist or is not visible to caller |
+| `403` | Role, approval, ban, or ownership-role check failed (wrong role) |
+| `404` | Resource does not exist or is not visible to caller (includes non-owner access to prevent enumeration, BR-SEC-04) |
 | `409` | Invariant conflict: duplicate review/payment/application, stale reservation, refund freeze, soft-delete guard |
 | `422` | Schema validation failure (field-level details in `error.details`) |
 | `429` | Rate limit exceeded on auth, checkout, AI, or upload |

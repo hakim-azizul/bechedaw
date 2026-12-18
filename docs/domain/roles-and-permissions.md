@@ -103,10 +103,10 @@ Legend: `✓` allowed · `✗` denied (server-enforced) · `C` conditional (guar
 
 | Guard | Rule | BR |
 |---|---|---|
-| Order access | `buyerId` or `sellerId` must equal the caller's user id unless caller is Admin. | BR-AUTH-06, BR-REVIEW-02 |
+| Order access | Ownership enforced inside query filter: `buyerId` or `sellerId` must equal caller unless Admin; non-owner returns `404`, wrong role `403`. | BR-AUTH-06, BR-REVIEW-02, BR-SEC-04 |
 | Review creation | `order.buyerId` must equal caller and `order.status=delivered`; `reviews.orderId` unique. | BR-REVIEW-01, BR-REVIEW-02 |
-| Listing mutation | `listings.sellerId` must equal caller and caller must be approved. | BR-LIST-02 |
-| Seller application | Only its owner may view; Admin may review all. | BR-SELLER-05 |
+| Listing mutation | `listings.sellerId` must equal caller and caller must be approved; non-owner returns `404`. | BR-LIST-02, BR-SEC-04 |
+| Seller application | Only its owner may view; Admin may review all; non-owner returns `404`. | BR-SELLER-05, BR-SEC-04 |
 | Payment initiation | Order must exist, belong to caller, and not be `cancelled`. | BR-ORDER-04 |
 
 ## Related docs

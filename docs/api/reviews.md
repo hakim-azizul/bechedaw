@@ -12,7 +12,7 @@ Purpose: Define review submission, listing, trust-score, and testimonial endpoin
 | Request | `{ "orderId", "rating": 1-5, "comment" }` |
 | Validation | `order.buyerId == caller`, `order.status=delivered`, unique `orderId`; no duplicate (`409`) |
 | Success | `201 { "id", "rating", "comment" }` |
-| Errors | `403 ERR_NOT_OWNER`, `409 ERR_REVIEW_EXISTS`, `422 ERR_VALIDATION` |
+| Errors | `404 ERR_NOT_FOUND` (non-owner, BR-SEC-04), `409 ERR_REVIEW_EXISTS`, `422 ERR_VALIDATION` |
 | FR · BR | FR-REVIEW-01, FR-REVIEW-02 · BR-REVIEW-01, BR-REVIEW-02 |
 
 ## API-REVIEW-02 — `GET /api/reviews/mine`

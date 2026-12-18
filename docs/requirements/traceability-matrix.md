@@ -61,6 +61,7 @@ Purpose: Map every requirement ID to the document that defines it, its supportin
 | FR-ORDER-12 | [functional-requirements.md](functional-requirements.md) | [orders.md](../api/orders.md), [payment-flow.md](../api/payment-flow.md) |  |
 | FR-ORDER-13 | [functional-requirements.md](functional-requirements.md) | [orders.md](../api/orders.md), [state-machines.md](../domain/state-machines.md) |  |
 | FR-ORDER-14 | [functional-requirements.md](functional-requirements.md) | [orders.md](../api/orders.md), [business-rules.md](../domain/business-rules.md) |  |
+| FR-ORDER-15 | [functional-requirements.md](functional-requirements.md) | [orders.md](../api/orders.md), [data-integrity.md](../database/data-integrity.md) |  |
 | FR-PAY-01 | [functional-requirements.md](functional-requirements.md) | [payments.md](../api/payments.md), [payment-flow.md](../api/payment-flow.md) |  |
 | FR-PAY-02 | [functional-requirements.md](functional-requirements.md) | [payment-flow.md](../api/payment-flow.md), [payments.md](../api/payments.md) |  |
 | FR-PAY-03 | [functional-requirements.md](functional-requirements.md) | [payment-flow.md](../api/payment-flow.md), [security.md](../architecture/security.md) |  |
@@ -100,6 +101,8 @@ Purpose: Map every requirement ID to the document that defines it, its supportin
 | FR-ADMIN-09 | [functional-requirements.md](functional-requirements.md) | [analytics.md](../api/analytics.md), [aggregation-pipelines.md](../database/aggregation-pipelines.md) |  |
 | FR-ADMIN-10 | [functional-requirements.md](functional-requirements.md) | [admin.md](../api/admin.md), [roles-and-permissions.md](../domain/roles-and-permissions.md) |  |
 | FR-ADMIN-11 | [functional-requirements.md](functional-requirements.md) | [admin.md](../api/admin.md), [data-integrity.md](../database/data-integrity.md) |  |
+| FR-ADMIN-12 | [functional-requirements.md](functional-requirements.md) | [admin.md](../api/admin.md), [payment-flow.md](../api/payment-flow.md) |  |
+| FR-ADMIN-13 | [functional-requirements.md](functional-requirements.md) | [admin.md](../api/admin.md), [auth-architecture.md](../architecture/auth-architecture.md) |  |
 | FR-AI-01 | [functional-requirements.md](functional-requirements.md) | [api/ai-assistant.md](../api/ai-assistant.md), [product/ai-assistant.md](../product/ai-assistant.md) |  |
 | FR-AI-02 | [functional-requirements.md](functional-requirements.md) | [ai-architecture.md](../architecture/ai-architecture.md), [api/ai-assistant.md](../api/ai-assistant.md) |  |
 | FR-AI-03 | [functional-requirements.md](functional-requirements.md) | [product/ai-assistant.md](../product/ai-assistant.md), [ai-architecture.md](../architecture/ai-architecture.md) |  |
@@ -134,6 +137,14 @@ Purpose: Map every requirement ID to the document that defines it, its supportin
 | NFR-SEC-11 | [non-functional-requirements.md](non-functional-requirements.md) | [environment-variables.md](../architecture/environment-variables.md), [security.md](../architecture/security.md) |  |
 | NFR-SEC-12 | [non-functional-requirements.md](non-functional-requirements.md) | [ai-architecture.md](../architecture/ai-architecture.md), [security.md](../architecture/security.md) |  |
 | NFR-SEC-13 | [non-functional-requirements.md](non-functional-requirements.md) | [listings.md](../api/listings.md), [security.md](../architecture/security.md) |  |
+| NFR-SEC-14 | [non-functional-requirements.md](non-functional-requirements.md) | [payment-flow.md](../api/payment-flow.md), [security.md](../architecture/security.md) |  |
+| NFR-SEC-15 | [non-functional-requirements.md](non-functional-requirements.md) | [payment-flow.md](../api/payment-flow.md), [data-integrity.md](../database/data-integrity.md) |  |
+| NFR-SEC-16 | [non-functional-requirements.md](non-functional-requirements.md) | [payment-flow.md](../api/payment-flow.md), [state-machines.md](../domain/state-machines.md) |  |
+| NFR-SEC-17 | [non-functional-requirements.md](non-functional-requirements.md) | [payment-flow.md](../api/payment-flow.md), [admin.md](../api/admin.md) |  |
+| NFR-SEC-18 | [non-functional-requirements.md](non-functional-requirements.md) | [payment-flow.md](../api/payment-flow.md), [data-integrity.md](../database/data-integrity.md) |  |
+| NFR-SEC-19 | [non-functional-requirements.md](non-functional-requirements.md) | [orders.md](../api/orders.md), [indexes.md](../database/indexes.md) |  |
+| NFR-SEC-20 | [non-functional-requirements.md](non-functional-requirements.md) | [data-integrity.md](../database/data-integrity.md), [security.md](../architecture/security.md) |  |
+| NFR-SEC-21 | [non-functional-requirements.md](non-functional-requirements.md) | [middleware.md](../api/middleware.md), [deployment.md](../architecture/deployment.md) |  |
 | NFR-PERF-01 | [non-functional-requirements.md](non-functional-requirements.md) | [listings.md](../api/listings.md), [indexes.md](../database/indexes.md) |  |
 | NFR-PERF-02 | [non-functional-requirements.md](non-functional-requirements.md) | [aggregation-pipelines.md](../database/aggregation-pipelines.md) |  |
 | NFR-PERF-03 | [non-functional-requirements.md](non-functional-requirements.md) | [ux-states.md](../design/ux-states.md), [motion-and-interaction.md](../design/motion-and-interaction.md) |  |

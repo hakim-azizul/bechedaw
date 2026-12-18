@@ -5,7 +5,7 @@ Purpose: Map each security threat to the concrete mitigation and the BR that enf
 | Threat | Mitigation | BR / FR |
 |---|---|---|
 | Price tampering | Final `amount` read from DB listing/order; client price ignored; snapshot stored | BR-ORDER-01, FR-PAY-05 |
-| IDOR on orders/listings/reviews/applications | Ownership checks in service layer by `buyerId`/`sellerId`/`reviewerId`/`userId`; admin excepted | BR-REVIEW-02, FR-AUTH-07 |
+| IDOR on orders/listings/reviews/applications | Ownership enforced inside query filter by `buyerId`/`sellerId`/`reviewerId`/`userId`; admin excepted; non-owner returns `404`, wrong role `403` (BR-SEC-04) | BR-REVIEW-02, FR-AUTH-07, BR-SEC-04 |
 | Role escalation via payload | `role`/`sellerStatus` are `additionalFields.input=false`; server derives from intent; DB is authoritative | BR-AUTH-03, BR-AUTH-04, FR-AUTH-08, FR-AUTH-10 |
 | Pending seller access | `sellerStatus=approved` required on every seller route and API | BR-AUTH-05, FR-AUTH-06 |
 | Duplicate payment | Callback + webhook idempotent; partial unique index on paid payments; unique `transactionId` | BR-PAY-02, BR-PAY-08 |

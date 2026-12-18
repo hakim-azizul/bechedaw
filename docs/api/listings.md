@@ -72,7 +72,7 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 | Request | Partial listing fields |
 | Validation | `buyerId != sellerId` not relevant here; `price` frozen while reserved or confirmed order (`409`); `sold` read-only (`409`); editing `approved` title/description/images/category/condition → `pending`; price/location-only edits keep `approved` (Q-47) |
 | Success | `200 { "id", "status" }` with resulting status |
-| Errors | `409 ERR_PRICE_FROZEN`, `409 ERR_LISTING_SOLD`, `403 ERR_NOT_OWNER` |
+| Errors | `409 ERR_PRICE_FROZEN`, `409 ERR_LISTING_SOLD`, `404 ERR_NOT_FOUND` (non-owner, BR-SEC-04) |
 | FR · BR | FR-LIST-03, FR-LIST-12 · BR-LIST-02, BR-LIST-03, BR-LIST-08 |
 
 ## API-LISTING-06 — `DELETE /api/listings/:id`
