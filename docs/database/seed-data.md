@@ -10,7 +10,9 @@ Scripts can run more than once without creating duplicates.
 
 ### Categories
 
-Electronics, Furniture, Vehicles, Books, Fashion, Home Appliances: all `isActive=true`, except one inactive category to test filtering.
+Electronics, Furniture, Vehicles, Books, Fashion, Home Appliances, all `isActive=true`, plus the inactive Sports & Outdoors to test filtering.
+
+Script: `npm run seed:categories` in `api/` (`src/seed/categories.ts`). Each category has a free-license Unsplash photo, stored in our Cloudinary at 1200x900 (4:3, the card shape in [../design/design-tokens.md](../design/design-tokens.md)).
 
 ### Listings
 

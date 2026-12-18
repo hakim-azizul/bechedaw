@@ -32,8 +32,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 12 | TASK-C-12 | Dec 19 | DONE | Includes the navbar profile menu. Dashboards and `/banned` open the 404 page until TASK-C-14 |
 | 13 | TASK-C-13 | Dec 19 | DONE | Also the admin menu items (Q-77 amendment). The owner's admin, buyer and seller demo accounts exist in production |
 | 14 | TASK-C-14 | Dec 19 | DONE | Overviews are placeholders until TASK-C-32. Sidebar links to pages not built yet open the 404 page |
-| 15 | TASK-S-16 | Dec 19 | REVIEW | Adds `db/indexes.ts`, which creates indexes at server start |
-| 16 | TASK-S-17 | Dec 19 | TODO | |
+| 15 | TASK-S-16 | Dec 19 | DONE | Adds `db/indexes.ts`, which creates indexes at server start |
+| 16 | TASK-S-17 | Dec 19 | REVIEW | Run once on production on 2026-12-18, with the owner's approval |
 | 17 | TASK-C-15 | Dec 19 | TODO | |
 | 18 | TASK-C-16 | Dec 19 | TODO | |
 | 19 | TASK-C-17 | Dec 19 | TODO | |

@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=.env src/local.ts",
     "start": "tsx --env-file-if-exists=.env src/local.ts",
+    "seed:categories": "tsx --env-file-if-exists=.env src/seed/categories.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit --module NodeNext --moduleResolution NodeNext"
   },
   "dependencies": {
