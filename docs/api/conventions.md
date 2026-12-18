@@ -10,7 +10,7 @@ Purpose: Define the API base URL, response envelope, error format, validation sh
 |---|---|
 | Base URL | `/api` (e.g. `https://api.bechedaw.com/api/listings`) |
 | Auth header | `Authorization: Bearer <JWT>` on protected routes |
-| Session | BetterAuth HTTP-only cookie accepted alongside bearer |
+| Session | BetterAuth HTTP-only cookie on the web origin; accepted only by the cookie-authenticated `/api/auth/*` endpoints, which the web app proxies (Q-83). All other protected routes are Bearer-only (Q-74). |
 | Content type | `application/json` except upload endpoints |
 
 ## Success envelope

@@ -5,7 +5,7 @@ Purpose: Define how Bechedaw Assistant calls Gemini safely through the backend a
 ```mermaid
 flowchart LR
     UI["Chat UI (loading indicator)"] --> API["POST /api/ai/chat"]
-    API --> Guard["auth + rate limit"]
+    API --> Guard["optional auth + rate limit"]
     Guard --> Context["Build allowlisted context from DB"]
     Context --> DB[("listings, categories, reviews (safe fields only)")]
     API --> Gemini["Gemini API (server env key)"]
@@ -23,6 +23,7 @@ flowchart LR
 | Never invent | System prompt requires citations to real `listingId`s from context; if none match, answer that no matching listing exists |
 | Categories/FAQ | Answer from a fixed platform-data allowlist derived from brief processes |
 | Loading/errors | Frontend shows typing indicator; provider failure → friendly message + retry |
+| Access | Guests and logged-in users; guests have a stricter per-IP limit (Q-85) |
 | Public data filter | Context uses `status=approved`, `sellerIsBanned=false`, `deletedAt=null` |
 
 ## Related docs

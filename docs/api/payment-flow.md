@@ -1,4 +1,4 @@
-﻿Purpose: Specify the checkout, verification, retry, cancellation, and refund payment flows with exact filters and idempotency rules.
+Purpose: Specify the checkout, verification, retry, cancellation, and refund payment flows with exact filters and idempotency rules.
 
 # Payment flow
 
@@ -79,7 +79,7 @@ sequenceDiagram
 
 ## 4. Retry - `POST /api/payments/retry` (API-PAYMENT-01, Q-72)
 
-- Auth: buyer owner; existing failed attempt and no paid record.
+- Auth: buyer owner; order `pending` and no paid record (the previous attempt may be failed or still open, Q-75).
 - Create NEW Stripe session first.
 - Then ONE DB write: insert new payment row (`transactionId=new session.id`, status `pending`) and set `orders.sessionId = new session.id` and extend `reservedUntil`/`expiresAt` to new session expiry + 5 min.
 - ONLY THEN expire old session. If `expire(oldSession)` reports session already complete, run confirmation handler for old session and expire the new session.
@@ -98,9 +98,9 @@ sequenceDiagram
 | Step | Endpoint | Guard |
 |---|---|---|
 | Buyer requests | API-ORDER-07 | Paid order; no existing `refundRequest`; before `delivered` or `deliveredBy=seller` within 3 days; `status=pending` |
-| Admin decides | API-ORDER-11 | `pending -> approved|rejected` with `decidedBy`, `decidedAt`, `adminNote`; notification type `order_status` (Q-58) |
-| Execute | API-PAYMENT-06 / 07 | Before creating Stripe refund, list existing refunds for payment intent; if successful refund exists, only complete DB state. Otherwise create Stripe refund with idempotency key `refund-<paymentId>-<attemptN>` and increment `refundAttempts` (Q-73). Only after Stripe refund success update DB: `payments.status=refunded`, `orders.status=refunded`, `paymentStatus=refunded`; listing -> `approved` only if order was still `confirmed` (Q-52). |
-| Failure | API-PAYMENT-06/07 | No refund state change on Stripe failure except `refundError`; `ERR_PAY_REFUND_FAILED` to admin (Q-42) |
+| Admin decides | API-ORDER-11 | `pending -> approved|rejected` with `decidedBy`, `decidedAt`, `adminNote`; notification type `order_status` (Q-58). Approval continues to Execute in the same request (Q-61). |
+| Execute | API-ORDER-11; retry API-PAYMENT-07 | Before creating Stripe refund, list existing refunds for payment intent; if successful refund exists, only complete DB state. Otherwise create Stripe refund with idempotency key `refund-<paymentId>-<attemptN>` and increment `refundAttempts` (Q-73). Only after Stripe refund success update DB: `payments.status=refunded`, `orders.status=refunded`, `paymentStatus=refunded`; listing -> `approved` only if order was still `confirmed` (Q-52). |
+| Failure | API-ORDER-11 / API-PAYMENT-07 | No refund state change on Stripe failure except `refundError`; `ERR_PAY_REFUND_FAILED` to admin (Q-42) |
 | Freeze | API-ORDER-05/06 | `refundRequest.status=pending` OR (`approved` but not executed) => `409` (Q-53) |
 
 Auto-refund from failed purchasability re-check uses same Q-73 rule and sets `paymentStatus=refunded` without admin decision.

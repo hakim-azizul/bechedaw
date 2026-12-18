@@ -1,4 +1,4 @@
-﻿Purpose: Define the single monorepo layout, branching, and Conventional Commit rules that satisfy the grading checklist (amended by Q-76).
+Purpose: Define the single monorepo layout, branching, and Conventional Commit rules that satisfy the grading checklist (amended by Q-76).
 
 # Repositories & Git
 

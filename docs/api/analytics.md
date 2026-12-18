@@ -30,9 +30,9 @@ Purpose: Define dashboard statistics endpoints backed by MongoDB aggregation pip
 |---|---|
 | Auth | Admin |
 | Request | none |
-| Success | `200 { "totalUsers", "totalSellers", "totalListings", "totalOrders", "totalRevenue", "monthlyListingTrend", "monthlyOrderTrend" }` |
+| Success | `200 { "totalUsers", "totalSellers": { pending, approved }, "totalListings": { active, pending, sold }, "totalOrders", "totalRevenue", "monthlyListingTrend", "monthlyOrderTrend", "monthlyRevenueTrend" }` |
 | Errors | `403` |
-| FR · BR | FR-ANALYTICS-06, FR-ADMIN-09 |
+| FR · BR | FR-ANALYTICS-02, FR-ANALYTICS-03, FR-ANALYTICS-05, FR-ANALYTICS-06, FR-ADMIN-01, FR-ADMIN-09 |
 
 ## API-ANALYTICS-04 — `GET /api/analytics/seller/revenue-trends`
 
@@ -84,15 +84,9 @@ Purpose: Define dashboard statistics endpoints backed by MongoDB aggregation pip
 | Errors | `404` |
 | FR · BR | FR-REVIEW-05 · BR-REVIEW-03 |
 
-## API-ANALYTICS-09 — `GET /api/analytics/testimonials`
+## API-ANALYTICS-09 — RETIRED
 
-| Item | Detail |
-|---|---|
-| Auth | Public |
-| Request | none |
-| Success | `200 [ { "comment", "rating", "name" } ]` from `rating >= 4`, max 6, newest first; empty hides section (Q-20) |
-| Errors | — |
-| FR · BR | FR-REVIEW-06, FR-ANALYTICS-09 · BR-REVIEW-04 |
+Duplicate of API-REVIEW-06 ([reviews.md](reviews.md)). Do not implement.
 
 ## Related docs
 

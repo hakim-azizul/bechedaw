@@ -1,4 +1,4 @@
-﻿Purpose: Specify dashboard shell layouts for user, seller, and admin.
+Purpose: Specify dashboard shell layouts for user, seller, and admin.
 
 # Dashboard layouts
 

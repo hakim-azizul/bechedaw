@@ -1,4 +1,4 @@
-﻿Purpose: Track repair-and-Phase-4 progress so the task can be resumed safely.
+Purpose: Track repair-and-Phase-4 progress so the task can be resumed safely.
 
 # Repair progress
 
@@ -10,10 +10,13 @@
 | 4 | Phase 4 (docs/product/ + docs/design/) | DONE | Product/design placeholders replaced with full docs. |
 | 5 | Monorepo + sitemap/routing fixes (Q-76..Q-80) | DONE | Q-76 monorepo applied; Q-77..Q-80 routing/sitemap/category-slug/page-behavior/open-redirect rules applied. |
 | 6 | Sitemap refinements (Q-82) | DONE | Q-82 applied (optionalAuth listing detail, view-count rule, payment-success real-status verification/poll, banned UX, become-seller redirect, shared shell, register intent hint). Q-81 was not provided in this run. |
+| 7 | Contradiction repair (Q-83..Q-90) | DONE | Auth proxy, seller buyer rights, guest AI, Vercel; home page, dashboards, pipelines, refund and retry text aligned; 3 duplicate endpoints retired; API-AUTH-06 and API-ADMIN-05 added; BOM and broken characters removed. |
+| 8 | Phase 5 planning docs | NOT STARTED | roadmap, tasks, commit plan, testing plan, progress tracker, optional features |
+| 9 | Final audit and handover | NOT STARTED | - |
 
 ## Last completed action
 
-- Q-82 applied: open-questions updated (Q-82 ACCEPTED, A-item assumptions logged); middleware optionalAuth; listing detail API/collection/FR updated; payment-success/ux/sitemap/frontend/dashboard docs updated; endpoints-index updated. Link check 0 broken.
+- Step 7 applied on 2026-12-18. Next: step 8.
 
 ## Related docs
 

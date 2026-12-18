@@ -1,4 +1,4 @@
-﻿Purpose: Pre-submission deployment and submission checklist for Bechedaw.com (Q-76).
+Purpose: Pre-submission deployment and submission checklist for Bechedaw.com (Q-76).
 
 # Deployment checklist
 
@@ -13,7 +13,7 @@
 - [ ] Deployment project 1 (web): Root Directory `web/`, build Next.js.
 - [ ] Deployment project 2 (api): Root Directory `api/`, run Express.
 - [ ] `web` env contains only public vars (e.g. `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`).
-- [ ] `api` env contains server secrets/config: `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `BETTER_AUTH_AUDIENCE`, `CLIENT_ORIGIN`, Stripe/Cloudinary/Gemini secrets, `PAYMENT_CURRENCY`, `PAYMENT_CURRENCY_EXPONENT`, `CHECKOUT_SESSION_TTL_MIN`, `TRUST_PROXY`, `RATE_LIMIT_STORE`.
+- [ ] `api` env contains server secrets/config: `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `BETTER_AUTH_AUDIENCE`, `CLIENT_ORIGIN`, `API_URL`, `PAYMENT_SUCCESS_URL`, Stripe/Cloudinary/Gemini secrets, `PAYMENT_CURRENCY`, `PAYMENT_CURRENCY_EXPONENT`, `CHECKOUT_SESSION_TTL_MIN`, `TRUST_PROXY`, `RATE_LIMIT_STORE`.
 - [ ] `web/.env.local` and `api/.env` not committed; `.env.example` files committed.
 
 ## Production verification

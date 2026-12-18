@@ -19,25 +19,25 @@ Plus an orders branch: `$match` `{ sellerId, status: { $ne: "pending" } }` for s
 
 ```json
 [
-  { "$match": { "paymentStatus": "paid", "status": { "$in": ["confirmed", "shipped", "delivered"] } } },
+  { "$match": { "createdAt": { "$gte": "<12 months ago>" }, "paymentStatus": "paid", "status": { "$in": ["confirmed", "shipped", "delivered"] } } },
   { "$group": { "_id": { "$dateToString": { "format": "%Y-%m", "date": "$createdAt" } }, "revenue": { "$sum": "$amount" } } },
   { "$project": { "month": "$_id", "revenue": 1, "_id": 0 } },
-  { "$sort": { "month": 1 } },
-  { "$limit": 12 }
+  { "$sort": { "month": 1 } }
 ]
 ```
-Seller variant adds `sellerId` to `$match`; admin variant aggregates all orders.
+Runs on `orders`. Seller variant adds `sellerId` to `$match`; admin variant aggregates all orders. `<12 months ago>` is the first day of the month 11 months back, so the result covers 12 calendar months; the service fills months with no data with `0`.
 
-## 3. Monthly order trends — FR-ANALYTICS-05
+## 3. Monthly order and listing trends — FR-ANALYTICS-05 / FR-ADMIN-09
 
 ```json
 [
-  { "$match": { "createdAt": { "$gte": "<12 months ago>" } } },
+  { "$match": { "createdAt": { "$gte": "<12 months ago>" }, "status": { "$ne": "pending" } } },
   { "$group": { "_id": { "$dateToString": { "format": "%Y-%m", "date": "$createdAt" } }, "orders": { "$sum": 1 } } },
   { "$project": { "month": "$_id", "orders": 1, "_id": 0 } },
   { "$sort": { "month": 1 } }
 ]
 ```
+The listing trend is the same pipeline on `listings`, with `$match` on `createdAt` only and the count named `listings`.
 
 ## 4. Listing status distribution — FR-ANALYTICS-03
 
@@ -66,17 +66,30 @@ The `approved` bucket is displayed as "active" in dashboards (Q-04).
 
 ## 6. Admin platform-wide statistics — FR-ANALYTICS-06 / FR-ADMIN-01
 
+An aggregation reads one collection, so the service runs three pipelines in parallel and merges the results.
+
+On `users` (gives `totalUsers` and `totalSellers` by status):
+
 ```json
 [
   { "$facet": {
       "users": [ { "$group": { "_id": "$role", "count": { "$sum": 1 } } } ],
-      "sellers": [ { "$match": { "role": "seller" } }, { "$group": { "_id": "$sellerStatus", "count": { "$sum": 1 } } } ],
-      "listings": [ { "$match": { "deletedAt": null } }, { "$group": { "_id": "$status", "count": { "$sum": 1 } } } ],
-      "orders": [ { "$match": { "status": { "$ne": "pending" } } }, { "$group": { "_id": null, "count": { "$sum": 1 }, "revenue": { "$sum": { "$cond": [{ "$eq": ["$paymentStatus", "paid"] }, "$amount", 0] } } } } ]
-  } },
-  { "$project": { "totalUsers": 1, "totalSellers": 1, "totalListings": 1, "totalOrders": 1, "totalRevenue": 1 } }
+      "sellers": [ { "$match": { "role": "seller" } }, { "$group": { "_id": "$sellerStatus", "count": { "$sum": 1 } } } ]
+  } }
 ]
 ```
+
+On `orders` (gives `totalOrders` and `totalRevenue`):
+
+```json
+[
+  { "$match": { "status": { "$ne": "pending" } } },
+  { "$group": { "_id": null, "totalOrders": { "$sum": 1 }, "totalRevenue": { "$sum": { "$cond": [{ "$eq": ["$paymentStatus", "paid"] }, "$amount", 0] } } } },
+  { "$project": { "_id": 0, "totalOrders": 1, "totalRevenue": 1 } }
+]
+```
+
+On `listings` (gives `totalListings`): pipeline 4.
 
 ## 7. Pending application counts and approval trends — FR-ANALYTICS-07
 

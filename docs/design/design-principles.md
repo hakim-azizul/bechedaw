@@ -1,4 +1,4 @@
-﻿Purpose: Define Bechedaw.com visual and interaction design principles.
+Purpose: Define Bechedaw.com visual and interaction design principles.
 
 # Design principles
 

@@ -1,4 +1,4 @@
-﻿Purpose: Map primary end-to-end user journeys for Bechedaw.com.
+Purpose: Map primary end-to-end user journeys for Bechedaw.com.
 
 # User journeys
 

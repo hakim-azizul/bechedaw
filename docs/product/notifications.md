@@ -1,4 +1,4 @@
-﻿Purpose: Specify in-app notification behavior and UI surfaces.
+Purpose: Specify in-app notification behavior and UI surfaces.
 
 # Notifications
 

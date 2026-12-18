@@ -59,11 +59,11 @@ Any cancellation (buyer cancel, lazy stale, admin listing removal, seller ban, b
 
 At callback/webhook, locate the order via `payments.transactionId` (= Stripe session id, unique) then `payments.orderId` (Q-68). `orders.sessionId` is the CURRENT live session only. `checkout.session.expired` marks only that attempt `pending -> failed`; it cancels order + releases reservation ONLY if `orders.sessionId == session.id` (retry-caused expires never touch order/reservation).
 
-Re-check purchasability (Q-59/Q-64/Q-70): order `pending`, listing `approved`, seller not banned, **buyer not banned**, `reservedBy == buyerId`, and amount/currency match (`session.amount_total` == minor-unit `order.amount`, `session.currency` == `order.currency`). Any mismatch/failure is logged for admin. On failure: record payment `paid`, auto-refund (idempotency `refund-<paymentId>`), order `cancelled`, `orders.paymentStatus=refunded`; if auto-refund fails keep payment `paid` with `refundError` (needs-attention, retryable) (Q-61).
+Re-check purchasability (Q-59/Q-64/Q-70): order `pending`, listing `approved`, seller not banned, **buyer not banned**, `reservedBy == buyerId`, and amount/currency match (`session.amount_total` == minor-unit `order.amount`, `session.currency` == `order.currency`). Any mismatch/failure is logged for admin. On failure: record payment `paid`, auto-refund (idempotency `refund-<paymentId>-<attemptN>`), order `cancelled`, `orders.paymentStatus=refunded`; if auto-refund fails keep payment `paid` with `refundError` (needs-attention, retryable) (Q-61).
 
-## Retry reservation — Q-56/Q-63/Q-71d
+## Retry reservation — Q-56/Q-63/Q-72
 
-A retry for the same order first expires the old live session; if `expire(oldSession)` reports the session is already complete, run the confirmation handler instead of creating a new session (Q-71d). Otherwise create a new session. It extends `reservedUntil`/`expiresAt` only while the current hold belongs to this buyer and is unexpired; else re-acquire atomically (stale-order cancellation runs BEFORE reservation attempt). Competing holder returns `409`. `orders.sessionId` is updated to the new current session only when a new session is created.
+Order of operations (Q-72): create the new session, write the DB (new payment row, `orders.sessionId`, extended hold), and only then expire the old session. If `expire(oldSession)` reports it is already complete, run the confirmation handler for the old session and expire the new one. The retry extends `reservedUntil`/`expiresAt` only while the current hold belongs to this buyer and is unexpired; else re-acquire atomically (stale-order cancellation runs BEFORE reservation attempt). Competing holder returns `409`. `orders.sessionId` is updated to the new current session only when a new session is created.
 
 ## Refund listing outcome — Q-52
 
@@ -105,7 +105,7 @@ Requires MongoDB Atlas replica set (transactions are not supported on standalone
 | At most one paid payment per order | Partial unique index `payments.orderId` where `status=paid` (Q-43). |
 | At most one pending application per user | Partial unique index `sellerApplications.userId` where `status=pending` (Q-49). |
 | One pending order per listing | Partial unique index `orders.listingId` where `status=pending` (Q-63). |
-| Order lookup by Stripe session | Unique/sparse index `orders.sessionId` (Q-59). |
+| One order per live Stripe session | Partial unique index `orders.sessionId` (Q-71a); lookup goes through `payments.transactionId` (Q-68). |
 
 ## Ban propagation — Phase 2 requirement 1 / Q-66 / Q-70
 

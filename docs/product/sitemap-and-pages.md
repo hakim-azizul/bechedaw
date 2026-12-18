@@ -1,4 +1,4 @@
-﻿Purpose: Define the full route sitemap, page access rules, and unauthorized behavior.
+Purpose: Define the full route sitemap, page access rules, and unauthorized behavior.
 
 # Sitemap and pages
 

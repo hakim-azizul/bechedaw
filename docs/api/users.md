@@ -10,7 +10,7 @@ Purpose: Define user profile, admin user management, ban/unban, and promotion en
 |---|---|
 | Auth | Bearer + DB user |
 | Request | none |
-| Success | `200 { "_id", "name", "email", "profileImage", "phone", "address", "role", "sellerStatus", "wishlistCount" }` — never returns password hash or `buyerContact` |
+| Success | `200 { "_id", "name", "email", "profileImage", "phone", "address", "role", "sellerStatus", "businessName", "businessDescription", "wishlistCount" }` — never returns password hash or `buyerContact` |
 | Errors | `401` |
 | FR · BR | FR-AUTH-09, FR-ANALYTICS-08 · BR-DATA-01 |
 

@@ -1,4 +1,4 @@
-﻿Purpose: Define checkout, order listing, fulfillment, cancellation, refund requests, and receipt endpoints.
+Purpose: Define checkout, order listing, fulfillment, cancellation, refund requests, and receipt endpoints.
 
 # Order endpoints
 

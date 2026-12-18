@@ -1,4 +1,4 @@
-﻿Purpose: Define the ordered monorepo commit plan (>=40 code commits) for Bechedaw.com (Q-76).
+Purpose: Define the ordered monorepo commit plan (>=40 code commits) for Bechedaw.com (Q-76).
 
 # Commit plan
 

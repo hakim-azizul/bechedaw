@@ -1,4 +1,4 @@
-﻿Purpose: Define responsive behavior and accessibility requirements.
+Purpose: Define responsive behavior and accessibility requirements.
 
 # Responsive and accessibility
 

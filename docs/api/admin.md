@@ -4,15 +4,9 @@ Purpose: Define admin-only overview, moderation, order/refund, transaction, and 
 
 > All require `requireRole(admin)` and DB-authoritative authorization (Q-40). Admin accounts cannot be banned or demoted (Q-48).
 
-## API-ADMIN-01 — `GET /api/admin/overview`
+## API-ADMIN-01 — RETIRED
 
-| Item | Detail |
-|---|---|
-| Auth | Admin |
-| Request | none |
-| Success | `200 { "totalUsers", "totalSellers", "totalListings", "totalOrders", "totalRevenue", "monthlyListingTrend", "monthlyOrderTrend" }` from aggregation pipelines |
-| Errors | `403` |
-| FR · BR | FR-ADMIN-01, FR-ADMIN-09, FR-ANALYTICS-03, FR-ANALYTICS-05, FR-ANALYTICS-06 |
+Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 
 ## API-ADMIN-02 — `GET /api/admin/sellers`
 
@@ -33,6 +27,27 @@ Purpose: Define admin-only overview, moderation, order/refund, transaction, and 
 | Success | `200` paginated payments with transactionId, orderId, buyer, seller, amount, method, status; revenue total |
 | Errors | `403` |
 | FR · BR | FR-ADMIN-07, FR-PAY-06 · BR-DATA-02 |
+
+## API-ADMIN-04 — `GET /api/admin/refunds/needs-attention`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | `?page&limit` |
+| Success | `200` paginated rows matching BR-PAY-16: `{ "paymentId", "orderId", "amount", "refundError", "refundReason", "source": "auto-refund" \| "duplicate-payment" \| "refund-request", "createdAt" }`. Each row is retried with API-PAYMENT-07. |
+| Errors | `403` |
+| FR · BR | FR-ADMIN-12 · BR-PAY-13, BR-PAY-16 |
+
+## API-ADMIN-05 — `GET /api/admin/listings`
+
+| Item | Detail |
+|---|---|
+| Auth | Admin |
+| Request | Same search, filter, sort and paging parameters as API-LISTING-01, plus `status`, `sellerId`, `isFeatured` |
+| Validation | Same parsing and escaping as API-LISTING-01 ([listings.md](listings.md)); the public guard is **not** applied |
+| Success | `200` paginated listings in any status with seller name, `views`, `isFeatured`, `rejectionReason` |
+| Errors | `403`, `422 ERR_VALIDATION` |
+| FR · BR | FR-ADMIN-04, FR-ADMIN-03 · BR-SEARCH-01, BR-SEARCH-02 |
 
 ## API-LISTING-08 — `POST /api/listings/:id/approve`
 
@@ -80,7 +95,7 @@ Purpose: Define admin-only overview, moderation, order/refund, transaction, and 
 | Item | Detail |
 |---|---|
 | Auth | Admin |
-| Request | `?status&paymentStatus&from&to&q=<orderId|user>&page&limit` |
+| Request | `?status&paymentStatus&from&to&sellerId&buyerId&q=<orderId|user>&page&limit` |
 | Success | `200` paginated all-platform orders |
 | Errors | `403` |
 | FR · BR | FR-ADMIN-06, FR-ORDER-03 |
@@ -91,10 +106,10 @@ Purpose: Define admin-only overview, moderation, order/refund, transaction, and 
 |---|---|
 | Auth | Admin |
 | Request | `{ "decision": "approved" | "rejected", "adminNote": string }` |
-| Validation | `refundRequest.status=pending`; sets `decidedBy`, `decidedAt`; `order_status` notification (Q-58); freeze guard (Q-53) |
-| Success | `200 { "refundRequest": { "status", "decidedBy", "decidedAt", "adminNote" } }` |
-| Errors | `409 ERR_REFUND_DECIDED`, `403` |
-| FR · BR | FR-ORDER-08, FR-NOTIF-08 · BR-PAY-06, BR-ORDER-08 |
+| Validation | `refundRequest.status=pending`; sets `decidedBy`, `decidedAt`; `order_status` notification (Q-58); freeze guard (Q-53). **Approve also executes the Stripe refund in the same request** (Q-61) using the rule in [payment-flow.md](payment-flow.md) section 6. |
+| Success | `200 { "refundRequest": { "status", "decidedBy", "decidedAt", "adminNote" }, "paymentStatus" }` |
+| Errors | `409 ERR_REFUND_DECIDED`; `409 ERR_PAY_REFUND_FAILED` (request stays `approved` with `refundError`; retry with API-PAYMENT-07); `403` |
+| FR · BR | FR-ORDER-08, FR-ORDER-13, FR-PAY-07, FR-PAY-10, FR-NOTIF-08 · BR-PAY-06, BR-PAY-09, BR-PAY-13, BR-ORDER-08 |
 
 ## API-REVIEW-04 — `GET /api/reviews`
 

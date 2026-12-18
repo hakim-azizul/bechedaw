@@ -1,4 +1,4 @@
-﻿Purpose: Define loading, empty, error, and success states for key pages.
+Purpose: Define loading, empty, error, and success states for key pages.
 
 # UX states
 

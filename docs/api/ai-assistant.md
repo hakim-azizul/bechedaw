@@ -8,7 +8,7 @@ Purpose: Define the Bechedaw Assistant endpoints, including the backend-only Gem
 
 | Item | Detail |
 |---|---|
-| Auth | Bearer + DB user; per-user rate limit (`429`) |
+| Auth | Public with `optionalAuth` (Q-85). Rate limited (`429`): per user when logged in, stricter per IP for guests |
 | Request | `{ "message": string, "conversationId?" }` |
 | Validation | `message` 1–1000 chars; no direct provider key from client; prompt injection treated as untrusted text |
 | Success | `200 { "reply": string, "listings": [{ "listingId", "title", "price", "condition", "location" }], "loading": false }` — every `listingId` must resolve to a real approved, non-banned, non-deleted listing |
@@ -21,10 +21,10 @@ Safe context sent to Gemini: `title`, `price`, `condition`, `location`, `categor
 
 | Item | Detail |
 |---|---|
-| Auth | Bearer + DB user |
+| Auth | Public with `optionalAuth` (Q-85) |
 | Request | none |
 | Success | `200 [{ "name", "description", "conditionGuide" }]` from active categories and fixed platform FAQ copy |
-| Errors | `401` |
+| Errors | `429 ERR_RATE_LIMIT` |
 | FR · BR | FR-AI-03, FR-AI-07 |
 
 ## Error handling

@@ -1,4 +1,4 @@
-﻿Purpose: Specify reusable UI components and their states.
+Purpose: Specify reusable UI components and their states.
 
 # Components
 

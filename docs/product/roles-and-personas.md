@@ -1,4 +1,4 @@
-﻿Purpose: Define product personas and role goals for Bechedaw.com.
+Purpose: Define product personas and role goals for Bechedaw.com.
 
 # Roles and personas
 
@@ -13,7 +13,7 @@
 
 ## Role notes (link-only)
 - Role/status enums and meanings: [../domain/glossary.md](../domain/glossary.md), [../domain/state-machines.md](../domain/state-machines.md).
-- Pending seller is not listing-capable; buyer capability follows Q-37 and role matrix.
+- Pending seller is not listing-capable; pending and rejected sellers keep full buyer capability (Q-84).
 - Admin accounts are protected (Q-48).
 
 ## Related docs

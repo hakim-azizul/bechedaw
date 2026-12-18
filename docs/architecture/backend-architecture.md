@@ -19,8 +19,9 @@ src/
 │   ├── notifications/ { routes, controller, service, model, validation }
 │   ├── admin/         { routes, controller, service, model, validation }
 │   ├── analytics/     { routes, controller, service, model, validation }
-│   └── ai-assistant/  { routes, controller, service, model, validation }
-├── middleware/        { verifyJwt, loadUserFromDb, requireRole, requireApprovedSeller, rateLimit }
+│   ├── uploads/       { routes, controller, service, validation }
+│   └── ai-assistant/  { routes, controller, service, validation }
+├── middleware/        { verifyJwt, optionalAuth, resolveUser, requireNotBanned, requireRole, requireApprovedSeller, validate, rateLimit }
 ├── config/            { env, mongo, stripe, betterAuth, gemini, cloudinary }
 ├── db/                { transactions.ts, indexes.ts }
 └── app.ts             # mounts routers and middleware in order
@@ -36,16 +37,9 @@ src/
 | `model` | Mongoose schema with field definitions from `docs/database/collections/`. |
 | `validation` | Zod schemas shared with client where practical. |
 
-## Middleware chain (protected request)
+## Middleware chain
 
-1. `cors` — allow only `CLIENT_ORIGIN`.
-2. `express.json()` — except on the webhook route.
-3. Raw body parser mounted on `POST /api/payments/webhook` **before** the JSON parser (Q-42, BR-PAY-07).
-4. `verifyJwt` — `jose` + JWKS; attaches `sub` and the routing-only `role` claim.
-5. `loadUserFromDb` — converts `sub` to `ObjectId`, reads `role`, `sellerStatus`, `isBanned` (Q-40).
-6. `requireRole` / `requireApprovedSeller` / `requireNotBanned` — authorize from DB values.
-7. `rateLimit` on auth, checkout, and AI routes.
-8. Controller → service → model.
+The order and each middleware's contract are defined only in [../api/middleware.md](../api/middleware.md). After the chain: controller → service → model.
 
 ## Service invariants
 

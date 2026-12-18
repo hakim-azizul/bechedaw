@@ -1,4 +1,4 @@
-﻿Purpose: Define motion and interaction patterns.
+Purpose: Define motion and interaction patterns.
 
 # Motion and interaction
 

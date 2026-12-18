@@ -8,7 +8,7 @@ Purpose: Define the `listings` collection fields, types, constraints, and an exa
 |---|---|---|---|---|---|
 | `_id` | ObjectId | Yes | server-generated | Yes | ID type decision. |
 | `title` | string | Yes | — | No | Validated on server. |
-| `description` | string | Yes | — | No | Text index with `title`. |
+| `description` | string | Yes | — | No | Searched with `title` by escaped regex (Q-57). |
 | `images` | string[] (URLs) | Yes | `[]` | No | Brief notation `images[]`; public Cloudinary URLs; validated `jpg/png`, ≤ 5 MB. |
 | `price` | number | Yes | — | No | Major units; currency from single config (Q-32 OPEN). |
 | `categoryId` | ObjectId | Yes | — | No | References `categories._id`. |

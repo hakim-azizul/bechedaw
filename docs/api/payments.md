@@ -1,4 +1,4 @@
-﻿Purpose: Define payment retry, callback, webhook, history, detail, refund execution, and refund-retry endpoints.
+Purpose: Define payment retry, callback, webhook, history, detail, refund execution, and refund-retry endpoints.
 
 # Payment endpoints
 
@@ -10,7 +10,7 @@
 |---|---|
 | Auth | Bearer + DB user, `requireNotBanned`, buyer owner of order |
 | Request | `{ "orderId" }` |
-| Validation | Existing failed attempt and no paid record; expire old live session first; if `expire(oldSession)` reports session already complete, run confirmation handler instead of creating a new session (Q-71d). If reservation held by this buyer and unexpired extend; else re-acquire atomically (stale cancel before reservation). Competing holder => `409` with `ERR_OWN_LISTING`/`ERR_LISTING_RESERVED`/`ERR_LISTING_UNAVAILABLE` (Q-71e). |
+| Validation | Order `pending` with no paid record. Create the new session first, write the DB, only then expire the old session (Q-72; steps in [payment-flow.md](payment-flow.md) section 4). If reservation held by this buyer and unexpired extend; else re-acquire atomically (stale cancel before reservation). Competing holder => `409` with `ERR_OWN_LISTING`/`ERR_LISTING_RESERVED`/`ERR_LISTING_UNAVAILABLE` (Q-71e). |
 | Success | `200 { "checkoutUrl", "expiresAt" }`; `orders.paymentStatus` unchanged (Q-55); `orders.sessionId` updated to new current session |
 | Errors | `409 ERR_LISTING_RESERVED`, `409 ERR_LISTING_UNAVAILABLE`, `409 ERR_OWN_LISTING`, `409 ERR_ORDER_PAID`, `403 ERR_ACCOUNT_BANNED` |
 | FR / BR | FR-PAY-14, FR-PAY-13, FR-PAY-09, FR-PAY-05 / BR-ORDER-09, BR-ORDER-10, BR-ORDER-14, BR-EXT-01 |
@@ -57,24 +57,17 @@
 | Errors | `403 ERR_ROLE_FORBIDDEN`, `404 ERR_NOT_FOUND` |
 | FR / BR | FR-PAY-06 / BR-DATA-02, BR-SEC-04 |
 
-## API-PAYMENT-06 - `POST /api/payments/:id/refund`
+## API-PAYMENT-06 - RETIRED
 
-| Item | Detail |
-|---|---|
-| Auth | Admin |
-| Request | `{ "refundRequestId": string }` |
-| Validation | Approved `refundRequest`; execute Stripe refund in same request with idempotency key `refund-<paymentId>` (Q-62); only after Stripe refund succeeds update DB: `payments.status=refunded`, `orders.status=refunded`, `paymentStatus=refunded`; listing -> `approved` only if order was still `confirmed` (Q-52). On failure keep request `approved`, set `refundError`, return error. |
-| Success | `200 { "paymentStatus": "refunded" }` |
-| Errors | `409 ERR_PAY_REFUND_FAILED` (no refund state change; `refundError` stored), `403` |
-| FR / BR | FR-PAY-07, FR-PAY-10, FR-ORDER-13, FR-ADMIN-12 / BR-PAY-06, BR-PAY-09, BR-PAY-13, BR-PAY-16 |
+Merged: the refund runs inside API-ORDER-11 ([admin.md](admin.md)); failures are retried with API-PAYMENT-07. Do not implement.
 
 ## API-PAYMENT-07 - `POST /api/payments/:id/refund/retry`
 
 | Item | Detail |
 |---|---|
 | Auth | Admin |
-| Request | `{ "refundRequestId"?: string }` (required for order refund-request flow; omitted for duplicate-payment/auto-refund payment-row retry where applicable) |
-| Validation | Row is in needs-attention scope (BR-PAY-16): payment `refundError != null` (`status='paid'` or `pending` duplicate case) OR order `refundRequest.status='approved'` with `refundRequest.refundError != null`. Re-attempt Stripe refund idempotently with `refund-<paymentId>`. |
+| Request | none. `:id` identifies the payment, and through it the order's single refund request if there is one. |
+| Validation | Row is in needs-attention scope (BR-PAY-16): payment `refundError != null` (`status='paid'` or `pending` duplicate case) OR order `refundRequest.status='approved'` with `refundRequest.refundError != null`. Re-attempt Stripe refund idempotently with `refund-<paymentId>-<attemptN>`. |
 | Success | `200 { "status": "refunded" }`; clears `refundError` and completes refund state |
 | Errors | `409 ERR_PAY_REFUND_FAILED`, `404 ERR_NOT_FOUND`, `403` |
 | FR / BR | FR-ADMIN-12 / BR-PAY-13, BR-PAY-16, BR-EXT-01 |

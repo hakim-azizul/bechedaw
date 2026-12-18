@@ -1,4 +1,4 @@
-﻿Purpose: Describe Bechedaw.com's product scope, value proposition, and v1 boundaries.
+Purpose: Describe Bechedaw.com's product scope, value proposition, and v1 boundaries.
 
 # Product overview
 

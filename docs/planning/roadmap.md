@@ -1,4 +1,4 @@
-﻿Purpose: Define delivery roadmap phases mapped to the monorepo commit plan (Q-76).
+Purpose: Define delivery roadmap phases mapped to the monorepo commit plan (Q-76).
 
 # Roadmap
 

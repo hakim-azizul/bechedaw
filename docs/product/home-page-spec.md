@@ -1,24 +1,41 @@
-﻿Purpose: Specify the Home page sections and data sources.
+Purpose: Specify the Home page sections and data sources.
 
 # Home page spec
 
+> Content follows the brief's "Home Page" section. Layout: [../design/page-layouts.md](../design/page-layouts.md).
+
 ## Sections (top to bottom)
 
-| Section | Content | Data source (API) | Notes |
+| # | Section | Content | Data source |
 |---|---|---|---|
-| Hero | Value proposition, search CTA, "Browse listings" / "Sell an item" CTAs | Static + link to `/listings` | Clear primary CTA; responsive |
-| Featured categories | Category cards (name, image/icon, count optional) | `API-CATEGORY-01` | Equal-height cards; navbar "Categories" links to `/categories` index (Q-78) |
-| Featured/latest listings | Listing cards grid | `API-LISTING-02` / `API-LISTING-01` | Only approved, not banned, not deleted (BR-LIST-03) |
-| How it works | 3 steps: List / Buy / Receive | Static | Trust-building |
-| Trust stats | Counts (users/listings/orders) optional | `API-ANALYTICS-03` public-safe variant not exposed; use static or admin-approved public aggregate only if added. Default static/marketing copy. | Do not expose private admin metrics without endpoint |
-| Testimonials | Dynamic reviews with rating >= 4 | `API-REVIEW-06` / `API-ANALYTICS-09` | Hide section when empty (Q-20) |
-| CTA banner | Register / Become a seller | Static | Role-aware links |
-| Footer | Links, contact, Terms, new X logo | Static | Terms route `/terms` (Q-27); X logo (not Twitter bird) |
+| 1 | Hero | Banner about buying and selling pre-owned goods, heading, description, relevant image. Primary CTA **"Start Selling"**, secondary CTA **"Explore Listings"** (to `/listings`). | Static |
+| 2 | Featured Listings | Cards with image, title, short description, price, category, condition badge, seller location, **View Details** button. | API-LISTING-02 |
+| 3 | How Bechedaw.com Works | Four steps with icons: 1. Create your account (as Buyer or Seller). 2. List your product or browse listings. 3. Complete a secure transaction. 4. Receive your product and leave a review. | Static |
+| 4 | Popular Categories | Interactive cards: Electronics, Furniture, Vehicles, Books, Fashion, Home Appliances. Each links to `/categories/[slug]`. | API-CATEGORY-01 |
+| 5 | Why Choose Bechedaw.com? | Verified Sellers, Moderated Listings, Secure Payments, Community Reviews, AI Shopping Assistant. | Static |
+| 6 | Testimonials | Reviews with a rating of 4 or more. Section hidden when there are none (Q-20). | API-REVIEW-06 |
+| 7 | Start selling CTA | Encourages users to start selling; same target as "Start Selling". | Static |
+
+Navbar and footer are shared components: [../design/components.md](../design/components.md).
+
+## "Start Selling" target
+
+| Viewer | Target |
+|---|---|
+| Guest or `role=user` | `/become-seller` (redirects per Q-31/Q-80) |
+| Pending or rejected seller | `/dashboard/seller` (status page) |
+| Approved seller | `/dashboard/seller/listings/create` |
+| Admin | Button hidden |
 
 ## States
-- Loading: skeleton cards for categories/listings/testimonials.
-- Empty: hide testimonials; show "No listings yet" for listings.
+
+- Loading: skeleton cards for listings, categories and testimonials.
+- Empty: "No listings yet" for featured listings; testimonials hidden.
 - Error: friendly inline retry; no raw error.
+
+## Interaction
+
+Motion animations, smooth scrolling and hover feedback follow [../design/motion-and-interaction.md](../design/motion-and-interaction.md).
 
 ## Related docs
 

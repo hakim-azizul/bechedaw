@@ -1,42 +1,51 @@
-﻿Purpose: Describe the production deployment topology and verification steps required by the brief.
+Purpose: Describe the production deployment topology and verification steps required by the brief.
 
 # Deployment
 
-## Monorepo deployment (Q-76)
+## Monorepo deployment (Q-76, Q-86)
 
-One repository contains web/ and pi/. Deploy as **two hosting projects** from the same repo:
-- Web project: Root Directory web/ (Next.js).
-- API project: Root Directory pi/ (Express).
+One repository contains `web/` and `api/`. Deploy as **two Vercel projects** from the same repository:
+
+- Web project: Root Directory `web/` (Next.js).
+- API project: Root Directory `api/` (Express as a serverless function).
+
+Both are deployed on 2026-12-18, before feature work, and smoke-tested daily (Q-89).
 
 ## Topology
 
 | Component | Requirement |
 |---|---|
-| Web (Next.js, web/) | HTTPS host with App Router fallback so every route resolves on hard refresh |
-| API (Express, pi/) | Node process behind HTTPS reverse proxy; CORS limited to exact web origin. Default target is a long-running Node process; serverless is possible only with the constraints below. |
-| MongoDB | Atlas replica set (transactions for approval, promotion, refund/confirmation/ban) |
+| Web (Next.js, `web/`) | Vercel, HTTPS. App Router serves every route on hard refresh. Proxies `/api/auth/*` to the API (Q-83). |
+| API (Express, `api/`) | Vercel serverless function, HTTPS. All paths route to the one Express app. CORS limited to the exact web origin. |
+| MongoDB | Atlas replica set (transactions for approval, promotion, refund, confirmation, ban) |
 | Stripe | Test-mode Checkout; `success_url` = backend callback; webhook endpoint configured with signing secret |
-| Cloudinary | Public listing images; private/restricted document folder |
+| Cloudinary | Public listing images; private/restricted document folder. The browser uploads directly, so files never pass through the function. |
 | Gemini | Backend-only calls |
 
-## Runtime consequences (serverless vs long-running)
+## Serverless rules (Q-86)
 
-| Concern | Long-running (default) | Serverless (if used) |
-|---|---|---|
-| MongoDB connection | Reuse a singleton connection across requests | Reuse cached connection across warm invocations; never create per-request unbounded connections; set conservative pool/timeout |
-| Transactions | Atlas replica set required (same) | Same Atlas replica set required; keep transactions short (no external Stripe calls inside tx, BR-EXT-01) |
-| Rate limiting | MongoDB-backed store or shared store recommended | MUST NOT rely on in-memory counters; use MongoDB-backed/shared store or document the limitation and apply edge/WAF limiting |
-| Webhook raw body | Mount `express.raw()` on `/api/payments/webhook` before `express.json()` | Same; ensure platform does not pre-parse body before signature verification |
-| `trust proxy` | Set when behind reverse proxy/load balancer | Set appropriately for platform proxy chain so rate-limit IP and HTTPS detection are correct |
+| Concern | Rule |
+|---|---|
+| MongoDB connection | One cached client per warm instance, small pool, short server-selection timeout. Never connect per request. Place the function region near the Atlas cluster. |
+| Atlas network access | Vercel has no fixed outbound IP by default, so allow access from anywhere and rely on a strong database user and TLS. |
+| Transactions | Keep them short; no external calls inside (BR-EXT-01). |
+| Work after the response | None. Post-commit cleanup (expire sessions, release reservations, refunds) is awaited before responding, because the instance may freeze afterwards. |
+| Rate limiting | MongoDB-backed store only; in-memory counters are per instance and do not protect anything here (NFR-SEC-10). |
+| Webhook raw body | `express.raw()` on `/api/payments/webhook` before any JSON parser; confirm the platform does not pre-parse the body. |
+| `trust proxy` | Set for the Vercel proxy chain. For proxied `/api/auth/*` requests, verify which header carries the real client IP; login is also limited per email so one shared IP cannot weaken it. |
+| Time limit | Gemini calls use a timeout below the function limit and return `502 ERR_AI_PROVIDER`, never a platform `504`. |
+
+> ASSUMPTION: Q-86 - Vercel's Express support, function duration limit, forwarded-IP headers and raw-body behavior must be checked against official docs and the live deployment at build time.
 
 ## Steps
 
-1. Provision MongoDB Atlas replica set, create database user, allow app IPs, set `MONGODB_URI`.
-2. Create indexes from [../database/indexes.md](../database/indexes.md) (including partial unique indexes #6, #26, #27, #28).
-3. Seed data from [../database/seed-data.md](../database/seed-data.md).
-4. Deploy server with all server env vars; confirm `/api/health` returns 200.
-5. Deploy client with only `NEXT_PUBLIC_*` vars; confirm deep-route refresh works.
-6. Configure Stripe webhook `POST /api/payments/webhook` with signing secret; configure `success_url` to `GET /api/payments/callback?session_id=...`.
+1. Provision the MongoDB Atlas replica set, create a database user, configure network access, set `MONGODB_URI`.
+2. Create indexes from [../database/indexes.md](../database/indexes.md), including the partial unique indexes.
+3. Deploy the API with all API env vars; confirm `/api/health` returns 200.
+4. Deploy the web app with only `NEXT_PUBLIC_*` vars; confirm deep-route refresh works.
+5. Set `CLIENT_ORIGIN`, `BETTER_AUTH_URL` (both the web origin) and `API_URL` to the final URLs; redeploy; prove login plus private-page refresh through the proxy.
+6. Configure the Stripe webhook `POST /api/payments/webhook` with its signing secret. The app builds `success_url` from `API_URL`.
+7. Seed data from [../database/seed-data.md](../database/seed-data.md).
 8. Verify the three test credentials and a test-mode payment end to end.
 
 ## Verification checklist

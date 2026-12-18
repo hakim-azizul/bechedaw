@@ -1,8 +1,8 @@
-﻿Purpose: Propose the Bechedaw.com visual identity (colors, type, logo) for owner approval.
+Purpose: Define the approved Bechedaw.com visual identity (colors, type, logo).
 
-# Visual identity (PROPOSAL - for owner approval)
+# Visual identity
 
-> This is a design proposal. Do not treat as final brand approval until owner confirms.
+> Approved by the owner on 2026-12-18 (Q-87). Changes need a new Q-ID.
 
 ## Brand direction
 - Name feel: "Bechedaw" (buy/sell exchange) - friendly, trustworthy, local.

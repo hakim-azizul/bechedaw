@@ -35,6 +35,7 @@ Purpose: List every index with its exact MongoDB specification and the exact que
 | 27 | `orders` | `{ sessionId: 1 }`, partialFilterExpression `{ sessionId: { $type: 'string' } }` | Partial unique | `db.orders.findOne({ sessionId })` — current live session lookup (field omitted until set; never stored as null) (Q-68/Q-71a, BR-PAY-11). |
 | 28 | `payments` | `{ refundError: 1, createdAt: -1 }`, partialFilterExpression `{ refundError: { $type: 'string' } }` | Partial | `db.payments.find({ refundError: { $type: 'string' } }).sort({ createdAt: -1 })` - admin needs-attention refund list (Q-71f, BR-PAY-16). |
 | 29 | `payments` | `{ "gatewayResponse.paymentIntentId": 1 }`, partialFilterExpression `{ "gatewayResponse.paymentIntentId": { $type: 'string' } }` | Partial | `db.payments.findOne({ "gatewayResponse.paymentIntentId": paymentIntentId })` - locate payment for `charge.refunded` webhook (Q-73, BR-PAY-13). |
+| 30 | `categories` | `{ slug: 1 }` | Unique | `db.categories.findOne({ slug })` — resolve category by slug for `/categories/[slug]` and public API (Q-79). |
 
 ## Index rules
 
@@ -49,4 +50,3 @@ Purpose: List every index with its exact MongoDB specification and the exact que
 - [aggregation-pipelines.md](aggregation-pipelines.md)
 - [data-integrity.md](data-integrity.md)
 
-| 30 | `categories` | `{ slug: 1 }` | Unique | `db.categories.findOne({ slug })` — resolve category by slug for `/categories/[slug]` and public API (Q-79). |

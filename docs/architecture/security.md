@@ -1,4 +1,4 @@
-﻿Purpose: Map each security threat to the concrete mitigation and the BR that enforces it.
+Purpose: Map each security threat to the concrete mitigation and the BR that enforces it.
 
 # Security
 

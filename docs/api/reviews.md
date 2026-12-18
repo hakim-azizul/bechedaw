@@ -40,7 +40,7 @@ Purpose: Define review submission, listing, trust-score, and testimonial endpoin
 | Item | Detail |
 |---|---|
 | Auth | Public |
-| Request | none; optional alias of `API-ANALYTICS-09` |
+| Request | none; max 6, newest first |
 | Success | `200 [ { "comment", "rating", "name" } ]` from reviews with `rating >= 4`; `200 []` hides section (Q-20) |
 | Errors | — |
 | FR · BR | FR-REVIEW-06 · BR-REVIEW-04 |

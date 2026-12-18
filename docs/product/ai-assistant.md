@@ -1,4 +1,4 @@
-﻿Purpose: Specify the Bechedaw Assistant AI feature.
+Purpose: Specify the Bechedaw Assistant AI feature.
 
 # AI assistant
 
@@ -6,7 +6,7 @@
 Help users find listings, understand categories/conditions, and get marketplace guidance (no secrets, no admin-only data).
 
 ## UX
-- Entry point: floating chat button/panel available on public and dashboard pages.
+- Entry point: floating chat button/panel available on public and dashboard pages, for guests and logged-in users (Q-85).
 - User can ask natural questions ("laptop under 30000", "what condition is good for phone?").
 - Assistant responds with concise answer and listing suggestions (links) when applicable.
 - Disclaimer: AI suggestions are informational; prices/availability come from live listing pages.
@@ -14,7 +14,7 @@ Help users find listings, understand categories/conditions, and get marketplace 
 ## Behavior
 - Backend-proxied Gemini calls only (`API-AI-01`, `API-AI-02`); no API key in client (NFR-SEC-12).
 - Uses safe context: public listing summaries, categories, conditions, FAQ/help text. No PII, no secrets.
-- Rate limited (NFR-SEC-10).
+- Rate limited (NFR-SEC-10): per user when logged in, stricter per IP for guests. At the limit, guests see a message suggesting login.
 - Timeout/failure: friendly fallback message and retry.
 
 ## States

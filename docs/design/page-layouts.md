@@ -1,4 +1,4 @@
-﻿Purpose: Specify public page layouts and wireframes.
+Purpose: Specify public page layouts and wireframes.
 
 # Page layouts
 
@@ -11,12 +11,14 @@
 
 ## Home (`/`)
 ```text
-Hero: [Headline + CTA] [Image/illustration]
-Featured categories: [Card][Card][Card][Card]
-Featured listings:    [Listing][Listing][Listing][Listing]
-How it works:         [1] [2] [3]
-Testimonials:         [Quote][Quote][Quote]
-CTA banner
+Hero:               [Heading + text + Start Selling | Explore Listings] [Image]
+Featured listings:  [Listing][Listing][Listing][Listing]
+How it works:       [1] [2] [3] [4]
+Popular categories: [Card][Card][Card]
+                    [Card][Card][Card]
+Why choose:         [1][2][3][4][5]
+Testimonials:       [Quote][Quote][Quote]   (hidden when none)
+Start selling CTA
 Footer
 ```
 
@@ -33,8 +35,8 @@ Footer
 ```text
 [Image gallery] [Title/price/condition/category/location/seller/trust]
 [Description]
-[Buy Now / Wishlist / Report context]
-[Seller other listings]
+[Buy Now / Wishlist]
+[Seller reviews]
 ```
 
 ## Checkout (`/checkout/[listingId]`)

@@ -3,7 +3,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 # Open questions & assumptions
 
 > Input: [`../requirements/original-brief.md`](../requirements/original-brief.md) — read-only, never modified.
-> Decisions: Q-01–Q-31, Q-33–Q-37, and Q-39–Q-76 are `Status: ACCEPTED` and binding (Q-59/Q-60 amended by Q-68; Q-63/Q-68/Q-71d amended by Q-72). Q-32 is `Status: OPEN` pending Stripe BDT verification. Q-38 is `Status: DEFERRED` (Google login not in v1). An `> ASSUMPTION:` line is logged for every entry, including extensions beyond the brief.
+> Decisions: every Q-ID is `Status: ACCEPTED` and binding except Q-32 (`OPEN`, pending a Stripe BDT test), Q-38 (`DEFERRED`, no Google login in v1) and Q-81 (number not used). Amendments: Q-59/Q-60 by Q-68; Q-63/Q-68/Q-71d by Q-72; Q-61 refund key by Q-73; Q-37 by Q-84; Q-74 by Q-83; Q-67 rate-limit option by Q-86. An `> ASSUMPTION:` line marks extensions beyond the brief.
 
 ## Status legend
 
@@ -53,7 +53,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-34 | Notifications UI (bell + unread count) | Brief §Navbar / §Notifications | ACCEPTED |
 | Q-35 | `refundRequest.status` value set undefined | Q-08 / state-machines.md | ACCEPTED |
 | Q-36 | Meaning of "Remove inappropriate listings" | Brief §Manage Listings | ACCEPTED |
-| Q-37 | Pending seller buyer capabilities | Q-05 / roles-and-permissions.md | ACCEPTED |
+| Q-37 | Pending seller buyer capabilities (amended by Q-84) | Q-05 / roles-and-permissions.md | ACCEPTED |
 | Q-38 | Google social login in v1 | Brief §Login | DEFERRED |
 | Q-39 | Stripe session and reservation timing; stale pending orders | Q-06 / Q-21 | ACCEPTED |
 | Q-40 | DB-authoritative authorization in Express | Q-12 / Challenge 3 | ACCEPTED |
@@ -90,14 +90,24 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-71 | Smaller fixes (sessionId index, money helper, stale payment fail, retry-complete, ERR_OWN_LISTING, needs-attention view, seller visibility/revenue) (retry-complete amended by Q-72) | Q-60 / Q-61 / Q-63 | ACCEPTED |
 | Q-72 | Session ordering (retry/checkout/orphan) (amends Q-63/Q-68/Q-71d) | Q-63 / Q-68 / Q-71 | ACCEPTED |
 | Q-73 | Refund robustness (replay-safe idempotency, paymentIntentId timing/index, charge.refunded lookup) | Q-61 / Q-69 | ACCEPTED |
-| Q-74 | Auth details (memory-only JWT, CORS auth header, cookie cache, DB-backed routing, ban revocation) | Q-40 / Q-67 | ACCEPTED |
+| Q-74 | Auth details (memory-only JWT, CORS auth header, cookie cache, DB-backed routing, ban revocation) (amended by Q-83) | Q-40 / Q-67 | ACCEPTED |
 | Q-75 | Flow details (Buy Now reuse, cancel_url, callback status, Stripe availability risk) | Q-63 / Q-21 | ACCEPTED |
 | Q-76 | Monorepo with `web/` and `api/` (amends two-repo assumption) | Brief submission / grading | ACCEPTED |
 | Q-77 | Dashboard routing matrix (UI routing only; API DB-auth remains) | Sitemap / frontend guards | ACCEPTED |
 | Q-78 | Added routes and detail-view pattern (drawers/dialogs, not routes) | Sitemap / UX | ACCEPTED |
 | Q-79 | Category slug (extension) for /categories/[slug] | Brief categories / API | ACCEPTED |
 | Q-80 | Page behavior details (listing visibility, payment params, next validation, become-seller/checkout states) | UX / security | ACCEPTED |
+| Q-81 | Number not used | - | - |
 | Q-82 | Sitemap refinements (optionalAuth detail, views, payment-success verification, banned UX, become-seller redirect, shared shell, register intent) | UX / security / API | ACCEPTED |
+| Q-83 | Where BetterAuth runs; first-party auth proxy (amends Q-74) | Deployment guidelines / Q-74 | ACCEPTED |
+| Q-84 | Pending and rejected sellers are full buyers (amends Q-37) | Q-37 vs Q-77/Q-80 | ACCEPTED |
+| Q-85 | AI assistant open to guests | Brief Challenge 1 | ACCEPTED |
+| Q-86 | API hosting on Vercel serverless | Deployment guidelines / Q-67 | ACCEPTED |
+| Q-87 | Visual identity approved | Brief UI Design Requirements | ACCEPTED |
+| Q-88 | Chosen optional features | Brief Optional Requirements | ACCEPTED |
+| Q-89 | Deadline and delivery schedule | Owner | ACCEPTED |
+| Q-90 | Who runs git; stop after each task | Owner | ACCEPTED |
+| Q-91 | Uploading profile and category images | Brief §Registration / §Manage Categories | OPEN |
 
 ## Detail
 
@@ -184,6 +194,15 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-79 | Brief categories / API | Brief categories have no slug but URL uses `[slug]`. | (a) Use id in URL; (b) add slug extension. | (b) Add `slug` (extension: unique, lowercase ASCII generated server-side from name, numeric suffix on collision) to categories collection (marked extension), unique index in indexes.md with exact query, and make `/categories/[slug]` and category API resolve by slug; admin CRUD keeps using ids. | ACCEPTED |
 | Q-80 | UX / security | Listing/payment/next/checkout/become-seller behaviors need explicit states. | (a) Leave implicit; (b) define explicit behaviors and NFR. | (b) `/listings/[id]`: approved/not deleted/seller not banned -> public with Buy Now; `sold` -> shown with Sold badge and no Buy Now; `pending` or `rejected` -> visible only to owner and admin (preview banner), 404 for everyone else; deleted or seller banned -> 404 (admin may view). Wishlist/order pages use snapshot/status flags and show "no longer available" instead of broken links. `/payment/success?status=confirmed|refunded|pending&orderId=<id>` and `/payment/cancel?orderId=<id>`: `orderId` is own non-secret id and order stays protected; guest sees message and login prompt; Retry/Cancel actions require logged-in buyer owner; raw gateway data never appears in URLs. `next` param accepted only if same-origin relative path starting with single `/` (reject `//`, schemes like `https:`, backslashes, control chars); otherwise ignored and role landing page used. Add NFR-SEC (open-redirect prevention) with acceptance criteria and traceability. `/become-seller` for guests: info page with CTA to `/register?intent=sell` and login link, no application form; logged-in non-admin redirected per Q-31/Q-77; admin -> `/unauthorized`. `/checkout/[listingId]`: admin -> `/unauthorized`; own listing -> blocked with `ERR_OWN_LISTING` message; non-purchasable listing -> unavailable state with `ERR_LISTING_RESERVED` or `ERR_LISTING_UNAVAILABLE`; pending and rejected sellers may buy. | ACCEPTED |
 | Q-82 | UX / security / API | Detail-endpoint auth, views, payment-success trust, banned/login behavior, shell choice, and register intent need explicit rules. | (a) Keep implicit; (b) define explicit rules. | (b) (a) `GET /api/listings/:id` is public but runs `optionalAuth`: valid Bearer token identifies viewer (DB-resolved like `resolveUser`, DB values only); missing token => anonymous; invalid/expired token => anonymous (never 401 on this route). Owner and admin may see `pending`/`rejected` listings with preview flag; everyone else gets 404. (b) (A) `views` increments only on successful public detail view of an `approved` listing and never for owner or admin; no deduplication in v1; abuse limited by existing rate limiting. (c) `/payment/success`: `status` query is only a hint. For logged-in order owner page fetches real order+payment status from existing order-detail endpoint and displays that; guests/non-owners see generic message and login prompt, never "confirmed" derived from URL alone. When real status still `pending` poll every 3s up to 30s, then show "we will notify you when your payment is confirmed". (d) (A) `/banned` shows generic message and Logout button; `banReason` never displayed. Banned user visiting `/login` or `/register` is redirected to `/banned`. (e) `/dashboard/user/become-seller`: `(user, none)` sees application form or status; seller pending/rejected and approved sellers redirected to `/dashboard/seller`. (f) Shared pages `/dashboard/user/orders/[id]`, `/dashboard/user/reviews`, `/dashboard/user/wishlist` render inside viewer's own dashboard shell: seller shell (active item in "Buying" group) for approved sellers, user shell otherwise; choice made in server layout from DB-backed role. (g) `/register?intent=buy|sell` only preselects form option; server still derives role and sellerStatus (Q-30). | ACCEPTED |
+| Q-83 | Deployment guidelines / Q-74 | With `web/` and `api/` on different domains, a cookie set by the API is invisible to Next.js guards, so a private-page refresh would log users out. Where does BetterAuth run? | (a) Express plus a Next.js proxy; (b) inside Next.js; (c) custom domain with a shared cookie. | (a) BetterAuth stays in `api/`. Next.js rewrites `/api/auth/*` to the API, so the cookie belongs to the web origin. `BETTER_AUTH_URL` = web origin; `API_URL` = the API's own URL. Add API-AUTH-06 (token). Session, token and logout authenticate by cookie. Rules in `architecture/auth-architecture.md`. | ACCEPTED |
+| Q-84 | Q-37 vs Q-77/Q-80 | Q-37 limits pending sellers to browsing; Q-77/Q-80 let pending and rejected sellers buy. | (a) Full buyer; (b) browse only. | (a) Pending and rejected sellers can buy, wishlist, review and request refunds like `role=user`; seller features stay blocked until approval. | ACCEPTED |
+| Q-85 | Brief Challenge 1 | The brief does not say whether guests can use the assistant; API and product docs disagreed. | (a) Guests and users; (b) logged-in only. | (a) Both, via `optionalAuth`, with a stricter per-IP limit for guests. | ACCEPTED |
+| Q-86 | Deployment guidelines / Q-67 | Which runtime hosts Express? | (a) Long-running Node host; (b) Vercel serverless; (c) VPS. | (b) Vercel for both projects. Consequences are in `architecture/deployment.md`; the rate limiter must be MongoDB-backed. | ACCEPTED |
+| Q-87 | Brief UI Design Requirements | Is the proposed identity final? | (a) Approve; (b) alternatives. | (a) Approved as is. | ACCEPTED |
+| Q-88 | Brief Optional Requirements | Which extras? | OPT-01 to OPT-05. | OPT-03 PDF receipts and OPT-02 wishlist price-drop alerts, only if the work of 2026-12-22 finishes early. | ACCEPTED |
+| Q-89 | Owner | Deadline and order of work? | - | Submit on 2026-12-23. Deploy both apps on 2026-12-18, then features; production smoke test at the end of every day. Schedule in `planning/roadmap.md`. | ACCEPTED |
+| Q-90 | Owner | Who runs git? | - | The owner. After each task the agent stops and gives the exact `git add` and `git commit` commands from `planning/commit-plan.md`, and continues only after the owner replies "done". | ACCEPTED |
+| Q-91 | Brief §Registration / §Manage Categories | Registration takes a profile image, but API-UPLOAD-01 needs a login and has no profile or category image kind. | (a) Create the account, then upload the image with the new session and save it through API-USER-02; (b) public signed upload before registration; (c) send the file through Express. | (a) Same single form for the user; add `profile-image` and `category-image` (admin only) to API-UPLOAD-01. No public upload endpoint. | OPEN |
 
 ## Assumption log
 
@@ -260,6 +279,11 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 > ASSUMPTION: Q-80 — Explicit page-state rules prevent open redirects, leaked order data, and confusing purchase/checkout states.
 > ASSUMPTION: Q-82(b) — View counts are approximate (no dedup in v1) and rely on rate limiting; only public approved views count.
 > ASSUMPTION: Q-82(d) — Banned-page message is generic and never exposes banReason; banned users are redirected away from login/register to avoid confusion.
+> ASSUMPTION: Q-83 — Proxying `/api/auth/*` makes the session cookie first-party. Must be proven on the live URLs on 2026-12-18.
+> ASSUMPTION: Q-84 — A seller application should not take away abilities an ordinary user has.
+> ASSUMPTION: Q-85 — Guest access lets visitors and graders try the assistant; rate limiting protects the quota.
+> ASSUMPTION: Q-86 — Vercel limits and Express support are to be verified against official docs at build time.
+> ASSUMPTION: Q-88 — Price-drop alerts fire when a seller lowers a price, so no scheduled job is needed.
 
 ## Phase 2 requirements
 

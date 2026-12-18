@@ -146,6 +146,7 @@ Purpose: Map every requirement ID to the document that defines it, its supportin
 | NFR-SEC-20 | [non-functional-requirements.md](non-functional-requirements.md) | [data-integrity.md](../database/data-integrity.md), [security.md](../architecture/security.md) |  |
 | NFR-SEC-21 | [non-functional-requirements.md](non-functional-requirements.md) | [middleware.md](../api/middleware.md), [deployment.md](../architecture/deployment.md) |  |
 | NFR-SEC-22 | [non-functional-requirements.md](non-functional-requirements.md) | [middleware.md](../api/middleware.md), [security.md](../architecture/security.md) |  |
+| NFR-SEC-23 | [non-functional-requirements.md](non-functional-requirements.md) | [auth-architecture.md](../architecture/auth-architecture.md), [frontend-architecture.md](../architecture/frontend-architecture.md) |  |
 | NFR-SEC-24 | [non-functional-requirements.md](non-functional-requirements.md) | [frontend-architecture.md](../architecture/frontend-architecture.md), [sitemap-and-pages.md](../product/sitemap-and-pages.md) |  |
 | NFR-PERF-01 | [non-functional-requirements.md](non-functional-requirements.md) | [listings.md](../api/listings.md), [indexes.md](../database/indexes.md) |  |
 | NFR-PERF-02 | [non-functional-requirements.md](non-functional-requirements.md) | [aggregation-pipelines.md](../database/aggregation-pipelines.md) |  |

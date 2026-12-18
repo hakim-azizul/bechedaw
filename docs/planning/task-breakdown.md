@@ -1,4 +1,4 @@
-﻿Purpose: Break down implementation work into trackable tasks mapped to the monorepo commit plan (Q-76).
+Purpose: Break down implementation work into trackable tasks mapped to the monorepo commit plan (Q-76).
 
 # Task breakdown
 

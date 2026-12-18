@@ -1,4 +1,4 @@
-﻿Purpose: Define implementation tokens for color, type, spacing, radius, shadow, and layout.
+Purpose: Define implementation tokens for color, type, spacing, radius, shadow, and layout.
 
 # Design tokens
 

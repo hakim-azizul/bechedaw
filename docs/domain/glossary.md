@@ -10,7 +10,7 @@ Purpose: Define the shared vocabulary used across all Bechedaw.com planning docs
 | Admin | Platform operator with full oversight (R1). | [roles-and-permissions.md](roles-and-permissions.md) |
 | User / Buyer | Registered account with `role=user` (R2). | [state-machines.md](state-machines.md) |
 | Seller | Approved account with `role=seller`, `sellerStatus=approved` (R3). Also retains buyer capabilities (R8). | Q-05 |
-| Pending seller | `role=seller`, `sellerStatus=pending`; may log in, upload NID/document, cannot create listings (R4). | Q-05 |
+| Pending seller | `role=seller`, `sellerStatus=pending`; may log in, upload NID/document, cannot create listings, keeps full buyer capabilities (R4). | Q-05, Q-84 |
 | Rejected seller | Register-as-Seller rejection (`role=seller` + `sellerStatus=rejected`) or upgrade rejection (`role=user`) (R5/R6). | Q-05 |
 | Banned account | `isBanned=true`; listings hidden from public, orders remain visible to admin (R7). | Q-07, Q-18 |
 | Seller application | Record in `sellerApplications`; one pending queue for both seller entry paths. | Q-05 |
@@ -24,7 +24,7 @@ Purpose: Define the shared vocabulary used across all Bechedaw.com planning docs
 | Checkout | Protected route `/checkout/[listingId]` where shipping details are confirmed and payment starts. | Q-26 |
 | Callback (payment) | Backend route `GET /api/payments/callback?session_id=...` receiving Stripe's `success_url`; verifies session server-side and redirects to the frontend success page. | Q-21 |
 | Webhook | Secondary Stripe notification route; safety net alongside callback; both idempotent. | Q-21 |
-| Refund request | `orders.refundRequest` subdocument (`status`, `reason`, `requestedAt`, `decidedAt`), allowed only before `delivered`. | Q-08 |
+| Refund request | `orders.refundRequest` subdocument (`status`, `reason`, `requestedAt`, `decidedAt`), allowed before `delivered`, or within 3 days of seller-marked delivery. | Q-08, Q-41 |
 | Trust score | Average rating (1 decimal) plus review count, computed via aggregation, not stored. | Q-09 |
 | Timeline | Append-only order status-change entries; includes `deliveredBy`. | Q-16 |
 | Intent | Client-supplied `buy` \| `sell` signal at registration; never a role payload. | Q-30 |
