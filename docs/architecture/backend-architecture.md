@@ -34,7 +34,7 @@ src/
 | `routes` | Method + path + middleware chain; no business logic. |
 | `controller` | Parse request, call service, shape response envelope. |
 | `service` | Business rules, DB reads/writes, transactions, gateway calls. |
-| `model` | Mongoose schema with field definitions from `docs/database/collections/`. |
+| `model` | TypeScript type and typed collection of the native `mongodb` driver (Q-93); fields from `docs/database/collections/`. |
 | `validation` | Zod schemas shared with client where practical. |
 
 ## Middleware chain

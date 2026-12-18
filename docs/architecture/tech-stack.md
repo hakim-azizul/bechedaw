@@ -13,7 +13,7 @@ Purpose: Record the pinned technology choices and the decisions that fix them.
 | Auth | BetterAuth + MongoDB adapter + JWT plugin | Brief, Q-29, Q-30 |
 | Token verification in Express | `jose` with `createRemoteJWKSet` against BetterAuth JWKS | Q-12, Q-40, Challenge 3 |
 | Backend | Express.js, modular pattern, TypeScript | Brief, Q-28 |
-| Database | MongoDB Atlas (replica set required for transactions) | Brief; Q-49, Q-42 |
+| Database | MongoDB Atlas (replica set required for transactions), native `mongodb` driver | Brief; Q-49, Q-42, Q-93 |
 | ID type | `ObjectId` everywhere; JWT `sub` is its string form | Phase 2 ID decision |
 | Payments | Stripe Checkout, test mode; backend callback + webhook | Q-13, Q-21; SSLCommerz not used |
 | Currency | One config value; BDT verify then fallback USD | Q-32 OPEN |

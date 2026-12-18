@@ -1,8 +1,22 @@
+import cors from "cors";
 import express from "express";
+import helmet from "helmet";
+import { env } from "./config/env.js";
 import { db } from "./config/mongo.js";
+import { errorHandler, HttpError, notFound } from "./middleware/errors.js";
 
 // Vercel detects this file as the entry point and serves the default export.
 const app = express();
+
+app.use(helmet());
+app.use(
+  cors({
+    origin: [env.CLIENT_ORIGIN],
+    allowedHeaders: ["Authorization", "Content-Type"],
+    maxAge: 600, // browsers may reuse the CORS check for 10 minutes
+  }),
+);
+app.use(express.json({ limit: "1mb" }));
 
 // Friendly answer for anyone who opens the server URL directly.
 app.get("/", (_req, res) => {
@@ -10,15 +24,14 @@ app.get("/", (_req, res) => {
 });
 
 app.get("/api/health", async (_req, res) => {
-  try {
-    await db.command({ ping: 1 });
-    res.json({ success: true, data: { status: "ok", database: "connected" } });
-  } catch {
-    res.status(503).json({
-      success: false,
-      error: { code: "ERR_DATABASE_UNAVAILABLE", message: "The database cannot be reached." },
-    });
-  }
+  await db.command({ ping: 1 }).catch(() => {
+    throw new HttpError(503, "ERR_DATABASE_UNAVAILABLE", "The database cannot be reached.");
+  });
+  res.json({ success: true, data: { status: "ok", database: "connected" } });
 });
+
+// These two stay last: unknown routes first, then every error.
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;

@@ -1,10 +1,16 @@
-function required(name: string): string {
-  const value = process.env[name]?.trim();
-  if (!value) throw new Error(`Missing environment variable: ${name}`);
-  return value;
+import { z } from "zod";
+
+// Validates the environment variables at startup. Each one is added by the task that first uses it.
+// - MONGODB_URI: any non-empty text
+// - CLIENT_ORIGIN: a full web address; only its origin is kept, so a trailing slash does no harm
+const envSchema = z.object({
+  MONGODB_URI: z.string().trim().min(1),
+  CLIENT_ORIGIN: z.url().transform((url) => new URL(url).origin),
+});
+
+const result = envSchema.safeParse(process.env);
+if (!result.success) {
+  throw new Error(`Invalid environment variables:\n${z.prettifyError(result.error)}`);
 }
 
-// Variables are added here by the task that first uses them.
-export const env = {
-  MONGODB_URI: required("MONGODB_URI"),
-};
+export const env = result.data;
