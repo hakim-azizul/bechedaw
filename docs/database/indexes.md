@@ -11,7 +11,7 @@ Purpose: List every index with its exact MongoDB specification and the exact que
 | 3 | `reviews` | `{ orderId: 1 }` | Unique | `db.reviews.findOne({ orderId })` — one review per order (BR-REVIEW-01). |
 | 4 | `payments` | `{ orderId: 1 }`, partialFilterExpression `{ status: 'paid' }` | Partial unique | `db.payments.find({ orderId, status: 'paid' })` — at most one paid payment per order (Q-43, BR-PAY-08). |
 | 5 | `sellerApplications` | `{ userId: 1 }`, partialFilterExpression `{ status: 'pending' }` | Partial unique | `db.sellerApplications.findOne({ userId, status: 'pending' })` — submit/re-apply guard (Q-49, BR-SELLER-07). |
-| 6 | `categories` | `{ name: 1 }` | Unique | `db.categories.findOne({ name })` — category creation uniqueness. |
+| 6 | `categories` | `{ name: 1 }`, collation `{ locale: 'en', strength: 2 }` | Unique, case-insensitive | `db.categories.findOne({ name })` — category creation uniqueness. |
 | 7 | `listings` | `{ status: 1, sellerIsBanned: 1, deletedAt: 1, categoryId: 1, createdAt: -1 }` | Compound | Category filter + newest sort (FR-SEARCH-02, FR-SEARCH-03). |
 | 8 | `listings` | `{ status: 1, sellerIsBanned: 1, deletedAt: 1, price: 1, createdAt: -1 }` | Compound | Price min/max filter with low→high or high→low sort (FR-SEARCH-02, FR-SEARCH-03). |
 | 9 | `listings` | `{ status: 1, sellerIsBanned: 1, deletedAt: 1, condition: 1, createdAt: -1 }` | Compound | Condition filter + newest sort (FR-SEARCH-02, FR-SEARCH-03). |
@@ -39,6 +39,7 @@ Purpose: List every index with its exact MongoDB specification and the exact que
 
 ## Index rules
 
+- `api/src/db/indexes.ts` creates the indexes when a server instance starts; each task adds those of its own collections. BetterAuth creates row 1 itself.
 - Every public listing query includes `status:'approved'`, `sellerIsBanned:false`, and `deletedAt:null` (Q-07, Q-46, Phase 2 requirement 1).
 - Title/description/location matching uses escaped case-insensitive `$regex` and therefore does not use an index; escape all input before building the regex (Q-57, BR-SEARCH-02, NFR-SEC-13).
 - Price sort uses one ascending index in either direction; MongoDB can scan it backwards.

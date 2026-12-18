@@ -10,7 +10,7 @@ Purpose: Define category read and admin CRUD endpoints.
 |---|---|
 | Auth | Public |
 | Request | `?activeOnly=true` (default true) |
-| Success | `200 [{ "_id", "name", "description", "image", "isActive" }]` — drives Popular Categories cards |
+| Success | `200 [{ "_id", "name", "slug", "description", "image", "isActive", "createdAt" }]`, sorted by name — drives Popular Categories cards. The other endpoints return the same shape |
 | Errors | — |
 | FR · BR | FR-LIST-09, FR-LIST-07 |
 
@@ -20,7 +20,7 @@ Purpose: Define category read and admin CRUD endpoints.
 |---|---|
 | Auth | Public |
 | Request | `:slug` (unique category slug, Q-79) |
-| Success | `200` category detail (resolved by slug) |
+| Success | `200` category detail (resolved by slug); an inactive category is a `404` |
 | Errors | `404 ERR_NOT_FOUND` |
 | FR · BR | FR-LIST-09 |
 
@@ -29,8 +29,8 @@ Purpose: Define category read and admin CRUD endpoints.
 | Item | Detail |
 |---|---|
 | Auth | Admin |
-| Request | `{ "name", "description?", "image?", "isActive" }` |
-| Validation | `name` unique (`409`); image URL public Cloudinary |
+| Request | `{ "name", "description?", "image?", "isActive?" }` |
+| Validation | `name` unique, ignoring upper and lower case (`409`); image checked as in [uploads.md](uploads.md) |
 | Success | `201` created category |
 | Errors | `409 ERR_CATEGORY_EXISTS`, `422` |
 | FR · BR | FR-LIST-07, FR-ADMIN-05 |
@@ -41,6 +41,7 @@ Purpose: Define category read and admin CRUD endpoints.
 |---|---|
 | Auth | Admin |
 | Request | Partial `{ "name?", "description?", "image?", "isActive?" }` |
+| Validation | As above; the slug does not change when the name changes, so links keep working |
 | Success | `200` updated category |
 | Errors | `404`, `409 ERR_CATEGORY_EXISTS` |
 | FR · BR | FR-LIST-07, FR-ADMIN-05 |

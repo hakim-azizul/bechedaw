@@ -1,3 +1,4 @@
+import { ObjectId } from "mongodb";
 import type { z } from "zod";
 import { HttpError } from "./errors.js";
 
@@ -13,4 +14,10 @@ export function validate<T extends z.ZodType>(schema: T, data: unknown): z.outpu
     message: issue.message,
   }));
   throw new HttpError(422, "ERR_VALIDATION", "Please check the highlighted fields.", details);
+}
+
+// Turns an id from the URL into an ObjectId. A malformed id cannot exist, so it is a 404.
+export function parseId(id: unknown): ObjectId {
+  if (typeof id === "string" && /^[a-f0-9]{24}$/i.test(id)) return new ObjectId(id);
+  throw new HttpError(404, "ERR_NOT_FOUND", "Nothing was found with this id.");
 }

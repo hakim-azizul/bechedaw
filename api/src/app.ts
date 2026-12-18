@@ -3,8 +3,10 @@ import express from "express";
 import helmet from "helmet";
 import { env } from "./config/env.js";
 import { client, db } from "./config/mongo.js";
+import { ensureIndexes } from "./db/indexes.js";
 import { errorHandler, HttpError, notFound } from "./middleware/errors.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
+import { categoriesRoutes } from "./modules/categories/categories.routes.js";
 import { uploadsRoutes } from "./modules/uploads/uploads.routes.js";
 import { usersRoutes } from "./modules/users/users.routes.js";
 
@@ -38,6 +40,7 @@ function databaseUnavailable(err: unknown): never {
 // When already connected, connect() returns at once.
 app.use("/api", async (_req, _res, next) => {
   await client.connect().catch(databaseUnavailable);
+  await ensureIndexes();
   next();
 });
 
@@ -49,6 +52,7 @@ app.get("/api/health", async (_req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/uploads", uploadsRoutes);
+app.use("/api/categories", categoriesRoutes);
 
 // These two stay last: unknown routes first, then every error.
 app.use(notFound);

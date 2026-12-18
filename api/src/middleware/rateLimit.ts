@@ -7,6 +7,7 @@ const WINDOW_MS = 15 * 60 * 1000;
 const limits = { "auth-ip": 100, "login-email": 10, upload: 30 };
 
 // The counters live in MongoDB, because serverless instances do not share memory.
+// Old ones are deleted by an index on expiresAt (db/indexes.ts).
 const counters = db.collection<{ _id: string; count: number; expiresAt: Date }>("rateLimits");
 
 // Counts one request for this key and answers 429 when it is over the limit.
@@ -24,9 +25,6 @@ export async function rateLimit(bucket: keyof typeof limits, key = "unknown") {
     { upsert: true, returnDocument: "after" },
   );
   const count = counter?.count ?? 1;
-
-  // Lets MongoDB delete old counters by itself. Does nothing when the index already exists.
-  if (count === 1) await counters.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
   if (count > limits[bucket]) {
     const minutes = Math.ceil((windowEnd - now) / 60_000);
