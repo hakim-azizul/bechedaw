@@ -32,7 +32,7 @@ Signed params are short-lived. The browser uploads directly to Cloudinary, then 
 | Request | `:id` = `sellerApplications._id` |
 | Validation | Application exists and has `nidOrDocument` |
 | Success | `200 { "url": "<short-lived signed URL>", "expiresAt": "..." }` |
-| Errors | `401`, `403 ERR_ROLE_ADMIN_ONLY`, `404 ERR_NOT_FOUND` |
+| Errors | `401`, `403 ERR_ROLE_FORBIDDEN`, `404 ERR_NOT_FOUND` |
 | FR · BR | FR-SELLER-03, FR-ADMIN-03 · BR-SELLER-04, NFR-SEC-08 |
 
 Document URLs are never placed in listing, user, or notification responses.

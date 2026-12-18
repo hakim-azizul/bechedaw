@@ -25,8 +25,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 5 | TASK-S-12 | Dec 18 | DONE | Live; JWKS 200, session without a cookie 401 |
 | 6 | TASK-C-09 | Dec 18 | DONE | Live login, refresh, token and logout proven; R-09 closed. Extra commit: reconnect to MongoDB after a failed first connection |
 | 7 | TASK-C-10 | Dec 18 | DONE | Extra commit: switched to the official ShadCN CLI. Dialog, table, toast and menu are added with it by the first task that needs them |
-| 8 | TASK-C-11 | Dec 18 | REVIEW | Guest navbar; the profile dropdown comes with login (TASK-C-12). Links to pages not built yet open the custom 404 |
-| 9 | TASK-S-13 | Dec 19 | TODO | |
+| 8 | TASK-C-11 | Dec 18 | DONE | Guest navbar; the profile dropdown comes with login (TASK-C-12). Links to pages not built yet open the custom 404 |
+| 9 | TASK-S-13 | Dec 19 | REVIEW | Guards proven on the local database; live check after the push |
 | 10 | TASK-S-14 | Dec 19 | TODO | |
 | 11 | TASK-S-15 | Dec 19 | TODO | |
 | 12 | TASK-C-12 | Dec 19 | TODO | |
@@ -82,7 +82,7 @@ Checklist: [testing-plan.md](testing-plan.md).
 
 | Day | Result | Problems found |
 |---|---|---|
-| Dec 18 | Not run | |
+| Dec 18 | Passed, one known exception | Home page logs eight 404s: preloaded links to pages not built yet. Fixed today: API stuck after a failed first database connection. Login and refresh were proven live earlier the same day; the API has not changed since |
 | Dec 19 | Not run | |
 | Dec 20 | Not run | |
 | Dec 21 | Not run | |

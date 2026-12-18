@@ -32,7 +32,7 @@ Purpose: Define user profile, admin user management, ban/unban, and promotion en
 | Auth | Bearer + DB user, `requireRole(admin)` |
 | Request | `?q=<name\|email>&page&limit` — escaped case-insensitive contains regex |
 | Success | `200` paginated user summaries |
-| Errors | `403 ERR_ROLE_ADMIN_ONLY` |
+| Errors | `403 ERR_ROLE_FORBIDDEN` |
 | FR · BR | FR-ADMIN-02 |
 
 ## API-USER-04 — `GET /api/users/:id`

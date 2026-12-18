@@ -21,7 +21,7 @@ src/
 │   ├── analytics/     { routes, controller, service, model, validation }
 │   ├── uploads/       { routes, controller, service, validation }
 │   └── ai-assistant/  { routes, controller, service, validation }
-├── middleware/        { verifyJwt, optionalAuth, resolveUser, requireNotBanned, requireRole, requireApprovedSeller, validate, rateLimit }
+├── middleware/        { auth (requireUser, optionalAuth, requireRole, requireApprovedSeller, ownedBy), validate, rateLimit, errors }
 ├── config/            { env, mongo, stripe, betterAuth, gemini, cloudinary }
 ├── db/                { transactions.ts, indexes.ts }
 └── app.ts             # mounts routers and middleware in order

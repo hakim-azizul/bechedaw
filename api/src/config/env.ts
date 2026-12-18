@@ -5,11 +5,13 @@ const originSchema = z.url().transform((url) => new URL(url).origin);
 
 // Validates the environment variables at startup. Each one is added by the task that first uses it.
 // - MONGODB_DB: optional; production uses the default, local development sets its own database
+// - API_URL: the public address of this API, where the public token keys are downloaded from
 // - BETTER_AUTH_SECRET: at least 32 characters, because it signs cookies and encrypts the JWT key
 const envSchema = z.object({
   MONGODB_URI: z.string().trim().min(1),
   MONGODB_DB: z.string().trim().min(1).default("bechedaw"),
   CLIENT_ORIGIN: originSchema,
+  API_URL: originSchema,
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: originSchema,
   BETTER_AUTH_AUDIENCE: z.string().trim().min(1),
