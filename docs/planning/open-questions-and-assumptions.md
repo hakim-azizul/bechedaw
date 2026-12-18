@@ -3,7 +3,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 # Open questions & assumptions
 
 > Input: [`../requirements/original-brief.md`](../requirements/original-brief.md) — read-only, never modified.
-> Decisions: every Q-ID is `Status: ACCEPTED` and binding except Q-32 (`OPEN`, pending a Stripe BDT test), Q-95 (`OPEN`, pending owner confirmation), Q-38 (`DEFERRED`, no Google login in v1) and Q-81 (number not used). Amendments: Q-59/Q-60 by Q-68; Q-63/Q-68/Q-71d by Q-72; Q-61 refund key by Q-73; Q-37 by Q-84; Q-74 by Q-83; Q-67 rate-limit option by Q-86. An `> ASSUMPTION:` line marks extensions beyond the brief.
+> Decisions: every Q-ID is `Status: ACCEPTED` and binding except Q-32 (`OPEN`, pending a Stripe BDT test), Q-38 (`DEFERRED`, no Google login in v1) and Q-81 (number not used). Amendments: Q-59/Q-60 by Q-68; Q-63/Q-68/Q-71d by Q-72; Q-61 refund key by Q-73; Q-37 by Q-84; Q-74 by Q-83; Q-67 rate-limit option by Q-86. An `> ASSUMPTION:` line marks extensions beyond the brief.
 
 ## Status legend
 
@@ -111,7 +111,8 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-92 | Drop unused endpoints; trust score in listing details | Final audit | ACCEPTED |
 | Q-93 | Native MongoDB driver instead of Mongoose | Build | ACCEPTED |
 | Q-94 | No `asyncHandler`; `validate()` inside the route | Build | ACCEPTED |
-| Q-95 | Separate local development database | Build | OPEN |
+| Q-95 | Separate local development database | Build | ACCEPTED |
+| Q-96 | Seed only categories and listings; accounts are made by hand | Owner | ACCEPTED |
 
 ## Detail
 
@@ -210,7 +211,8 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-92 | Final audit | Three endpoints are used by no page. | (a) Keep; (b) drop. | (b) Drop API-PAYMENT-04, API-ANALYTICS-05 and API-ANALYTICS-08 (retired). API-ANALYTICS-03 keeps the monthly order trend from its pipeline, shown as a chart. The seller trust score is returned inside API-LISTING-03 and shown on the listing details page. | ACCEPTED |
 | Q-93 | Build, TASK-S-10 | Docs named Mongoose, but BetterAuth uses the native driver. | (a) Mongoose; (b) native `mongodb` driver only. | (b) One driver for the app and BetterAuth. Zod schemas validate input, TypeScript types describe documents. | ACCEPTED |
 | Q-94 | Build, TASK-S-11 | Two middleware details of Q-67 are simpler with Express 5. | (a) Keep `asyncHandler` and a `validate` middleware; (b) simplify. | (b) No `asyncHandler`: Express 5 forwards async errors. `validate(schema, data)` is called inside the route and returns typed data. Amends Q-67. | ACCEPTED |
-| Q-95 | Build, TASK-S-12 | BetterAuth encrypts its JWT signing key with `BETTER_AUTH_SECRET` and stores it in the database. The local and production secrets differ, so a shared database would break tokens on one side. | (a) One database, same secret everywhere; (b) a separate local database. | (b) `MONGODB_DB` is `bechedaw-dev` locally and defaults to `bechedaw` in production. Local tests then never touch production data. Built this way; waiting for the owner's confirmation. | OPEN |
+| Q-95 | Build, TASK-S-12 | BetterAuth encrypts its JWT signing key with `BETTER_AUTH_SECRET` and stores it in the database. The local and production secrets differ, so a shared database would break tokens on one side. | (a) One database, same secret everywhere; (b) a separate local database. | (b) `MONGODB_DB` is `bechedaw-dev` locally and defaults to `bechedaw` in production. Local tests then never touch production data. | ACCEPTED |
+| Q-96 | Owner | Which demo data is seeded? | (a) Seed everything, accounts included; (b) seed only categories and listings. | (b) The owner registers the demo admin, user and seller accounts on the live site and makes the admin by editing the role in Atlas. Only categories and listings are seeded (pagination and home page). Orders, payments, reviews and notifications come from real test-mode use of the live site. | ACCEPTED |
 
 ## Assumption log
 

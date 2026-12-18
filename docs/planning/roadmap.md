@@ -11,7 +11,7 @@ Purpose: Define the day-by-day delivery schedule up to submission on 2026-12-23.
 | 2026-12-20 | Listings, search, seller applications, moderation, Stripe BDT check | #20-#31 |
 | 2026-12-21 | Checkout, payment, orders, refunds, reviews, wishlist, notifications | #32-#45 |
 | 2026-12-22 | Admin pages, analytics, AI assistant | #46-#52 |
-| 2026-12-23 | Final seed, production test of all roles, README, submit | #53-#55 |
+| 2026-12-23 | Demo data check, production test of all roles, README, submit | #53-#55 |
 
 ## Owner setup
 
@@ -30,7 +30,7 @@ Only the owner can create these accounts and enter the values. Variable names: [
 1. Extras are dropped first (Q-88).
 2. Dec 21 is the heaviest day. TASK-S-24 to TASK-C-26 come first, so that a buyer can pay and an order can be delivered. Cancel, retry, refunds, history, reviews and wishlist can move to the morning of Dec 22.
 3. A failed smoke test is fixed before any new task starts.
-4. No new features on Dec 23: only the final seed, polish, fixes and the README.
+4. No new features on Dec 23: only the demo data check, polish, fixes and the README.
 
 ## Related docs
 

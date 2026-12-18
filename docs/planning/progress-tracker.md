@@ -22,8 +22,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 2 | TASK-C-08 | Dec 18 | DONE | Live; home 200, unknown page 404 |
 | 3 | TASK-S-10 | Dec 18 | DONE | Live; database connected |
 | 4 | TASK-S-11 | Dec 18 | DONE | Vercel build failed on helmet types; fixed in an extra commit. `trust proxy` comes with TASK-S-14 |
-| 5 | TASK-S-12 | Dec 18 | REVIEW | Tested locally on `bechedaw-dev`; Q-95 needs the owner's confirmation |
-| 6 | TASK-C-09 | Dec 18 | TODO | |
+| 5 | TASK-S-12 | Dec 18 | DONE | Live; JWKS 200, session without a cookie 401 |
+| 6 | TASK-C-09 | Dec 18 | REVIEW | Proven locally; R-09 closes after the same test on the live URLs |
 | 7 | TASK-C-10 | Dec 18 | TODO | |
 | 8 | TASK-C-11 | Dec 18 | TODO | |
 | 9 | TASK-S-13 | Dec 19 | TODO | |

@@ -35,7 +35,7 @@ git commit -m "<message>"
 | 13 | Dec 19 | TASK-C-13 | `web docs` | `feat(web): add registration with required profile image` |
 | 14 | Dec 19 | TASK-C-14 | `web docs` | `feat(web): add route guards and role dashboard shells` |
 | 15 | Dec 19 | TASK-S-16 | `api docs` | `feat(api): add category crud endpoints` |
-| 16 | Dec 19 | TASK-S-17 | `api docs` | `chore(api): seed role accounts and categories` |
+| 16 | Dec 19 | TASK-S-17 | `api docs` | `chore(api): seed categories` |
 | 17 | Dec 19 | TASK-C-15 | `web docs` | `feat(web): add category management and categories page` |
 | 18 | Dec 19 | TASK-C-16 | `web docs` | `feat(web): add profile settings pages` |
 | 19 | Dec 19 | TASK-C-17 | `web docs` | `feat(web): add about contact and terms pages` |
@@ -72,7 +72,7 @@ git commit -m "<message>"
 | 50 | Dec 22 | TASK-C-32 | `web docs` | `feat(web): add dashboard statistics and charts` |
 | 51 | Dec 22 | TASK-S-34 | `api docs` | `feat(api): add bechedaw assistant endpoints` |
 | 52 | Dec 22 | TASK-C-33 | `web docs` | `feat(web): add bechedaw assistant chat` |
-| 53 | Dec 23 | TASK-S-35 | `api docs` | `chore(api): seed demo orders payments and reviews` |
+| 53 | Dec 23 | TASK-S-35 | `docs` | `docs: record the production demo data check` |
 | 54 | Dec 23 | TASK-C-34 | `web docs` | `fix(web): polish responsive and accessibility states` |
 | 55 | Dec 23 | TASK-C-35 | `README.md docs` | `docs: add project readme with live links and credentials` |
 

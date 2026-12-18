@@ -29,7 +29,7 @@ Purpose: Break the build into tasks of one commit each, with size, dependencies,
 | TASK-C-13 | #13 | M | Register form with Buy/Sell choice and required profile image | TASK-C-12, TASK-S-15 | FR-AUTH-01, FR-AUTH-02, FR-AUTH-04 | API-AUTH-01, API-UPLOAD-01, API-USER-02 | No submit without a valid image file; a failed upload keeps the account and links to the profile page (Q-91) |
 | TASK-C-14 | #14 | L | Server route guards, banned page and the three dashboard shells | TASK-C-12 | FR-PAGE-06, FR-ADMIN-01, FR-SELLER-06, NFR-SEC-23 | API-AUTH-04 | Every role lands and redirects as the sitemap routing matrix says, also after a hard refresh in production |
 | TASK-S-16 | #15 | M | Category CRUD | TASK-S-13 | FR-LIST-07 | API-CATEGORY-01..05 | Non-admin writes return 403; deleting a category with listings returns 409 |
-| TASK-S-17 | #16 | S | Seed script: role accounts and categories | TASK-S-16 | NFR-REL-03 | - | Seeded accounts can log in on the live site; running the script twice creates no duplicates |
+| TASK-S-17 | #16 | S | Seed script: categories | TASK-S-16 | FR-LIST-07 | - | Categories show on the live site; running the script twice creates no duplicates |
 | TASK-C-15 | #17 | M | Admin Manage Categories and public categories index | TASK-C-14, TASK-S-16 | FR-ADMIN-05 | API-CATEGORY-01, API-CATEGORY-03..05 | Admin creates, edits and deletes with an image; a blocked delete shows a clear message |
 | TASK-C-16 | #18 | S | User and seller profile pages | TASK-C-14, TASK-S-15 | FR-AUTH-11, NFR-PERF-03 | API-USER-01, API-USER-02 | Name, image, phone, address and business fields save and survive a refresh |
 | TASK-C-17 | #19 | S | About, Contact and Terms pages | TASK-C-11 | FR-PAGE-04, NFR-UX-02 | - | All navbar and footer links resolve; the contact form is UI only |
@@ -42,7 +42,7 @@ Purpose: Break the build into tasks of one commit each, with size, dependencies,
 | TASK-S-19 | #21 | L | Public search, filters, sorting, pagination, featured, detail with view count and seller trust score | TASK-S-18 | FR-LIST-01, FR-LIST-05, FR-REVIEW-05, FR-SEARCH-01..06, NFR-SEC-13, NFR-PERF-01, NFR-PERF-04 | API-LISTING-01..03 | Every filter and sort runs in MongoDB; regex characters are treated as plain text; hidden listings return 404; detail returns the trust score |
 | TASK-S-20 | #22 | L | Seller applications, approval, promotion, NID access, notification writer | TASK-S-15 | FR-SELLER-03, FR-SELLER-04, FR-SELLER-05, FR-SELLER-08, FR-SELLER-09, FR-SELLER-10, FR-NOTIF-03 | API-SELLERAPP-01..07, API-ADMIN-02, API-UPLOAD-02, API-USER-07 | Approval without a document returns 409; approval updates application, user and notification in one transaction |
 | TASK-S-21 | #23 | M | Listing moderation and admin listing search | TASK-S-18, TASK-S-20 | FR-LIST-08, FR-NOTIF-02 | API-LISTING-08..11, API-ADMIN-05 | Approve, reject, feature and remove work for admins only and notify the seller |
-| TASK-S-22 | #24 | S | Seed 25+ approved listings | TASK-S-19 | FR-SEARCH-04 | - | Browse shows at least two pages on the live site |
+| TASK-S-22 | #24 | S | Seed 25+ approved listings for the owner's seller account (Q-96) | TASK-S-19 | FR-SEARCH-04 | - | Browse shows at least two pages on the live site; running the script twice creates no duplicates |
 | TASK-C-18 | #25 | L | Browse page and category page with shared listing card | TASK-C-15, TASK-S-19 | FR-LIST-09, NFR-UX-03, NFR-UX-06 | API-LISTING-01, API-CATEGORY-02 | Filters, sort and page live in the URL and survive a refresh; cards have equal height |
 | TASK-C-19 | #26 | M | Listing detail page | TASK-C-18 | NFR-SEC-07 | API-LISTING-03 | Seller trust score (average and count) is shown; sold shows a badge without Buy Now; the owner sees a preview banner on a pending listing |
 | TASK-C-20 | #27 | M | Home page | TASK-C-18 | FR-PAGE-03, FR-LIST-06, NFR-UX-04 | API-LISTING-02, API-CATEGORY-01 | All sections of home-page-spec.md except testimonials, with skeleton and empty states |
@@ -82,11 +82,11 @@ Purpose: Break the build into tasks of one commit each, with size, dependencies,
 | TASK-S-34 | #51 | M | Gemini assistant backend | TASK-S-19 | FR-AI-02, FR-AI-03, FR-AI-04, FR-AI-05, FR-AI-07, NFR-SEC-12 | API-AI-01, API-AI-02 | "Used iPhone under 30,000 BDT in Dhaka" returns only real approved listings; a provider failure returns 502, not 504 |
 | TASK-C-33 | #52 | M | Assistant chat UI | TASK-C-18, TASK-S-34 | FR-AI-01, FR-AI-06 | API-AI-01, API-AI-02 | Works for guests and users; shows loading, errors with retry, and links to real listings |
 
-## Dec 23: Final seed, production test of all roles, README, submit
+## Dec 23: Demo data check, production test of all roles, README, submit
 
 | ID | Commit | Size | Task | Depends on | FR / NFR | API | Done when |
 |---|---:|---|---|---|---|---|---|
-| TASK-S-35 | #53 | M | Final demo seed: orders, payments, reviews, notifications | TASK-S-33 | NFR-REL-03 | - | seed-data.md checklist passes on the production database |
+| TASK-S-35 | #53 | M | Demo orders, payments and reviews made by hand on the live site with the owner's accounts (Q-96) | TASK-S-33 | NFR-REL-03 | - | seed-data.md checklist passes on the production database |
 | TASK-C-34 | #54 | M | Responsive, accessibility and empty-state pass over all pages | TASK-C-33 | NFR-COMPAT-01, NFR-UX-02, NFR-UX-06 | - | No broken layout at 360, 768 and 1280 px; tables remain usable on mobile |
 | TASK-C-35 | #55 | S | Root README and submission | TASK-C-34, TASK-S-35 | NFR-OPS-01, NFR-OPS-02, NFR-OPS-04 | - | README matches the grading checklist; all of testing-plan.md passes in production |
 

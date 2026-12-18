@@ -58,7 +58,7 @@ Call the API directly where the UI hides the action. Error codes: [../api/conven
 
 ## Final run (Dec 23)
 
-- [ ] All role flows and negative tests pass on the live site after the final seed.
+- [ ] All role flows and negative tests pass on the live site after the demo data check.
 - [ ] Pages checked at 360, 768 and 1280 px.
 - [ ] [deployment-checklist.md](deployment-checklist.md) and [../requirements/grading-checklist.md](../requirements/grading-checklist.md) are complete.
 
