@@ -32,7 +32,7 @@ Purpose: Index every endpoint with a stable API-ID, method, path, auth, role, an
 | API-CATEGORY-05 | DELETE | `/api/categories/:id` | Bearer+DB | Admin | Delete if no listings (BR-LIST-06) | [categories.md](categories.md) |
 | API-LISTING-01 | GET | `/api/listings` | Public | — | Search/filter/sort/paginate (Challenge 2, Q-57) | [listings.md](listings.md) |
 | API-LISTING-02 | GET | `/api/listings/featured` | Public | — | Home featured listings | [listings.md](listings.md) |
-| API-LISTING-03 | GET | `/api/listings/:id` | Public | — | Detail + view increment | [listings.md](listings.md) |
+| API-LISTING-03 | GET | `/api/listings/:id` | Public (optionalAuth) | - | Detail; view increment only for public approved non-owner/admin (Q-82a/b) | [listings.md](listings.md) |
 | API-LISTING-04 | POST | `/api/listings` | Bearer+DB | Seller approved | Create listing (`pending`) | [listings.md](listings.md) |
 | API-LISTING-05 | PATCH | `/api/listings/:id` | Bearer+DB | Owner seller | Edit, re-moderation rules (Q-47) | [listings.md](listings.md) |
 | API-LISTING-06 | DELETE | `/api/listings/:id` | Bearer+DB | Owner/Admin | Soft delete with guards (Q-46) | [listings.md](listings.md) |

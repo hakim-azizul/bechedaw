@@ -8,11 +8,12 @@
 | 2 | Database repair | DONE | payments/orders/indexes/data-integrity/erd synced for Q-59..Q-66. |
 | 3 | API + architecture repair, then API completeness | DONE | Q-68..Q-75 applied. |
 | 4 | Phase 4 (docs/product/ + docs/design/) | DONE | Product/design placeholders replaced with full docs. |
-| 5 | Monorepo + sitemap/routing fixes (Q-76..Q-80) | DONE | Q-76 monorepo (`web/`, `api/`, one repo, 32+ code commits target 40+) applied; Q-77..Q-80 routing/sitemap/category-slug/page-behavior/open-redirect rules applied. |
+| 5 | Monorepo + sitemap/routing fixes (Q-76..Q-80) | DONE | Q-76 monorepo applied; Q-77..Q-80 routing/sitemap/category-slug/page-behavior/open-redirect rules applied. |
+| 6 | Sitemap refinements (Q-82) | DONE | Q-82 applied (optionalAuth listing detail, view-count rule, payment-success real-status verification/poll, banned UX, become-seller redirect, shared shell, register intent hint). Q-81 was not provided in this run. |
 
 ## Last completed action
 
-- Q-76..Q-80 applied: open-questions updated (Q-76-Q-80 ACCEPTED); repo/git/commit plan/grading/deployment/env/task-breakdown/roadmap/AGENTS updated for monorepo; sitemap/frontend-architecture/roles-permissions/dashboards/layouts updated for routing matrix and added routes; categories slug + index + API updated; NFR-SEC-24 added. Link check 0 broken. Q IDs sequential to Q-80.
+- Q-82 applied: open-questions updated (Q-82 ACCEPTED, A-item assumptions logged); middleware optionalAuth; listing detail API/collection/FR updated; payment-success/ux/sitemap/frontend/dashboard docs updated; endpoints-index updated. Link check 0 broken.
 
 ## Related docs
 

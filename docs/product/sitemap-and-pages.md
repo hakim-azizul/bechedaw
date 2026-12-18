@@ -28,11 +28,11 @@
 | `/about` | About | Everyone | N/A |
 | `/contact` | Contact (UI only) | Everyone | N/A |
 | `/terms` | Terms | Everyone | N/A |
-| `/login` | Login | Guests | Logged-in -> role landing |
-| `/register` | Register (Buy/Sell intent) | Guests | Logged-in -> role landing |
-| `/payment/success` | Payment result | Everyone (message only) | Reads `status=confirmed|refunded|pending&orderId=<id>` (Q-75/Q-80). `orderId` is non-secret; order remains protected. Guest sees message + login prompt. Retry/Cancel actions require logged-in buyer owner. No raw gateway data. |
+| `/login` | Login | Guests | Logged-in -> role landing; banned user -> `/banned` (Q-82d) |
+| `/register` | Register (Buy/Sell intent) | Guests | Logged-in -> role landing; banned user -> `/banned` (Q-82d). `?intent=buy|sell` only preselects form option; server derives role/sellerStatus (Q-30/Q-82g). |
+| `/payment/success` | Payment result | Everyone (message only) | `status` query is only a hint (Q-82c). For logged-in order owner, page fetches real order+payment status from existing order-detail endpoint and displays that; guest/non-owner sees generic message and login prompt, never "confirmed" derived from URL alone. If real status still `pending`, poll every 3s up to 30s, then show "we will notify you when your payment is confirmed". `orderId` is non-secret; order remains protected. No raw gateway data. |
 | `/payment/cancel` | Payment cancel | Everyone (message only) | Reads `orderId=<id>`; no state change. Guest sees message + login prompt. Retry/Cancel actions require logged-in buyer owner (Q-75/Q-80). |
-| `/banned` | Banned account page | Banned non-admin | Shown on protected-route access (Q-77/Q-78) |
+| `/banned` | Banned account page | Banned non-admin | Generic message + Logout button; `banReason` never displayed (Q-82d). Banned user visiting `/login` or `/register` is redirected to `/banned`. |
 | `/unauthorized` | Unauthorized | Everyone | N/A |
 | `*` | Not found | Everyone | 404 |
 
@@ -43,10 +43,10 @@
 | `/checkout/[listingId]` | Checkout | Logged-in, not banned, buyer-capable (User or Seller including pending/rejected seller) | Guest -> login?next; banned -> /banned; admin -> /unauthorized. Own listing -> blocked with `ERR_OWN_LISTING` message. Non-purchasable -> unavailable state with `ERR_LISTING_RESERVED`/`ERR_LISTING_UNAVAILABLE` (Q-80). |
 | `/dashboard/user` | User overview | role=user; or seller pending/rejected via buyer features | Per matrix; banned -> /banned |
 | `/dashboard/user/orders` | My Orders | role=user; seller pending/rejected | Approved seller redirected to `/dashboard/seller/purchases` (Q-77) |
-| `/dashboard/user/orders/[id]` | Order detail/receipt | Buyer owner; also approved seller as shared buying page | Shared "Buying" page for approved seller sidebar (Q-77) |
-| `/dashboard/user/reviews` | My Reviews | role=user; seller pending/rejected; approved seller shared buying page | Per matrix |
-| `/dashboard/user/wishlist` | Wishlist | role=user; seller pending/rejected; approved seller shared buying page | Per matrix |
-| `/dashboard/user/become-seller` | Become a Seller application/status | Logged-in non-admin user role context | Approved seller redirected to `/dashboard/seller` (Q-77) |
+| `/dashboard/user/orders/[id]` | Order detail/receipt | Buyer owner; also approved seller as shared buying page | Shared page renders in viewer's own dashboard shell: seller shell (Buying group active) for approved sellers, user shell otherwise; choice in server layout from DB-backed role (Q-77/Q-82f). |
+| `/dashboard/user/reviews` | My Reviews | role=user; seller pending/rejected; approved seller shared buying page | Shared shell rule (Q-82f). |
+| `/dashboard/user/wishlist` | Wishlist | role=user; seller pending/rejected; approved seller shared buying page | Shared shell rule (Q-82f). |
+| `/dashboard/user/become-seller` | Become a Seller application/status | `(user, none)` | `(user, none)` sees form or status; seller pending/rejected and approved sellers redirected to `/dashboard/seller` (Q-77/Q-82e). |
 | `/dashboard/user/profile` | Profile | role=user; seller pending/rejected | Approved seller redirected to `/dashboard/seller/profile` |
 | `/dashboard/seller` | Seller overview / status page | role=seller | Pending/rejected seller sees status page (application status, NID upload, re-apply) here (Q-77/Q-78); approved sees overview |
 | `/dashboard/seller/listings` | My Listings | Approved seller | Pending/rejected -> redirect `/dashboard/seller` |

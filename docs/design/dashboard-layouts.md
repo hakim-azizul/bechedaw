@@ -15,7 +15,8 @@ Mobile: sidebar collapses to drawer; topbar keeps bell/menu.
 - Order detail: summary, status timeline, payment/receipt box, actions.
 - Reviews/Wishlist/Profile/Become-seller: focused single-column forms/lists.
 
-## Seller dashboard (approved, Q-77)
+## Seller dashboard (approved, Q-77/Q-82f)
+- Shared buyer pages (/dashboard/user/orders/[id], /dashboard/user/reviews, /dashboard/user/wishlist) render in seller shell for approved seller (Buying group active), otherwise user shell; decided in server layout from DB-backed role.
 - Sidebar includes **Buying** group: My Purchases (/dashboard/seller/purchases), Order detail shared (/dashboard/user/orders/[id]), My Reviews (/dashboard/user/reviews), Wishlist (/dashboard/user/wishlist).
 - Overview: stat cards + recent orders.
 - Listings: table with status badges, actions (edit/delete).

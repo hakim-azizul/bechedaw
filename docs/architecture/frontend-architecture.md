@@ -70,6 +70,10 @@ Role landing: admin `/dashboard/admin`, user `/dashboard/user`, seller `/dashboa
 - Next.js middleware is only a first filter (checks session cookie presence). Role routing (`/dashboard/*`, pending-seller status page, banned page, Unauthorized page) is decided in server layouts from a DB-backed session/user read, so role changes and bans take effect on next navigation (Q-74).
 - API calls include `Authorization: Bearer <JWT>` (cross-domain); Express verifies it via JWKS and then reads DB state (Q-40/Q-74).
 
+## Shared buyer pages shell (Q-82f)
+
+/dashboard/user/orders/[id], /dashboard/user/reviews, and /dashboard/user/wishlist render inside the viewer's own dashboard shell: seller shell (Buying group active) for approved sellers, user shell otherwise. The choice is made in the server layout from the DB-backed role.
+
 ## Data flow rules
 
 - Featured listings, search results, dashboards, and AI answers load from API endpoints with skeleton loaders and empty states.

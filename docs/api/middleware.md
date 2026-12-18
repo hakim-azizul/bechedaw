@@ -12,7 +12,7 @@
 4. `POST /api/payments/webhook` mounted with `express.raw({ type: 'application/json', limit: '1mb' })` **before** JSON parser (BR-PAY-07)
 5. `express.json({ limit: '1mb' })` for all other routes
 6. `rateLimit(bucket)` (MongoDB-backed store or documented serverless limitation; not in-memory on serverless)
-7. route-level: `verifyJwt` (skipped for PUBLIC ROUTES) -> `resolveUser` -> `requireNotBanned` / `requireRole` / `requireApprovedSeller` / `requireOwnership` / `validate(schema)`
+7. route-level: `verifyJwt` (skipped for PUBLIC ROUTES) -> `resolveUser` -> `requireNotBanned` / `requireRole` / `requireApprovedSeller` / `requireOwnership` / `validate(schema)`. For optional-auth public routes (Q-82a) run `optionalAuth` instead of required `verifyJwt`: valid Bearer token is resolved like `verifyJwt`+`resolveUser` (DB values only); missing token => anonymous; invalid/expired token => anonymous (never 401 on that route).
 8. controller wrapped by `asyncHandler`
 9. 404 handler (unknown route) -> central error handler (standard error envelope, no stack traces in production)
 
@@ -25,6 +25,7 @@
 | `rawBody` (webhook only) | Preserve raw body for Stripe signature verification | `400` invalid body |
 | `express.json()` | Parse JSON (size-limited) | `400` malformed / `413` too large |
 | `verifyJwt` | Read only `Authorization: Bearer <token>`; `jose` `createRemoteJWKSet` + `jwtVerify`; verify signature, expiry, issuer AND audience; restrict algorithm to BetterAuth-configured algorithm (default EdDSA); attach `sub` and routing-only `role` claim (never used for authorization) | expired => `401 ERR_AUTH_TOKEN_EXPIRED`; missing/invalid/malformed `sub` => `401 ERR_AUTH_INVALID_TOKEN` (never 500) |
+| `optionalAuth` (Q-82a) | For public detail endpoints needing viewer identity: if Bearer present, verify/resolve same as `verifyJwt`+`resolveUser` (DB values only); if missing, continue anonymous; if invalid/expired, continue anonymous (never 401) | no auth error on this route |
 | `resolveUser` | `new ObjectId(String(payload.sub))` (single conversion point); load `role`, `sellerStatus`, `isBanned` from DB; attach `req.user` | user missing => `401` |
 | `requireRole(...roles)` | Authorize from DB `req.user.role` only (Q-40) | wrong role => `403 ERR_ROLE_FORBIDDEN` |
 | `requireApprovedSeller` | `role=seller` AND `sellerStatus=approved` | pending/not approved => `403 ERR_SELLER_NOT_APPROVED` |
@@ -33,9 +34,9 @@
 | `validate(schema)` | Zod schema for body/query/params; strict object schemas reject unknown keys (prevents mass assignment of role/status/isBanned/price/amount); explicit coercion for query numbers/booleans; never pass raw `req.query` to a Mongo filter | `422 ERR_VALIDATION` with `error.details[]` |
 | `rateLimit(bucket)` | Auth, checkout, AI, upload buckets; serverless-safe store | `429 ERR_RATE_LIMIT` |
 
-## PUBLIC ROUTES (skip `verifyJwt`)
+## PUBLIC ROUTES (skip required `verifyJwt`; may use `optionalAuth` per Q-82a)
 
-Exact public routes (method+path): `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/jwks`, `GET /api/categories`, `GET /api/categories/:id`, `GET /api/listings`, `GET /api/listings/featured`, `GET /api/listings/:id`, `GET /api/reviews/seller/:sellerId`, `GET /api/reviews/testimonials`, `GET /api/analytics/testimonials`, `GET /api/payments/callback` (Stripe session verified server-side), `POST /api/payments/webhook` (Stripe signature verified). All other `/api/*` routes require JWT + DB user unless explicitly added here.
+Exact public routes (method+path): `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/jwks`, `GET /api/categories`, `GET /api/categories/:slug`, `GET /api/listings`, `GET /api/listings/featured`, `GET /api/listings/:id` (`optionalAuth`), `GET /api/reviews/seller/:sellerId`, `GET /api/reviews/testimonials`, `GET /api/analytics/testimonials`, `GET /api/payments/callback` (Stripe session verified server-side), `POST /api/payments/webhook` (Stripe signature verified). All other `/api/*` routes require JWT + DB user unless explicitly added here.
 
 ## resolveUser contract
 

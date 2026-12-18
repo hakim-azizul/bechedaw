@@ -43,15 +43,16 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 | Errors | `200 []` empty state |
 | FR · BR | FR-LIST-06 · BR-LIST-04 |
 
-## API-LISTING-03 — `GET /api/listings/:id`
+## API-LISTING-03 - GET /api/listings/:id
 
 | Item | Detail |
 |---|---|
-| Auth | Public (approved only) or owner/admin |
+| Auth | Public with `optionalAuth` (Q-82a): valid Bearer identifies viewer (DB-resolved); missing/invalid/expired => anonymous (never 401). |
 | Request | `:id` (ObjectId) |
-| Success | `200` detail with title, description, images, price, condition, category, seller location, `views`; increments `views` once |
-| Errors | `404 ERR_NOT_FOUND` for pending/rejected/deleted/banned-seller listing to non-owner |
-| FR · BR | FR-LIST-05 · BR-LIST-01 |
+| Visibility | `approved`, not deleted, seller not banned => public. `pending`/`rejected` => visible only to owner or admin with `preview: true`; everyone else 404. Deleted or seller banned => 404 (admin may view in admin context). |
+| Success | `200` detail with title, description, images, price, condition, category, seller location, `views`, and `preview` when applicable; increments `views` only on successful public view of an `approved` listing and never for owner or admin (no dedup v1; rate-limited) (Q-82b). |
+| Errors | `404 ERR_NOT_FOUND` for non-visible listing |
+| FR / BR | FR-LIST-05 / BR-LIST-01, BR-LIST-03 |
 
 ## API-LISTING-04 — `POST /api/listings`
 
