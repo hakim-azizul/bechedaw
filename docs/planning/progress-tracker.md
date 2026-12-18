@@ -37,7 +37,7 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 17 | TASK-C-15 | Dec 19 | DONE | Adds a `next/image` loader that lets Cloudinary resize images (`web/lib/image-loader.ts`) |
 | 18 | TASK-C-16 | Dec 19 | DONE | |
 | 19 | TASK-C-17 | Dec 19 | DONE | `/listings` and `/become-seller` are still linked but not built: tasks 25 and 29 |
-| 20 | TASK-S-18 | Dec 20 | TODO | |
+| 20 | TASK-S-18 | Dec 20 | REVIEW | Q-101 and Q-102 wait for the owner's answer |
 | 21 | TASK-S-19 | Dec 20 | TODO | |
 | 22 | TASK-S-20 | Dec 20 | TODO | |
 | 23 | TASK-S-21 | Dec 20 | TODO | |
@@ -83,7 +83,7 @@ Checklist: [testing-plan.md](testing-plan.md).
 | Day | Result | Problems found |
 |---|---|---|
 | Dec 18 | Passed, one known exception | Home page logs eight 404s: preloaded links to pages not built yet. Fixed today: API stuck after a failed first database connection. Login and refresh were proven live earlier the same day; the API has not changed since |
-| Dec 19 | Running | Live site had no colors: Vercel's build cache brought back an old `globals.css`. Fixed by turning that cache off in `web/next.config.ts`; confirm after the deployment |
+| Dec 19 | Passed, one known exception | Found and fixed: the live site had no colors, because Vercel's build cache brought back an old `globals.css`. That cache is now off in `web/next.config.ts`. Known: links to `/listings`, `/become-seller` and `/categories/[slug]` give 404 until tasks 25 and 29 |
 | Dec 20 | Not run | |
 | Dec 21 | Not run | |
 | Dec 22 | Not run | |

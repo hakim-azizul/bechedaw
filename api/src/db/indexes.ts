@@ -13,12 +13,25 @@ export function ensureIndexes() {
   return ready;
 }
 
+// Fields that every public listing query filters on, so its indexes start with them.
+const visible = { status: 1, sellerIsBanned: 1, deletedAt: 1 } as const;
+
 function createAll() {
   return Promise.all([
     db.collection("categories").createIndexes([
       // strength 2 ignores upper and lower case, so "Books" and "books" are the same name
       { key: { name: 1 }, name: "name_unique", unique: true, collation: { locale: "en", strength: 2 } },
       { key: { slug: 1 }, name: "slug_unique", unique: true },
+    ]),
+    db.collection("listings").createIndexes([
+      { key: { ...visible, categoryId: 1, createdAt: -1 } },
+      { key: { ...visible, price: 1, createdAt: -1 } },
+      { key: { ...visible, condition: 1, createdAt: -1 } },
+      { key: { ...visible, views: -1 } },
+      { key: { ...visible, categoryId: 1, price: 1 } },
+      { key: { ...visible, isFeatured: 1, createdAt: -1 } },
+      { key: { status: 1, createdAt: -1 } },
+      { key: { sellerId: 1, createdAt: -1 } },
     ]),
     // MongoDB deletes a counter by itself when its expiresAt has passed.
     db.collection("rateLimits").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),

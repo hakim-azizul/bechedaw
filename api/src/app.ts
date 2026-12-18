@@ -7,6 +7,7 @@ import { ensureIndexes } from "./db/indexes.js";
 import { errorHandler, HttpError, notFound } from "./middleware/errors.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { categoriesRoutes } from "./modules/categories/categories.routes.js";
+import { listingsRoutes } from "./modules/listings/listings.routes.js";
 import { uploadsRoutes } from "./modules/uploads/uploads.routes.js";
 import { usersRoutes } from "./modules/users/users.routes.js";
 
@@ -53,6 +54,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", usersRoutes);
 app.use("/api/uploads", uploadsRoutes);
 app.use("/api/categories", categoriesRoutes);
+app.use("/api/listings", listingsRoutes);
 
 // These two stay last: unknown routes first, then every error.
 app.use(notFound);

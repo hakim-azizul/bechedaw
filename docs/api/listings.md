@@ -59,9 +59,9 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 | Item | Detail |
 |---|---|
 | Auth | `requireNotBanned`, `requireApprovedSeller` |
-| Request | `{ "title", "description", "categoryId", "condition", "price", "location", "images": [publicId...] }` |
-| Validation | All fields required; category exists and active; price > 0 from server; images `jpg/png` ≤ 5 MB via `API-UPLOAD-01`; `status` forced `pending` |
-| Success | `201 { "id", "status": "pending" }` + notification to admin queue |
+| Request | `{ "title", "description", "categoryId", "condition", "price", "location", "images": [url...] }` |
+| Validation | All fields required; category exists and active; price > 0 from server; 1 to 5 images, `jpg/png` ≤ 5 MB via `API-UPLOAD-01`, checked as in [uploads.md](uploads.md); `status` forced `pending` |
+| Success | `201 { "id", "status": "pending" }`; the listing is then in the admin's pending queue (API-ADMIN-05) |
 | Errors | `403 ERR_SELLER_NOT_APPROVED`, `422 ERR_VALIDATION` |
 | FR · BR | FR-LIST-02 · BR-LIST-01, BR-LIST-02 |
 
@@ -84,7 +84,7 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 | Request | `:id` |
 | Validation | Blocked while reservation active or order in `pending \| confirmed \| shipped`; soft delete sets `deletedAt` (Q-46) |
 | Success | `200 { "deletedAt": "<ISO>" }`; order snapshots and reviews unchanged |
-| Errors | `409 ERR_LISTING_IN_USE`, `403` |
+| Errors | `409 ERR_LISTING_IN_USE`, `409 ERR_LISTING_SOLD` (read-only), `403 ERR_ROLE_FORBIDDEN` (buyer), `404 ERR_NOT_FOUND` (another seller, BR-SEC-04) |
 | FR · BR | FR-LIST-04, FR-LIST-11 · BR-LIST-05, BR-LIST-07 |
 
 ## API-LISTING-07 — `GET /api/listings/mine`
@@ -93,7 +93,7 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 |---|---|
 | Auth | `requireApprovedSeller` |
 | Request | `?status=pending\|approved\|rejected\|sold&page&limit` |
-| Success | `200` paginated rows with title, price, status, views, createdAt |
+| Success | `200` paginated listings, newest first, without `reservedBy` |
 | Errors | `403` |
 | FR · BR | FR-LIST-02 |
 
