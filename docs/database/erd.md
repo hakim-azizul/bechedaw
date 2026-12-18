@@ -53,12 +53,16 @@ erDiagram
         string paymentStatus
         Date expiresAt "extension, lazy stale sweep"
         string currency "extension, single config"
+        string sessionId "extension, Stripe session lookup"
     }
     PAYMENTS {
         ObjectId _id PK
         ObjectId orderId FK
-        string transactionId UK
+        string transactionId UK "Stripe session id"
         string status
+        string refundReason "extension"
+        string refundError "extension"
+        string stripeRefundId "extension"
     }
     REVIEWS {
         ObjectId _id PK

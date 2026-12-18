@@ -145,6 +145,7 @@ Purpose: Map every requirement ID to the document that defines it, its supportin
 | NFR-SEC-19 | [non-functional-requirements.md](non-functional-requirements.md) | [orders.md](../api/orders.md), [indexes.md](../database/indexes.md) |  |
 | NFR-SEC-20 | [non-functional-requirements.md](non-functional-requirements.md) | [data-integrity.md](../database/data-integrity.md), [security.md](../architecture/security.md) |  |
 | NFR-SEC-21 | [non-functional-requirements.md](non-functional-requirements.md) | [middleware.md](../api/middleware.md), [deployment.md](../architecture/deployment.md) |  |
+| NFR-SEC-22 | [non-functional-requirements.md](non-functional-requirements.md) | [middleware.md](../api/middleware.md), [security.md](../architecture/security.md) |  |
 | NFR-PERF-01 | [non-functional-requirements.md](non-functional-requirements.md) | [listings.md](../api/listings.md), [indexes.md](../database/indexes.md) |  |
 | NFR-PERF-02 | [non-functional-requirements.md](non-functional-requirements.md) | [aggregation-pipelines.md](../database/aggregation-pipelines.md) |  |
 | NFR-PERF-03 | [non-functional-requirements.md](non-functional-requirements.md) | [ux-states.md](../design/ux-states.md), [motion-and-interaction.md](../design/motion-and-interaction.md) |  |

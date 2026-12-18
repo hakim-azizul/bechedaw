@@ -29,6 +29,8 @@ Purpose: Define the `orders` collection fields, types, constraints, and an examp
 | `refundRequest.decidedAt` | Date \| null | No | `null` | No | **Extension (Q-08).** |
 | `refundRequest.decidedBy` | ObjectId \| null | No | `null` | No | **Extension (Q-58/B):** admin who decided. |
 | `refundRequest.adminNote` | string \| null | No | `null` | No | **Extension (Q-58/B):** decision explanation. |
+| `refundRequest.refundError` | string \| null | No | `null` | No | **Extension (Q-61):** last Stripe refund failure; request stays `approved` and retryable. |
+| `sessionId` | string \| null | No | `null` | No | **Extension (Q-59/Q-60):** Stripe Checkout Session id used to locate the order in OUR DB at callback/webhook (never query string/metadata). |
 | `expiresAt` | Date \| null | No | `null` | No | **Extension (Q-39/B):** order-level reservation expiry = Stripe session expiry + 5 min; used with `status=pending` for lazy stale sweep. |
 | `buyerContact.name` | string | Yes | — | No | **Extension (B):** copied at checkout; visible only to this order's seller and admin. |
 | `buyerContact.phone` | string | Yes | — | No | **Extension (B):** same visibility rule. |
@@ -95,13 +97,15 @@ Purpose: Define the `orders` collection fields, types, constraints, and an examp
     "requestedAt": "2026-02-16T08:00:00.000Z",
     "decidedAt": null,
     "decidedBy": null,
-    "adminNote": null
+    "adminNote": null,
+    "refundError": null
   },
   "expiresAt": "2026-02-11T09:35:00.000Z",
   "buyerContact": {
     "name": "Rahim Uddin",
     "phone": "+8801711000001"
   },
+  "sessionId": "cs_test_a1b2c3",
   "currency": "bdt"
 }
 ```

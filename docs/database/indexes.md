@@ -31,13 +31,15 @@ Purpose: List every index with its exact MongoDB specification and the exact que
 | 23 | `reviews` | `{ rating: 1, createdAt: -1 }` | Compound | Testimonials pipeline `{ rating: { $gte: 4 } }` sorted newest (FR-REVIEW-06). |
 | 24 | `listings` | `{ sellerId: 1, createdAt: -1 }` | Compound | My Listings (FR-LIST-02, FR-LIST-03). |
 | 25 | `sellerApplications` | `{ status: 1, createdAt: -1 }` | Compound | Admin review queue (FR-ADMIN-03). |
+| 26 | `orders` | `{ listingId: 1 }`, partialFilterExpression `{ status: 'pending' }` | Partial unique | `db.orders.findOne({ listingId, status: 'pending' })` — one pending order per listing; Buy Now reuses existing pending order (Q-63, BR-ORDER-12). |
+| 27 | `orders` | `{ sessionId: 1 }` | Unique sparse | `db.orders.findOne({ sessionId })` — locate order in OUR DB at Stripe callback/webhook (Q-59/Q-60, BR-PAY-11). |
 
 ## Index rules
 
 - Every public listing query includes `status:'approved'`, `sellerIsBanned:false`, and `deletedAt:null` (Q-07, Q-46, Phase 2 requirement 1).
 - Title/description/location matching uses escaped case-insensitive `$regex` and therefore does not use an index; escape all input before building the regex (Q-57, BR-SEARCH-02, NFR-SEC-13).
 - Price sort uses one ascending index in either direction; MongoDB can scan it backwards.
-- Partial unique indexes (rows 4, 5) enforce Q-43 and Q-49 at the database level; service checks produce friendly `409` messages.
+- Partial unique indexes (rows 4, 5, 26) enforce Q-43, Q-49, and Q-63 at the database level; service checks produce friendly `409` messages.
 
 ## Related docs
 
