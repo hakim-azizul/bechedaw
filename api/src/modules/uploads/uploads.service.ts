@@ -78,15 +78,46 @@ export async function verifyImage(kind: ImageKind, url: string, field: string): 
   const [, folder, id] = url.slice(base.length).match(/^v\d+\/(.+)\/([a-z0-9-]+)\.(?:jpg|png)$/) ?? [];
   if (folder !== KINDS[kind].folder) throw invalid();
 
+  const image = await findFile("upload", `${folder}/${id}`);
+  if (!image) throw invalid();
+  return image.secure_url;
+}
+
+// Checks an uploaded identity document and returns the name to store, such as
+// "bechedaw/documents/<id>.pdf". This is not a link: only documentLink can open the file.
+export async function verifyDocument(publicId: string): Promise<string> {
+  const isOurs = /^bechedaw\/documents\/[a-z0-9-]+$/.test(publicId);
+  const file = isOurs && (await findFile("authenticated", publicId));
+  if (file) return `${publicId}.${file.format}`;
+
+  throw new HttpError(422, "ERR_UPLOAD_TYPE", "Please upload the document again.");
+}
+
+// A link to a private document that works for 5 minutes.
+export function documentLink(name: string) {
+  const [publicId = "", format = ""] = name.split(".");
+  const expiresAt = Math.floor(Date.now() / 1000) + 5 * 60;
+  const params = sign({
+    expires_at: String(expiresAt),
+    format,
+    public_id: publicId,
+    type: "authenticated",
+  });
+  const url = uploadUrl.replace(/upload$/, "download") + "?" + new URLSearchParams(params);
+  return { url, expiresAt: new Date(expiresAt * 1000) };
+}
+
+// Asks Cloudinary for the details of a file, or returns null when it does not exist.
+async function findFile(type: "upload" | "authenticated", publicId: string) {
   const login = Buffer.from(`${env.CLOUDINARY_API_KEY}:${env.CLOUDINARY_API_SECRET}`).toString("base64");
   const res = await fetch(
-    `https://api.cloudinary.com/v1_1/${env.CLOUDINARY_CLOUD_NAME}/resources/image/upload/${folder}/${id}`,
+    `https://api.cloudinary.com/v1_1/${env.CLOUDINARY_CLOUD_NAME}/resources/image/${type}/${publicId}`,
     { headers: { Authorization: `Basic ${login}` }, signal: AbortSignal.timeout(10_000) },
   );
-  if (res.status === 404) throw invalid();
+  if (res.status === 404) return null;
   if (!res.ok) throw new Error(`Cloudinary answered ${res.status}`);
 
-  const image = (await res.json()) as { bytes: number; secure_url: string };
-  if (image.bytes > MAX_BYTES) throw tooLarge();
-  return image.secure_url;
+  const file = (await res.json()) as { bytes: number; format: string; secure_url: string };
+  if (file.bytes > MAX_BYTES) throw tooLarge();
+  return file;
 }

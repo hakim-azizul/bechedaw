@@ -119,6 +119,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-100 | Sign response with ready form fields; size checked on save | Build | ACCEPTED |
 | Q-101 | Content edits while a buyer is paying | Build / Q-22 / Q-47 | ACCEPTED |
 | Q-102 | Number of listing images | Build | ACCEPTED |
+| Q-103 | Promote and apply cases for approved sellers | Build / Q-17 / Q-49 | OPEN |
 
 ## Detail
 
@@ -225,6 +226,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-100 | Build, TASK-S-15 | The documented sign response lacks the API key that Cloudinary requires, asks for an unused `fileName`, and a signature cannot limit the file size. | (a) Keep it; (b) return ready-to-send form fields and check the size when the URL is saved. | (b) See `api/uploads.md`. Folders are fixed in code, so `CLOUDINARY_PRIVATE_FOLDER` is removed; NID files are private through Cloudinary's `authenticated` type. | ACCEPTED |
 | Q-101 | Build, TASK-S-18 | Q-22 lets a seller edit the content of a reserved listing, and Q-47 then returns it to `pending`. A buyer who is paying at that moment fails the purchasability re-check (BR-ORDER-07) and is refunded. | (a) Keep it; (b) refuse content edits while the listing is reserved. | (b) `409 ERR_LISTING_RESERVED` until the buyer has paid or the reservation ends. The location can still change. Amends Q-22. | ACCEPTED |
 | Q-102 | Build, TASK-S-18 | The brief asks for images but gives no number. | (a) No limit; (b) 1 to 5. | (b) At least 1 and at most 5 images. | ACCEPTED |
+| Q-103 | Build, TASK-S-20 | Q-17 and Q-49 do not say what happens when an approved seller applies or is promoted again, or which business name a promoted user without an application gets. | (a) Allow both and leave the business name empty; (b) refuse both and use the user's own name. | (b) Applying: `403`. Promoting: `409 ERR_CONFLICT`. The business name falls back to the user's name, which the seller can change in the profile. Waits for the owner's answer. | OPEN |
 
 ## Assumption log
 

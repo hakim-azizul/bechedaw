@@ -1,8 +1,10 @@
 import { APIError } from "better-auth/api";
 import { ObjectId } from "mongodb";
 import { auth } from "../../config/betterAuth.js";
-import { client, db } from "../../config/mongo.js";
+import { client } from "../../config/mongo.js";
 import { HttpError } from "../../middleware/errors.js";
+import { applications, newApplication } from "../seller-applications/seller-applications.model.js";
+import { users } from "../users/users.model.js";
 import type { RegisterInput } from "./auth.validation.js";
 
 // Creates the account and its session. A seller also becomes pending with an open application.
@@ -28,30 +30,14 @@ export async function register({ name, email, password, ...choice }: RegisterInp
 
 // One transaction, so a pending seller never exists without an application for the admin to review.
 async function startSelling(userId: ObjectId, businessName: string) {
-  const now = new Date();
   await client.withSession((session) =>
     session.withTransaction(async () => {
-      await db
-        .collection("users")
-        .updateOne(
-          { _id: userId },
-          { $set: { role: "seller", sellerStatus: "pending", businessName, updatedAt: now } },
-          { session },
-        );
-      await db.collection("sellerApplications").insertOne(
-        {
-          userId,
-          businessName,
-          businessDescription: null,
-          nidOrDocument: null,
-          status: "pending",
-          reviewedBy: null,
-          reviewedAt: null,
-          createdAt: now,
-          rejectionReason: null,
-        },
+      await users.updateOne(
+        { _id: userId },
+        { $set: { role: "seller", sellerStatus: "pending", businessName, updatedAt: new Date() } },
         { session },
       );
+      await applications.insertOne(newApplication({ userId, businessName }), { session });
     }),
   );
 }

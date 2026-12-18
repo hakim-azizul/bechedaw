@@ -73,7 +73,7 @@ Purpose: Define user profile, admin user management, ban/unban, and promotion en
 | Auth | Admin |
 | Request | none; target not banned, `role != admin` |
 | Success | `200 { "role": "seller", "sellerStatus": "approved" }`; open pending application closed as `approved` or approved record created in one transaction (Q-17/Q-49) |
-| Errors | `409 ERR_TRANSACTION_CONFLICT`, `403` |
+| Errors | `409 ERR_CONFLICT` (banned, or already an approved seller, Q-103), `403 ERR_ADMIN_PROTECTED`, `404` |
 | FR · BR | FR-SELLER-05, FR-SELLER-09 · BR-SELLER-03, BR-SELLER-06 |
 
 ## Related docs

@@ -24,7 +24,7 @@ Purpose: Define signed Cloudinary uploads for public listing images and private 
 
 Signed params are valid for one hour and for one file name; `overwrite=false` means a saved file cannot be replaced. The browser uploads directly to Cloudinary, then sends the result to the endpoint that owns it: listing, seller application, profile (API-USER-02) or category (API-CATEGORY-03/04). `nid-document` files use Cloudinary's `authenticated` type, so their URL does not open without a signature, and they are never exposed in public DTOs.
 
-When an endpoint saves an image URL, `verifyImage` accepts only a URL from our own Cloudinary account and the folder of that kind, and asks Cloudinary for the real size. A signature cannot limit size, so the browser's `size` value alone proves nothing. Wrong URL: `422 ERR_VALIDATION`; too large: `422 ERR_UPLOAD_SIZE`.
+When an endpoint saves an image URL, `verifyImage` accepts only a URL from our own Cloudinary account and the folder of that kind, and asks Cloudinary for the real size. A signature cannot limit size, so the browser's `size` value alone proves nothing. Wrong URL: `422 ERR_VALIDATION`; too large: `422 ERR_UPLOAD_SIZE`. `verifyDocument` does the same for a NID document, by its `public_id`.
 
 ## API-UPLOAD-02 — `GET /api/uploads/document/:id`
 
@@ -37,7 +37,7 @@ When an endpoint saves an image URL, `verifyImage` accepts only a URL from our o
 | Errors | `401`, `403 ERR_ROLE_FORBIDDEN`, `404 ERR_NOT_FOUND` |
 | FR · BR | FR-SELLER-03, FR-ADMIN-03 · BR-SELLER-04, NFR-SEC-08 |
 
-Document URLs are never placed in listing, user, or notification responses.
+The link uses Cloudinary's expiring download address and works for 5 minutes. Document URLs are never placed in listing, user, or notification responses.
 
 ## Related docs
 
