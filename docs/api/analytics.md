@@ -32,7 +32,7 @@ Purpose: Define dashboard statistics endpoints backed by MongoDB aggregation pip
 | Request | none |
 | Success | `200 { "totalUsers", "totalSellers": { pending, approved }, "totalListings": { active, pending, sold }, "totalOrders", "totalRevenue", "monthlyListingTrend", "monthlyOrderTrend", "monthlyRevenueTrend" }` |
 | Errors | `403` |
-| FR · BR | FR-ANALYTICS-02, FR-ANALYTICS-03, FR-ANALYTICS-05, FR-ANALYTICS-06, FR-ADMIN-01, FR-ADMIN-09 |
+| FR · BR | FR-ANALYTICS-02, FR-ANALYTICS-03, FR-ANALYTICS-05, FR-ANALYTICS-06, FR-ADMIN-09 |
 
 ## API-ANALYTICS-04 — `GET /api/analytics/seller/revenue-trends`
 

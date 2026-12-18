@@ -13,7 +13,7 @@ Purpose: Define seller application submission, document attachment, status, and 
 | Validation | No existing `pending` application for `userId` (`409`); document optional at submit (Q-44) but validated type/size if present (BR-SELLER-04) |
 | Success | `201 { "id", "status": "pending", "nidOrDocument" }` |
 | Errors | `409 ERR_APPLICATION_PENDING`, `422 ERR_UPLOAD_TYPE`, `403` for banned user |
-| FR · BR | FR-SELLER-01, FR-SELLER-02, FR-SELLER-07 · BR-SELLER-01, BR-SELLER-04, BR-SELLER-07 |
+| FR · BR | FR-SELLER-01 · BR-SELLER-01, BR-SELLER-04, BR-SELLER-07 |
 
 ## API-SELLERAPP-02 — `GET /api/seller-applications/me`
 
@@ -23,7 +23,7 @@ Purpose: Define seller application submission, document attachment, status, and 
 | Request | none |
 | Success | `200 { "status", "businessName", "nidOrDocument", "rejectionReason" }`; `(user, none)` UI derives "rejected" from newest record (BR-SELLER-05) |
 | Errors | `404` if none |
-| FR · BR | FR-SELLER-04, FR-SELLER-08 · BR-SELLER-05 |
+| FR · BR | FR-SELLER-02, FR-SELLER-04 · BR-SELLER-05 |
 
 ## API-SELLERAPP-03 — `POST /api/seller-applications/:id/document`
 
@@ -34,14 +34,14 @@ Purpose: Define seller application submission, document attachment, status, and 
 | Validation | Application `status=pending`, `nidOrDocument == null`; type/size validated; private storage only |
 | Success | `200 { "nidOrDocument": "<private ref>" }` — `(seller,pending)` stays `(seller,pending)` (Q-54) |
 | Errors | `409 ERR_DOCUMENT_ALREADY_SET`, `422 ERR_UPLOAD_TYPE`, `404 ERR_NOT_FOUND` (non-owner, BR-SEC-04) |
-| FR · BR | FR-SELLER-10 · BR-SELLER-08, BR-SELLER-04 |
+| FR · BR | FR-SELLER-02, FR-SELLER-10 · BR-SELLER-08, BR-SELLER-04 |
 
 ## API-SELLERAPP-04 — `GET /api/seller-applications`
 
 | Item | Detail |
 |---|---|
 | Auth | Admin |
-| Request | `?status=pending|approved|rejected&page&limit` |
+| Request | `?status=pending\|approved\|rejected&page&limit` |
 | Success | `200` paginated list with `"Incomplete"` badge when `nidOrDocument=null` (Q-44) |
 | Errors | `403` |
 | FR · BR | FR-ADMIN-03, FR-SELLER-08 · BR-SELLER-01 |

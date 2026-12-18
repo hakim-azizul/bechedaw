@@ -131,7 +131,6 @@ IDs are stable, unique, and never reused or renumbered. Format: `<TYPE>-<MODULE|
 | `NFR` | Non-functional requirement | `NFR-SEC-01` |
 | `BR` | Business rule / invariant | `BR-PAY-03` |
 | `API` | Endpoint | `API-LISTING-07` |
-| `UI` | Page or shared UI region | `UI-NAV-01` |
 | `TASK-C` | Client task | `TASK-C-01` |
 | `TASK-S` | Server task | `TASK-S-01` |
 | `Q` | Open question / assumption | `Q-01` |
@@ -151,6 +150,7 @@ IDs are stable, unique, and never reused or renumbered. Format: `<TYPE>-<MODULE|
 | `ADMIN` | Admin-only management surfaces |
 | `AI` | Bechedaw Assistant |
 | `ANALYTICS` | Aggregation-based dashboards |
+| `PAGE` | Navbar, footer, dashboard shells, static and error pages |
 | `DATA` | Data-integrity invariants |
 | `SEC` | Security NFRs |
 | `PERF` | Performance NFRs |
@@ -159,9 +159,9 @@ IDs are stable, unique, and never reused or renumbered. Format: `<TYPE>-<MODULE|
 | `COMPAT` | Responsive / browser compatibility NFRs |
 | `OPS` | Deployment and operations NFRs |
 
-API resource codes (used after `API-`): `AUTH`, `USER`, `SELLERAPP`, `CATEGORY`, `LISTING`, `ORDER`, `PAYMENT`, `REVIEW`, `WISHLIST`, `NOTIF`, `ADMIN`, `ANALYTICS`, `AI`, `UPLOAD`. A retired API-ID stays in the index marked RETIRED.
+API resource codes (used after `API-`): `AUTH`, `USER`, `SELLERAPP`, `CATEGORY`, `LISTING`, `ORDER`, `PAYMENT`, `REVIEW`, `WISHLIST`, `NOTIF`, `ADMIN`, `ANALYTICS`, `AI`, `UPLOAD`, `SYSTEM`. A retired API-ID stays in the index marked RETIRED.
 
-UI page codes (used after `UI-`): `HOME`, `BROWSE`, `DETAIL`, `CATEGORY`, `ABOUT`, `CONTACT`, `LOGIN`, `REGISTER`, `BECOME`, `DASH-USER`, `DASH-SELLER`, `DASH-ADMIN`, `NAV`, `FOOT`, `CHECKOUT`, `NOTFOUND`, `UNAUTHORIZED`, `TERMS`.
+Pages have no ID of their own; refer to them by route as listed in [sitemap-and-pages.md](product/sitemap-and-pages.md).
 
 ## Cross-reference rules
 
@@ -170,7 +170,7 @@ UI page codes (used after `UI-`): `HOME`, `BROWSE`, `DETAIL`, `CATEGORY`, `ABOUT
 | Enum values / statuses / state machines | `domain/state-machines.md` | Link to it; do not restate values |
 | Field names, types, defaults | `database/collections/<name>.md` | Link to it; do not restate the table |
 | Endpoints, methods, paths | `api/<resource>.md` (indexed in `api/endpoints-index.md`) | Link by API-ID |
-| Routes / pages | `product/sitemap-and-pages.md` | Link by UI-ID |
+| Routes / pages | `product/sitemap-and-pages.md` | Link by route |
 | Business invariants | `domain/business-rules.md` | Reference by BR-ID |
 | Open decisions / assumptions | `planning/open-questions-and-assumptions.md` | Reference by Q-ID and carry `> ASSUMPTION:` where relied upon |
 

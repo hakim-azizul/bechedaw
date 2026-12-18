@@ -21,11 +21,11 @@ Electronics, Furniture, Vehicles, Books, Fashion, Home Appliances — all `isAct
 
 ## Listings
 
-At least **24 approved** listings so page size 12 yields two pages; plus:
+At least **25 approved** listings so page size 12 yields two pages; plus:
 
 | Status | Count | Notes |
 |---|---|---|
-| `approved` | ≥ 24 | Mix of conditions, locations, categories, prices; one `isFeatured=true`; one reserved by buyer. |
+| `approved` | ≥ 25 | Mix of conditions, locations, categories, prices; at least four `isFeatured=true` (one full home page row); one reserved by buyer. |
 | `pending` | 3 | Awaiting admin approval. |
 | `rejected` | 2 | With `rejectionReason` set. |
 | `sold` | 3 | Read-only; referenced by delivered orders. |

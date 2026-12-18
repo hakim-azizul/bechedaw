@@ -12,11 +12,11 @@ Purpose: Track repair-and-Phase-4 progress so the task can be resumed safely.
 | 6 | Sitemap refinements (Q-82) | DONE | Q-82 applied (optionalAuth listing detail, view-count rule, payment-success real-status verification/poll, banned UX, become-seller redirect, shared shell, register intent hint). Q-81 was not provided in this run. |
 | 7 | Contradiction repair (Q-83..Q-90) | DONE | Auth proxy, seller buyer rights, guest AI, Vercel; home page, dashboards, pipelines, refund and retry text aligned; 3 duplicate endpoints retired; API-AUTH-06 and API-ADMIN-05 added; BOM and broken characters removed. |
 | 8 | Phase 5 planning docs, Q-91 | DONE | Roadmap, tasks, commit plan, testing plan, progress tracker, optional features; registration image flow. |
-| 9 | Final audit and handover | NOT STARTED | - |
+| 9 | Final audit and handover | DONE | Added FR-AUTH-11, FR-PAGE-01 to FR-PAGE-06 and API-SYSTEM-01; corrected wrong requirement links; BR and FR links are two-way. |
 
 ## Last completed action
 
-- Step 8 applied on 2026-12-18. Next: step 9.
+- Step 9 finished on 2026-12-18. Documentation is complete. Next: the owner says "start coding", then the first task in [task-breakdown.md](task-breakdown.md).
 
 ## Related docs
 

@@ -9,14 +9,14 @@ Purpose: Break the build into tasks of one commit each, with size, dependencies,
 
 | ID | Commit | Size | Task | Depends on | FR / NFR | API | Done when |
 |---|---:|---|---|---|---|---|---|
-| TASK-S-09 | #1 | S | Express scaffold with Vercel serverless entry and `/api/health` | - | NFR-OPS-03, NFR-REL-01 | - | `/api/health` returns 200 on the live API URL; `.env.example` committed |
+| TASK-S-09 | #1 | S | Express scaffold with Vercel serverless entry and `/api/health` | - | NFR-OPS-03, NFR-REL-01 | API-SYSTEM-01 | `/api/health` returns 200 on the live API URL; `.env.example` committed |
 | TASK-C-08 | #2 | S | Next.js App Router scaffold | - | NFR-OPS-03 | - | Live web URL loads without errors |
 | TASK-S-10 | #3 | S | Env validation and cached MongoDB connection | TASK-S-09 | NFR-OPS-03, NFR-SEC-11 | - | API refuses to start with a missing variable; live health check reports the database as connected |
 | TASK-S-11 | #4 | M | Helmet, CORS, body limits, strict validation, error envelope, 404 | TASK-S-10 | NFR-SEC-09, NFR-SEC-21, NFR-SEC-22 | - | Unknown route returns the standard 404 envelope; only the web origin gets CORS headers; no stack trace in production |
 | TASK-S-12 | #5 | L | BetterAuth with MongoDB adapter, JWT plugin, register/login/logout/session routes | TASK-S-11 | FR-AUTH-08, FR-AUTH-09 | API-AUTH-01..06 | Register and login work; `users._id` is an `ObjectId`; a client-sent `role` is ignored |
 | TASK-C-09 | #6 | S | Auth proxy `/api/auth/*` | TASK-C-08, TASK-S-12 | NFR-REL-02 | API-AUTH-04 | **On the live URLs:** login sets a cookie on the web domain, and the session is still valid after a refresh (R-09) |
 | TASK-C-10 | #7 | M | Theme tokens, fonts and shared UI primitives | TASK-C-08 | NFR-UX-01, NFR-UX-02 | - | Colors and type match design-tokens.md; one button component with all variants |
-| TASK-C-11 | #8 | M | Root layout, navbar, footer, 404 and unauthorized pages | TASK-C-10 | NFR-COMPAT-01, NFR-COMPAT-02, NFR-REL-05 | - | Hamburger menu works on mobile; footer uses the new X logo; unknown URL shows the custom 404 with a home button |
+| TASK-C-11 | #8 | M | Root layout, navbar, footer, 404 and unauthorized pages | TASK-C-10 | FR-PAGE-01, FR-PAGE-02, FR-PAGE-05, NFR-COMPAT-01, NFR-COMPAT-02, NFR-REL-05 | - | Hamburger menu works on mobile; footer uses the new X logo; unknown URL shows the custom 404 with a home button |
 
 ## Dec 19: Auth, guards, dashboard shells, categories
 
@@ -24,15 +24,15 @@ Purpose: Break the build into tasks of one commit each, with size, dependencies,
 |---|---:|---|---|---|---|---|---|
 | TASK-S-13 | #9 | M | JWT verification, DB user resolution, role, approved-seller, ban and ownership guards | TASK-S-12 | FR-AUTH-06, FR-AUTH-07, FR-AUTH-10, NFR-SEC-02, NFR-SEC-03, NFR-SEC-06 | API-USER-01 | Missing, expired and wrong-issuer tokens return 401; a role changed in the database applies on the next request |
 | TASK-S-14 | #10 | S | MongoDB-backed rate limiting | TASK-S-13 | NFR-SEC-10 | - | Repeated logins return 429 on the live API, across instances |
-| TASK-S-15 | #11 | M | Profile update and signed Cloudinary uploads | TASK-S-13 | NFR-SEC-08 | API-USER-02, API-UPLOAD-01 | A PDF is refused as a profile image; a non-admin cannot sign a category image; `role` in a profile update is rejected |
+| TASK-S-15 | #11 | M | Profile update and signed Cloudinary uploads | TASK-S-13 | FR-AUTH-11, NFR-SEC-08 | API-USER-02, API-UPLOAD-01 | A PDF is refused as a profile image; a non-admin cannot sign a category image; `role` in a profile update is rejected |
 | TASK-C-12 | #12 | M | API client, in-memory token with one refresh, login and logout, safe `next` | TASK-C-09, TASK-C-11, TASK-S-13 | FR-AUTH-03, FR-NOTIF-01, NFR-SEC-24 | API-AUTH-02..06 | Login persists after refresh; logout ends the session; an external `next` is ignored; toasts appear |
 | TASK-C-13 | #13 | M | Register form with Buy/Sell choice and required profile image | TASK-C-12, TASK-S-15 | FR-AUTH-01, FR-AUTH-02, FR-AUTH-04 | API-AUTH-01, API-UPLOAD-01, API-USER-02 | No submit without a valid image file; a failed upload keeps the account and links to the profile page (Q-91) |
-| TASK-C-14 | #14 | L | Server route guards, banned page and the three dashboard shells | TASK-C-12 | FR-ADMIN-01, FR-SELLER-06, NFR-SEC-23 | API-AUTH-04 | Every role lands and redirects as the sitemap routing matrix says, also after a hard refresh in production |
+| TASK-C-14 | #14 | L | Server route guards, banned page and the three dashboard shells | TASK-C-12 | FR-PAGE-06, FR-ADMIN-01, FR-SELLER-06, NFR-SEC-23 | API-AUTH-04 | Every role lands and redirects as the sitemap routing matrix says, also after a hard refresh in production |
 | TASK-S-16 | #15 | M | Category CRUD | TASK-S-13 | FR-LIST-07 | API-CATEGORY-01..05 | Non-admin writes return 403; deleting a category with listings returns 409 |
 | TASK-S-17 | #16 | S | Seed script: role accounts and categories | TASK-S-16 | NFR-REL-03 | - | Seeded accounts can log in on the live site; running the script twice creates no duplicates |
 | TASK-C-15 | #17 | M | Admin Manage Categories and public categories index | TASK-C-14, TASK-S-16 | FR-ADMIN-05 | API-CATEGORY-01, API-CATEGORY-03..05 | Admin creates, edits and deletes with an image; a blocked delete shows a clear message |
-| TASK-C-16 | #18 | S | User and seller profile pages | TASK-C-14, TASK-S-15 | NFR-PERF-03 | API-USER-01, API-USER-02 | Name, image, phone, address and business fields save and survive a refresh |
-| TASK-C-17 | #19 | S | About, Contact and Terms pages | TASK-C-11 | NFR-UX-02 | - | All navbar and footer links resolve; the contact form is UI only |
+| TASK-C-16 | #18 | S | User and seller profile pages | TASK-C-14, TASK-S-15 | FR-AUTH-11, NFR-PERF-03 | API-USER-01, API-USER-02 | Name, image, phone, address and business fields save and survive a refresh |
+| TASK-C-17 | #19 | S | About, Contact and Terms pages | TASK-C-11 | FR-PAGE-04, NFR-UX-02 | - | All navbar and footer links resolve; the contact form is UI only |
 
 ## Dec 20: Listings, search, seller applications, moderation, Stripe BDT check
 
@@ -45,7 +45,7 @@ Purpose: Break the build into tasks of one commit each, with size, dependencies,
 | TASK-S-22 | #24 | S | Seed 25+ approved listings | TASK-S-19 | FR-SEARCH-04 | - | Browse shows at least two pages on the live site |
 | TASK-C-18 | #25 | L | Browse page and category page with shared listing card | TASK-C-15, TASK-S-19 | FR-LIST-09, NFR-UX-03, NFR-UX-06 | API-LISTING-01, API-CATEGORY-02 | Filters, sort and page live in the URL and survive a refresh; cards have equal height |
 | TASK-C-19 | #26 | M | Listing detail page | TASK-C-18 | NFR-SEC-07 | API-LISTING-03 | Sold shows a badge without Buy Now; the owner sees a preview banner on a pending listing |
-| TASK-C-20 | #27 | M | Home page | TASK-C-18 | FR-LIST-06, NFR-UX-04 | API-LISTING-02, API-CATEGORY-01 | All sections of home-page-spec.md except testimonials, with skeleton and empty states |
+| TASK-C-20 | #27 | M | Home page | TASK-C-18 | FR-PAGE-03, FR-LIST-06, NFR-UX-04 | API-LISTING-02, API-CATEGORY-01 | All sections of home-page-spec.md except testimonials, with skeleton and empty states |
 | TASK-C-21 | #28 | M | My Listings, create and edit forms | TASK-C-14, TASK-S-18 | NFR-UX-05 | API-LISTING-04..07, API-UPLOAD-01 | Create with images ends as pending; delete asks for confirmation |
 | TASK-C-22 | #29 | M | Become a Seller form, public info page and seller status page | TASK-C-14, TASK-S-20 | FR-SELLER-01, FR-SELLER-02 | API-SELLERAPP-01..03, API-SELLERAPP-07 | A buyer applies and a pending seller uploads a document; both see the current status |
 | TASK-C-23 | #30 | L | Admin Manage Sellers and Manage Listings | TASK-C-14, TASK-S-20, TASK-S-21 | FR-ADMIN-04 | API-ADMIN-02, API-ADMIN-05, API-SELLERAPP-04..06, API-LISTING-08..11, API-UPLOAD-02 | Full path on the live site: apply, approve, create a listing, approve it, see it in Browse |

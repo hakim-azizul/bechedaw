@@ -98,7 +98,7 @@ sequenceDiagram
 | Step | Endpoint | Guard |
 |---|---|---|
 | Buyer requests | API-ORDER-07 | Paid order; no existing `refundRequest`; before `delivered` or `deliveredBy=seller` within 3 days; `status=pending` |
-| Admin decides | API-ORDER-11 | `pending -> approved|rejected` with `decidedBy`, `decidedAt`, `adminNote`; notification type `order_status` (Q-58). Approval continues to Execute in the same request (Q-61). |
+| Admin decides | API-ORDER-11 | `pending -> approved\|rejected` with `decidedBy`, `decidedAt`, `adminNote`; notification type `order_status` (Q-58). Approval continues to Execute in the same request (Q-61). |
 | Execute | API-ORDER-11; retry API-PAYMENT-07 | Before creating Stripe refund, list existing refunds for payment intent; if successful refund exists, only complete DB state. Otherwise create Stripe refund with idempotency key `refund-<paymentId>-<attemptN>` and increment `refundAttempts` (Q-73). Only after Stripe refund success update DB: `payments.status=refunded`, `orders.status=refunded`, `paymentStatus=refunded`; listing -> `approved` only if order was still `confirmed` (Q-52). |
 | Failure | API-ORDER-11 / API-PAYMENT-07 | No refund state change on Stripe failure except `refundError`; `ERR_PAY_REFUND_FAILED` to admin (Q-42) |
 | Freeze | API-ORDER-05/06 | `refundRequest.status=pending` OR (`approved` but not executed) => `409` (Q-53) |

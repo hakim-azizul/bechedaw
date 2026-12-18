@@ -19,13 +19,14 @@ Purpose: Map every requirement ID to the document that defines it, its supportin
 | FR-AUTH-08 | [functional-requirements.md](functional-requirements.md) | [auth-architecture.md](../architecture/auth-architecture.md), [users.md](../database/collections/users.md) |  |
 | FR-AUTH-09 | [functional-requirements.md](functional-requirements.md) | [overview.md](../database/overview.md), [auth-architecture.md](../architecture/auth-architecture.md) |  |
 | FR-AUTH-10 | [functional-requirements.md](functional-requirements.md) | [auth-architecture.md](../architecture/auth-architecture.md), [middleware.md](../api/middleware.md) |  |
+| FR-AUTH-11 | [functional-requirements.md](functional-requirements.md) | [users.md](../api/users.md), [dashboards-spec.md](../product/dashboards-spec.md) |  |
 | FR-SELLER-01 | [functional-requirements.md](functional-requirements.md) | [seller-applications.md](../api/seller-applications.md), [dashboards-spec.md](../product/dashboards-spec.md) |  |
 | FR-SELLER-02 | [functional-requirements.md](functional-requirements.md) | [seller-applications.md](../api/seller-applications.md), [security.md](../architecture/security.md) |  |
 | FR-SELLER-03 | [functional-requirements.md](functional-requirements.md) | [seller-applications.md](../api/seller-applications.md), [state-machines.md](../domain/state-machines.md) |  |
 | FR-SELLER-04 | [functional-requirements.md](functional-requirements.md) | [seller-applications.md](../api/seller-applications.md), [state-machines.md](../domain/state-machines.md) |  |
-| FR-SELLER-05 | [functional-requirements.md](functional-requirements.md) | [admin.md](../api/admin.md), [state-machines.md](../domain/state-machines.md) |  |
+| FR-SELLER-05 | [functional-requirements.md](functional-requirements.md) | [users.md](../api/users.md), [state-machines.md](../domain/state-machines.md) |  |
 | FR-SELLER-06 | [functional-requirements.md](functional-requirements.md) | [sitemap-and-pages.md](../product/sitemap-and-pages.md), [middleware.md](../api/middleware.md) |  |
-| FR-SELLER-07 | [functional-requirements.md](functional-requirements.md) | [admin.md](../api/admin.md), [roles-and-permissions.md](../domain/roles-and-permissions.md) |  |
+| FR-SELLER-07 | [functional-requirements.md](functional-requirements.md) | [users.md](../api/users.md), [roles-and-permissions.md](../domain/roles-and-permissions.md) |  |
 | FR-SELLER-08 | [functional-requirements.md](functional-requirements.md) | [seller-applications.md](../api/seller-applications.md), [business-rules.md](../domain/business-rules.md) |  |
 | FR-SELLER-09 | [functional-requirements.md](functional-requirements.md) | [data-integrity.md](../database/data-integrity.md), [backend-architecture.md](../architecture/backend-architecture.md) |  |
 | FR-SELLER-10 | [functional-requirements.md](functional-requirements.md) | [seller-applications.md](../api/seller-applications.md), [uploads.md](../api/uploads.md) |  |
@@ -67,7 +68,7 @@ Purpose: Map every requirement ID to the document that defines it, its supportin
 | FR-PAY-03 | [functional-requirements.md](functional-requirements.md) | [payment-flow.md](../api/payment-flow.md), [security.md](../architecture/security.md) |  |
 | FR-PAY-04 | [functional-requirements.md](functional-requirements.md) | [collections/payments.md](../database/collections/payments.md), [indexes.md](../database/indexes.md) |  |
 | FR-PAY-05 | [functional-requirements.md](functional-requirements.md) | [business-rules.md](../domain/business-rules.md), [environment-variables.md](../architecture/environment-variables.md) |  |
-| FR-PAY-06 | [functional-requirements.md](functional-requirements.md) | [analytics.md](../api/analytics.md), [dashboards-spec.md](../product/dashboards-spec.md) |  |
+| FR-PAY-06 | [functional-requirements.md](functional-requirements.md) | [payments.md](../api/payments.md), [dashboards-spec.md](../product/dashboards-spec.md) |  |
 | FR-PAY-07 | [functional-requirements.md](functional-requirements.md) | [payment-flow.md](../api/payment-flow.md), [state-machines.md](../domain/state-machines.md) |  |
 | FR-PAY-08 | [functional-requirements.md](functional-requirements.md) | [payment-flow.md](../api/payment-flow.md), [security.md](../architecture/security.md) |  |
 | FR-PAY-09 | [functional-requirements.md](functional-requirements.md) | [collections/payments.md](../database/collections/payments.md), [indexes.md](../database/indexes.md) |  |
@@ -99,10 +100,10 @@ Purpose: Map every requirement ID to the document that defines it, its supportin
 | FR-ADMIN-07 | [functional-requirements.md](functional-requirements.md) | [admin.md](../api/admin.md), [payments.md](../api/payments.md) |  |
 | FR-ADMIN-08 | [functional-requirements.md](functional-requirements.md) | [admin.md](../api/admin.md), [reviews.md](../api/reviews.md) |  |
 | FR-ADMIN-09 | [functional-requirements.md](functional-requirements.md) | [analytics.md](../api/analytics.md), [aggregation-pipelines.md](../database/aggregation-pipelines.md) |  |
-| FR-ADMIN-10 | [functional-requirements.md](functional-requirements.md) | [admin.md](../api/admin.md), [roles-and-permissions.md](../domain/roles-and-permissions.md) |  |
+| FR-ADMIN-10 | [functional-requirements.md](functional-requirements.md) | [users.md](../api/users.md), [roles-and-permissions.md](../domain/roles-and-permissions.md) |  |
 | FR-ADMIN-11 | [functional-requirements.md](functional-requirements.md) | [admin.md](../api/admin.md), [data-integrity.md](../database/data-integrity.md) |  |
 | FR-ADMIN-12 | [functional-requirements.md](functional-requirements.md) | [admin.md](../api/admin.md), [payment-flow.md](../api/payment-flow.md) |  |
-| FR-ADMIN-13 | [functional-requirements.md](functional-requirements.md) | [admin.md](../api/admin.md), [auth-architecture.md](../architecture/auth-architecture.md) |  |
+| FR-ADMIN-13 | [functional-requirements.md](functional-requirements.md) | [users.md](../api/users.md), [auth-architecture.md](../architecture/auth-architecture.md) |  |
 | FR-AI-01 | [functional-requirements.md](functional-requirements.md) | [api/ai-assistant.md](../api/ai-assistant.md), [product/ai-assistant.md](../product/ai-assistant.md) |  |
 | FR-AI-02 | [functional-requirements.md](functional-requirements.md) | [ai-architecture.md](../architecture/ai-architecture.md), [api/ai-assistant.md](../api/ai-assistant.md) |  |
 | FR-AI-03 | [functional-requirements.md](functional-requirements.md) | [product/ai-assistant.md](../product/ai-assistant.md), [ai-architecture.md](../architecture/ai-architecture.md) |  |
@@ -115,10 +116,16 @@ Purpose: Map every requirement ID to the document that defines it, its supportin
 | FR-ANALYTICS-03 | [functional-requirements.md](functional-requirements.md) | [aggregation-pipelines.md](../database/aggregation-pipelines.md), [analytics.md](../api/analytics.md) |  |
 | FR-ANALYTICS-04 | [functional-requirements.md](functional-requirements.md) | [aggregation-pipelines.md](../database/aggregation-pipelines.md), [analytics.md](../api/analytics.md) |  |
 | FR-ANALYTICS-05 | [functional-requirements.md](functional-requirements.md) | [aggregation-pipelines.md](../database/aggregation-pipelines.md), [analytics.md](../api/analytics.md) |  |
-| FR-ANALYTICS-06 | [functional-requirements.md](functional-requirements.md) | [aggregation-pipelines.md](../database/aggregation-pipelines.md), [admin.md](../api/admin.md) |  |
+| FR-ANALYTICS-06 | [functional-requirements.md](functional-requirements.md) | [aggregation-pipelines.md](../database/aggregation-pipelines.md), [analytics.md](../api/analytics.md) |  |
 | FR-ANALYTICS-07 | [functional-requirements.md](functional-requirements.md) | [aggregation-pipelines.md](../database/aggregation-pipelines.md), [analytics.md](../api/analytics.md) |  |
 | FR-ANALYTICS-08 | [functional-requirements.md](functional-requirements.md) | [aggregation-pipelines.md](../database/aggregation-pipelines.md), [analytics.md](../api/analytics.md) |  |
 | FR-ANALYTICS-09 | [functional-requirements.md](functional-requirements.md) | [aggregation-pipelines.md](../database/aggregation-pipelines.md), [business-rules.md](../domain/business-rules.md) |  |
+| FR-PAGE-01 | [functional-requirements.md](functional-requirements.md) | [components.md](../design/components.md), [sitemap-and-pages.md](../product/sitemap-and-pages.md) |  |
+| FR-PAGE-02 | [functional-requirements.md](functional-requirements.md) | [components.md](../design/components.md), [sitemap-and-pages.md](../product/sitemap-and-pages.md) |  |
+| FR-PAGE-03 | [functional-requirements.md](functional-requirements.md) | [home-page-spec.md](../product/home-page-spec.md), [page-layouts.md](../design/page-layouts.md) |  |
+| FR-PAGE-04 | [functional-requirements.md](functional-requirements.md) | [sitemap-and-pages.md](../product/sitemap-and-pages.md) |  |
+| FR-PAGE-05 | [functional-requirements.md](functional-requirements.md) | [sitemap-and-pages.md](../product/sitemap-and-pages.md), [ux-states.md](../design/ux-states.md) |  |
+| FR-PAGE-06 | [functional-requirements.md](functional-requirements.md) | [dashboard-layouts.md](../design/dashboard-layouts.md), [sitemap-and-pages.md](../product/sitemap-and-pages.md) |  |
 
 ## Non-functional requirements
 

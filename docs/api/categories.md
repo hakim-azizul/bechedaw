@@ -54,7 +54,7 @@ Purpose: Define category read and admin CRUD endpoints.
 | Validation | Blocked when listings reference `categoryId` (BR-LIST-06) |
 | Success | `200 { "deleted": true }` |
 | Errors | `409 ERR_CATEGORY_HAS_LISTINGS`, `404` |
-| FR · BR | FR-LIST-07 · BR-LIST-06 |
+| FR · BR | FR-LIST-07, FR-ADMIN-05 · BR-LIST-06 |
 
 ## Related docs
 

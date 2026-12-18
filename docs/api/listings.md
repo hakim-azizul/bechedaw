@@ -92,7 +92,7 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 | Item | Detail |
 |---|---|
 | Auth | `requireApprovedSeller` |
-| Request | `?status=pending|approved|rejected|sold&page&limit` |
+| Request | `?status=pending\|approved\|rejected\|sold&page&limit` |
 | Success | `200` paginated rows with title, price, status, views, createdAt |
 | Errors | `403` |
 | FR · BR | FR-LIST-02 |

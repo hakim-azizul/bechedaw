@@ -13,7 +13,7 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 | Item | Detail |
 |---|---|
 | Auth | Admin |
-| Request | `?status=pending|approved|rejected&page&limit` |
+| Request | `?status=pending\|approved\|rejected&page&limit` |
 | Success | `200` paginated seller accounts with listings/sales summary and Incomplete badge |
 | Errors | `403` |
 | FR · BR | FR-ADMIN-03 · BR-SELLER-01 |
@@ -95,7 +95,7 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 | Item | Detail |
 |---|---|
 | Auth | Admin |
-| Request | `?status&paymentStatus&from&to&sellerId&buyerId&q=<orderId|user>&page&limit` |
+| Request | `?status&paymentStatus&from&to&sellerId&buyerId&q=<orderId\|user>&page&limit` |
 | Success | `200` paginated all-platform orders |
 | Errors | `403` |
 | FR · BR | FR-ADMIN-06, FR-ORDER-03 |
@@ -105,7 +105,7 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 | Item | Detail |
 |---|---|
 | Auth | Admin |
-| Request | `{ "decision": "approved" | "rejected", "adminNote": string }` |
+| Request | `{ "decision": "approved" \| "rejected", "adminNote": string }` |
 | Validation | `refundRequest.status=pending`; sets `decidedBy`, `decidedAt`; `order_status` notification (Q-58); freeze guard (Q-53). **Approve also executes the Stripe refund in the same request** (Q-61) using the rule in [payment-flow.md](payment-flow.md) section 6. |
 | Success | `200 { "refundRequest": { "status", "decidedBy", "decidedAt", "adminNote" }, "paymentStatus" }` |
 | Errors | `409 ERR_REFUND_DECIDED`; `409 ERR_PAY_REFUND_FAILED` (request stays `approved` with `refundError`; retry with API-PAYMENT-07); `403` |

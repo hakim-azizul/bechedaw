@@ -65,6 +65,16 @@ Machine-readable codes: ERR_AUTH_*, ERR_ROLE_*, ERR_SELLER_NOT_APPROVED, ERR_ACC
 
 `q` is escaped before building a case-insensitive `$regex` over `title` and `description` via `$or`; `location` is an escaped case-insensitive "contains" regex. Regex metacharacters in user input are escaped server-side.
 
+## API-SYSTEM-01 — `GET /api/health`
+
+| Item | Detail |
+|---|---|
+| Auth | Public |
+| Request | none |
+| Success | `200 { "status": "ok", "database": "connected" }`; no version, host or environment details |
+| Errors | `503` when the database cannot be reached |
+| FR · BR | NFR-REL-01 |
+
 ## Related docs
 
 - [endpoints-index.md](endpoints-index.md)

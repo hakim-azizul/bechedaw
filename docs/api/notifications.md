@@ -12,7 +12,7 @@ Purpose: Define notification inbox and unread-count endpoints.
 | Request | `?isRead=false&page&limit` |
 | Success | `200 { "data": [{ "_id", "type", "title", "message", "isRead", "relatedId", "createdAt" }], "meta": {...} }` |
 | Errors | `401` |
-| FR · BR | FR-NOTIF-01, FR-NOTIF-02, FR-NOTIF-03, FR-NOTIF-04, FR-NOTIF-05, FR-NOTIF-06, FR-NOTIF-07, FR-NOTIF-08 · BR-NOTIF-01, BR-NOTIF-02, BR-NOTIF-03 |
+| FR · BR | FR-NOTIF-02, FR-NOTIF-03, FR-NOTIF-04, FR-NOTIF-05, FR-NOTIF-06, FR-NOTIF-07, FR-NOTIF-08 · BR-NOTIF-01, BR-NOTIF-02, BR-NOTIF-03 |
 
 ## API-NOTIF-02 — `GET /api/notifications/unread-count`
 

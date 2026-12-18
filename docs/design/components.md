@@ -17,8 +17,8 @@ Purpose: Specify reusable UI components and their states.
 | Toast | Success/error/info; auto-dismiss | show/hide |
 | Skeleton | Matches card/table shapes | loading |
 | Pagination | Prev/next + page numbers | disabled/loading |
-| Navbar | Logo left, links, search entry, bell, user menu; mobile hamburger | guest/auth/banned |
-| Footer | Brand, links, Terms, contact, X logo (new X mark, not Twitter bird) | default |
+| Navbar | Contents per FR-PAGE-01 plus notification bell; logo left; mobile hamburger | guest/auth/banned |
+| Footer | Contents per FR-PAGE-02; new X mark, not the Twitter bird | default |
 | Notification bell | Unread count badge | zero/unread/loading |
 
 ## Equal-height / equal-image rules

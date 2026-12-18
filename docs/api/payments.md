@@ -52,7 +52,7 @@ Purpose: Define payment retry, callback, webhook, history, detail, refund execut
 | Item | Detail |
 |---|---|
 | Auth | Owner or Admin |
-| Request | `?orderId&page&limit` or `?scope=mine|sales|all` |
+| Request | `?orderId&page&limit` or `?scope=mine\|sales\|all` |
 | Success | `200` paginated attempts with id, amount, method, status, createdAt |
 | Errors | `403 ERR_ROLE_FORBIDDEN`, `404 ERR_NOT_FOUND` |
 | FR / BR | FR-PAY-06 / BR-DATA-02, BR-SEC-04 |

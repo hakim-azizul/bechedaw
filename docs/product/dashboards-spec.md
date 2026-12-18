@@ -22,7 +22,7 @@ Purpose: Specify dashboard pages, widgets, tables, actions, and data endpoints.
 | Page | Widget/Table | Data (API) | Actions | Confirmation |
 |---|---|---|---|---|
 | Overview | Total Listings (active/pending/sold), Orders Received, Sales Revenue, Pending Shipments, Recent Orders. Charts: listing status distribution (donut), monthly revenue (line) | `API-ANALYTICS-02`, `API-ANALYTICS-04` | Click-through | None |
-| My Listings | Listings table | `API-LISTING-07` | Create, edit, delete | Delete listing dialog |
+| My Listings | Listings table | `API-LISTING-07` | Create, edit, delete (`API-LISTING-06`) | Delete listing dialog |
 | Create Listing | Form | `API-LISTING-04`, `API-CATEGORY-01`, `API-UPLOAD-01` | Submit | None |
 | Edit Listing | Form | `API-LISTING-03`, `API-LISTING-05`, `API-CATEGORY-01` | Save | None |
 | My Sales | Orders table with buyer info, amount, payment status, order status (excludes pending, Q-71g) | `API-ORDER-08` | Mark shipped (`API-ORDER-05`), mark delivered (`API-ORDER-06`) | Ship/deliver confirm |

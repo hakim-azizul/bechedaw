@@ -12,7 +12,7 @@ Purpose: Define user profile, admin user management, ban/unban, and promotion en
 | Request | none |
 | Success | `200 { "_id", "name", "email", "profileImage", "phone", "address", "role", "sellerStatus", "businessName", "businessDescription", "wishlistCount" }` — never returns password hash or `buyerContact` |
 | Errors | `401` |
-| FR · BR | FR-AUTH-09, FR-ANALYTICS-08 · BR-DATA-01 |
+| FR · BR | FR-AUTH-09, FR-AUTH-11 · BR-DATA-01 |
 
 ## API-USER-02 — `PATCH /api/users/me`
 
@@ -23,14 +23,14 @@ Purpose: Define user profile, admin user management, ban/unban, and promotion en
 | Validation | Fields optional; URLs must be public Cloudinary delivery URLs; `role`/`sellerStatus`/`isBanned` rejected (`422`) |
 | Success | `200` updated profile |
 | Errors | `422 ERR_IMMUTABLE_FIELD`, `401` |
-| FR · BR | FR-SELLER-02, FR-LIST-10 · BR-AUTH-03 |
+| FR · BR | FR-AUTH-01, FR-AUTH-11 · BR-AUTH-03 |
 
 ## API-USER-03 — `GET /api/users`
 
 | Item | Detail |
 |---|---|
 | Auth | Bearer + DB user, `requireRole(admin)` |
-| Request | `?q=<name|email>&page&limit` — escaped case-insensitive contains regex |
+| Request | `?q=<name\|email>&page&limit` — escaped case-insensitive contains regex |
 | Success | `200` paginated user summaries |
 | Errors | `403 ERR_ROLE_ADMIN_ONLY` |
 | FR · BR | FR-ADMIN-02 |
@@ -54,7 +54,7 @@ Purpose: Define user profile, admin user management, ban/unban, and promotion en
 | Validation | Target `role != admin` and not self (Q-48); seller's reserved listings get pending orders cancelled, sessions expired, holds released (Q-51) |
 | Success | `200 { "isBanned": true, "banReason", "bannedAt" }`; `sellerIsBanned` synced (Phase 2 req 1) |
 | Errors | `403 ERR_ADMIN_PROTECTED`, `404` |
-| FR · BR | FR-ADMIN-02, FR-ADMIN-03, FR-ADMIN-10, FR-ADMIN-11 · BR-ADMIN-01, BR-ADMIN-03, BR-LIST-09 |
+| FR · BR | FR-ADMIN-02, FR-ADMIN-03, FR-ADMIN-10, FR-ADMIN-11, FR-ADMIN-13, FR-SELLER-07 · BR-ADMIN-01, BR-ADMIN-03, BR-LIST-09 |
 
 ## API-USER-06 — `POST /api/users/:id/unban`
 
@@ -64,7 +64,7 @@ Purpose: Define user profile, admin user management, ban/unban, and promotion en
 | Request | none; `role != admin` |
 | Success | `200 { "isBanned": false }`; sync `sellerIsBanned` |
 | Errors | `403 ERR_ADMIN_PROTECTED`, `404` |
-| FR · BR | FR-ADMIN-02 · BR-ADMIN-01 |
+| FR · BR | FR-ADMIN-02, FR-ADMIN-03, FR-ADMIN-13 · BR-ADMIN-01 |
 
 ## API-USER-07 — `POST /api/users/:id/promote`
 

@@ -37,7 +37,7 @@ Purpose: Define the Express middleware chain, including JWT/JWKS verification, D
 
 ## PUBLIC ROUTES (skip required `verifyJwt`; may use `optionalAuth` per Q-82a)
 
-Exact public routes (method+path): `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/jwks`, `POST /api/ai/chat` and `GET /api/ai/categories` (both `optionalAuth`, Q-85), `GET /api/categories`, `GET /api/categories/:slug`, `GET /api/listings`, `GET /api/listings/featured`, `GET /api/listings/:id` (`optionalAuth`), `GET /api/reviews/seller/:sellerId`, `GET /api/reviews/testimonials`, `GET /api/payments/callback` (Stripe session verified server-side), `POST /api/payments/webhook` (Stripe signature verified). `GET /api/auth/session`, `GET /api/auth/token` and `POST /api/auth/logout` also skip `verifyJwt`: they authenticate with the session cookie (Q-83). All other `/api/*` routes require JWT + DB user unless explicitly added here.
+Exact public routes (method+path): `GET /api/health` (API-SYSTEM-01), `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/jwks`, `POST /api/ai/chat` and `GET /api/ai/categories` (both `optionalAuth`, Q-85), `GET /api/categories`, `GET /api/categories/:slug`, `GET /api/listings`, `GET /api/listings/featured`, `GET /api/listings/:id` (`optionalAuth`), `GET /api/reviews/seller/:sellerId`, `GET /api/reviews/testimonials`, `GET /api/payments/callback` (Stripe session verified server-side), `POST /api/payments/webhook` (Stripe signature verified). `GET /api/auth/session`, `GET /api/auth/token` and `POST /api/auth/logout` also skip `verifyJwt`: they authenticate with the session cookie (Q-83). All other `/api/*` routes require JWT + DB user unless explicitly added here.
 
 ## resolveUser contract
 
