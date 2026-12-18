@@ -16,13 +16,14 @@ import { FieldError } from "@/components/ui/field";
 import { Spinner } from "@/components/ui/spinner";
 import { errorMessage } from "@/lib/api";
 
-// Asks before an action that cannot be undone. It stays open when the action fails, to show why.
+// Asks before an important action. It stays open when the action fails, to show why.
 export function ConfirmDialog({
   open,
   onOpenChange,
   title,
   text,
   action,
+  variant = "destructive",
   onConfirm,
 }: {
   open: boolean;
@@ -30,6 +31,7 @@ export function ConfirmDialog({
   title: string;
   text: string;
   action: string;
+  variant?: "default" | "destructive";
   onConfirm: () => Promise<void>;
 }) {
   const [pending, setPending] = useState(false);
@@ -63,7 +65,7 @@ export function ConfirmDialog({
         <FieldError>{error}</FieldError>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
-          <Button variant="destructive" disabled={pending} onClick={handleConfirm}>
+          <Button variant={variant} disabled={pending} onClick={handleConfirm}>
             {pending && <Spinner />}
             {action}
           </Button>
