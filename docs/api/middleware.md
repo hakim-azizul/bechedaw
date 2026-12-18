@@ -6,13 +6,13 @@ Purpose: Define the Express middleware chain, including JWT/JWKS verification, D
 
 ## Chain order
 
-1. `trust proxy` (deployment-configured; required for correct client IP when rate limiting behind proxy/serverless).
+1. `trust proxy` = `1` (Vercel is the one proxy; gives the client IP for rate limiting, Q-99).
 2. `helmet()`
 3. `cors` (allow only exact `CLIENT_ORIGIN`; allow `Authorization` and `Content-Type` headers; never throw 403; requests with no `Origin` header are allowed for non-browser/callback clients)
 4. `POST /api/payments/webhook` mounted with `express.raw({ type: 'application/json', limit: '1mb' })` **before** JSON parser (BR-PAY-07)
 5. `express.json({ limit: '1mb' })` for all other routes, including `/api/auth/*`. BetterAuth's own handler serves only `GET /api/auth/jwks` and `GET /api/auth/token`, which have no body. Its other endpoints are not mounted and return `404`, so API-AUTH-01/02 are the only way in.
    Then, for every `/api/*` route, `client.connect()`: it returns at once when connected and reconnects after a failed first connection (the driver does not do that by itself). Failure => `503 ERR_DATABASE_UNAVAILABLE`.
-6. `rateLimit(bucket)` (MongoDB-backed store; the API is serverless, Q-86)
+6. `rateLimit(bucket, key)`, called inside the route like `validate` (Q-99), because some keys (email, user) are known only there
 7. route-level: `requireUser` (skipped for PUBLIC ROUTES), which always runs `verifyJwt` -> `resolveUser` -> `requireNotBanned` as one guard, so no protected route can forget a step (Q-98); then `requireRole` / `requireApprovedSeller` where needed. Ownership is checked in the service's query with `ownedBy`. For optional-auth public routes (Q-82a) run `optionalAuth` instead of required `verifyJwt`: valid Bearer token is resolved like `verifyJwt`+`resolveUser` (DB values only); missing token => anonymous; invalid/expired token => anonymous (never 401 on that route).
 8. controller; it calls `validate(schema, data)` first. Express 5 forwards errors of async controllers by itself (Q-94)
 9. 404 handler (unknown route) -> central error handler (standard error envelope, no stack traces in production)
@@ -33,7 +33,22 @@ Purpose: Define the Express middleware chain, including JWT/JWKS verification, D
 | `requireNotBanned` | `isBanned=false` (DB) | banned => `403 ERR_ACCOUNT_BANNED` |
 | `ownedBy(user, ...ownerFields)` (Q-98) | Function that returns the ownership part of a query filter (empty for admins). Enforces ownership inside the DB query/filter predicate (no separate post-fetch existence leak). Per-resource: listing seller owner/admin; order buyer OR seller OR admin; review reviewer/admin; seller application owner/admin; payment owner via order buyer/seller or admin. | non-owner/non-visible => `404 ERR_NOT_FOUND`; wrong role => `403` (BR-SEC-04) |
 | `validate(schema, data)` | Function called inside the route (Q-94); returns the typed data. Zod schema for body/query/params; strict object schemas reject unknown keys (prevents mass assignment of role/status/isBanned/price/amount); explicit coercion for query numbers/booleans; never pass raw `req.query` to a Mongo filter | `422 ERR_VALIDATION` with `error.details[]` |
-| `rateLimit(bucket)` | Auth, checkout, AI, upload buckets; serverless-safe store | `429 ERR_RATE_LIMIT` |
+| `rateLimit(bucket, key)` | Counts requests per key in the MongoDB collection `rateLimits`; limits below | `429 ERR_RATE_LIMIT`; the message says when to retry |
+
+## Rate limits (Q-99)
+
+Requests per fixed 15-minute window. Each bucket is added by the task that builds its endpoint.
+
+| Bucket | Key | Limit | Used by |
+|---|---|---:|---|
+| `auth-ip` | client IP | 100 | API-AUTH-01 and API-AUTH-02 together |
+| `login-email` | email | 10 | API-AUTH-02 |
+| `upload` | user | 30 | API-UPLOAD-01 |
+| `checkout` | user | 20 | Checkout session endpoints |
+| `ai-user` | user | 30 | API-AI-01, API-AI-02 |
+| `ai-guest` | client IP | 10 | API-AI-01, API-AI-02 |
+
+Counter document: `_id` (`bucket:key:windowStart`), `count`, `expiresAt` (TTL index, so MongoDB deletes old counters).
 
 ## PUBLIC ROUTES (skip required `verifyJwt`; may use `optionalAuth` per Q-82a)
 

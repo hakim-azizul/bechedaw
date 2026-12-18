@@ -1,6 +1,7 @@
 import { fromNodeHeaders, toNodeHandler } from "better-auth/node";
 import { Router, type Response } from "express";
 import { auth } from "../../config/betterAuth.js";
+import { rateLimit } from "../../middleware/rateLimit.js";
 import { validate } from "../../middleware/validate.js";
 import * as service from "./auth.service.js";
 import { loginSchema, registerSchema } from "./auth.validation.js";
@@ -11,12 +12,15 @@ export const authRoutes = Router();
 authRoutes.get(["/jwks", "/token"], toNodeHandler(auth));
 
 authRoutes.post("/register", async (req, res) => {
+  await rateLimit("auth-ip", req.ip);
   const input = validate(registerSchema, req.body);
   send(res, 201, await service.register(input, fromNodeHeaders(req.headers)));
 });
 
 authRoutes.post("/login", async (req, res) => {
+  await rateLimit("auth-ip", req.ip);
   const input = validate(loginSchema, req.body);
+  await rateLimit("login-email", input.email); // many addresses cannot guess one password
   send(res, 200, await service.login(input, fromNodeHeaders(req.headers)));
 });
 

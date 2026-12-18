@@ -28,8 +28,6 @@ Purpose: List every environment variable name and provide `.env.example` skeleto
 | `CLOUDINARY_API_KEY` | Cloudinary key |
 | `CLOUDINARY_API_SECRET` | Cloudinary secret |
 | `CLOUDINARY_PRIVATE_FOLDER` | Folder for NID documents |
-| `TRUST_PROXY` | Proxy trust setting for Express (required on Vercel, Q-86) |
-| `RATE_LIMIT_STORE` | Rate-limit store; must be MongoDB-backed in production (Q-86) |
 
 ## Web variables (`web/` project, `web/.env.local`)
 
@@ -62,8 +60,6 @@ CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
 CLOUDINARY_PRIVATE_FOLDER=
-TRUST_PROXY=
-RATE_LIMIT_STORE=
 ```
 
 ## `.env.example` - client
@@ -80,7 +76,7 @@ NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=
 - `web/.env.local` and `api/.env` hold real values and are never committed.
 - `web/.env.example` and `api/.env.example` are committed.
 - Each folder has its own .gitignore; because .env* patterns match .env.example, each must include !.env.example.
-- Web deployment receives only public vars (NEXT_PUBLIC_*). API deployment receives CORS origin, BetterAuth URL/audience/secret, MongoDB, Stripe, Cloudinary, Gemini secrets, and constants (PAYMENT_CURRENCY, PAYMENT_CURRENCY_EXPONENT, CHECKOUT_SESSION_TTL_MIN, TRUST_PROXY, RATE_LIMIT_STORE).
+- Web deployment receives only public vars (NEXT_PUBLIC_*). API deployment receives CORS origin, BetterAuth URL/audience/secret, MongoDB, Stripe, Cloudinary, Gemini secrets, and constants (PAYMENT_CURRENCY, PAYMENT_CURRENCY_EXPONENT, CHECKOUT_SESSION_TTL_MIN).
 
 ## Related docs
 

@@ -29,6 +29,7 @@ Purpose: Define the database topology, the single ID type used everywhere, and t
 | 7 | `notifications` | Persisted in-app notifications (Q-01) | [collections/notifications.md](collections/notifications.md) |
 | 8 | `sellerApplications` | Seller approval queue | [collections/seller-applications.md](collections/seller-applications.md) |
 | — | Internal auth collections | `session`, `account`, `verification`, `jwks` — not counted among the eight business collections (Q-29) | [collections/betterauth-internal.md](collections/betterauth-internal.md) |
+| — | Internal counters | `rateLimits` — temporary, deleted by a TTL index (Q-99) | [../api/middleware.md](../api/middleware.md) |
 
 ## Conventions
 

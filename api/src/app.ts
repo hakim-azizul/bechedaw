@@ -10,6 +10,9 @@ import { usersRoutes } from "./modules/users/users.routes.js";
 // Vercel detects this file as the entry point and serves the default export.
 const app = express();
 
+// Vercel is the one proxy in front of us, so req.ip is the address it reports, not a client's claim.
+app.set("trust proxy", 1);
+
 app.use(helmet());
 app.use(
   cors({
