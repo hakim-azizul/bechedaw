@@ -18,9 +18,11 @@ Script: `npm run seed:categories` in `api/` (`src/seed/categories.ts`). Each cat
 
 They belong to the owner's approved seller account, so that account must exist first.
 
+Script: `npm run seed:listings -- <seller email>` in `api/` (`src/seed/listings.ts`), after `seed:categories`. It stops if the account is not an approved, unbanned seller. Each listing has a free-license Unsplash photo of the item, stored in our Cloudinary at 1200x900.
+
 | Status | Count | Notes |
 |---|---|---|
-| `approved` | ≥ 25 | At least two pages at page size 12. Mix of conditions, locations, categories and prices; at least four `isFeatured=true` (one full home page row). |
+| `approved` | 34 | Three pages at page size 12, at least five in each active category, in Dhaka, Chattogram, Sylhet, Khulna and Rajshahi, with prices in BDT. Eight have `isFeatured=true` (two full home page rows). Includes a used iPhone in Dhaka under 30,000 BDT, for the AI assistant example in the brief. |
 | `pending` | 3 | Awaiting admin approval. |
 | `rejected` | 2 | With `rejectionReason` set. |
 
