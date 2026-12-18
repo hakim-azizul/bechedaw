@@ -38,14 +38,14 @@ Purpose: Define the API base URL, response envelope, error format, validation sh
 }
 ```
 
-Machine-readable codes: `ERR_AUTH_*`, `ERR_ROLE_*`, `ERR_VALIDATION`, `ERR_NOT_FOUND`, `ERR_CONFLICT`, `ERR_PAY_*`, `ERR_UPLOAD_*`, `ERR_AI_*`, `ERR_RATE_LIMIT`, `ERR_INTERNAL`.
+Machine-readable codes: ERR_AUTH_*, ERR_ROLE_*, ERR_SELLER_NOT_APPROVED, ERR_ACCOUNT_BANNED, ERR_VALIDATION, ERR_NOT_FOUND, ERR_CONFLICT, ERR_OWN_LISTING, ERR_LISTING_RESERVED, ERR_LISTING_UNAVAILABLE, ERR_ORDER_NOT_PURCHASABLE, ERR_PAY_*, ERR_UPLOAD_*, ERR_AI_*, ERR_RATE_LIMIT, ERR_INTERNAL.
 
 ## Status code usage
 
 | Code | Use |
 |---|---|
 | `400` | Malformed request / invalid query parameter / regex escape failure |
-| `401` | Missing, expired, or invalid JWT; no session |
+| `401` | Missing, invalid, or expired JWT (`ERR_AUTH_TOKEN_EXPIRED` for expiry); no session |
 | `403` | Role, approval, ban, or ownership-role check failed (wrong role) |
 | `404` | Resource does not exist or is not visible to caller (includes non-owner access to prevent enumeration, BR-SEC-04) |
 | `409` | Invariant conflict: duplicate review/payment/application, stale reservation, refund freeze, soft-delete guard |

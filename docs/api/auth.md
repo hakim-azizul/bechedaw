@@ -43,7 +43,7 @@ Purpose: Define authentication endpoints and the BetterAuth JWKS route.
 | Auth | Bearer or session cookie |
 | Request | none |
 | Success | `200 { "user", "role", "sellerStatus", "isBanned" }` — used to rehydrate private routes on refresh |
-| Errors | `401 ERR_SESSION_EXPIRED` |
+| Errors | `401 ERR_AUTH_TOKEN_EXPIRED` / `401 ERR_AUTH_INVALID_TOKEN` |
 | FR · BR | FR-AUTH-03, FR-AUTH-10 · BR-AUTH-04 |
 
 ## API-AUTH-05 — `GET /api/auth/jwks`

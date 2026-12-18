@@ -2,7 +2,7 @@ Purpose: Outline every Challenge 4 and dashboard aggregation pipeline, naming ea
 
 # Aggregation pipelines
 
-> All statistics are computed on the backend (Challenge 4); the client renders values only. Enums are defined in [`../domain/state-machines.md`](../domain/state-machines.md). "Active" means `status=approved` (Q-04). Recent = latest 5 and trends = last 12 months (Q-23).
+> All statistics are computed on the backend (Challenge 4); the client renders values only. Enums are defined in [`../domain/state-machines.md`](../domain/state-machines.md). "Active" means `status=approved` (Q-04). Recent = latest 5 and trends = last 12 months (Q-23). Seller-facing order lists/counts exclude `pending` (unpaid); revenue and order counters count only paid, non-refunded payments (Q-71g, BR-ORDER-15).
 
 ## 1. Per-seller totals — FR-ANALYTICS-01
 
@@ -13,13 +13,13 @@ Purpose: Outline every Challenge 4 and dashboard aggregation pipeline, naming ea
   { "$project": { "status": "$_id", "count": 1, "_id": 0 } }
 ]
 ```
-Plus an orders branch: `$match` `{ sellerId }` → `$group` by `status` → `$sum amount` as `revenue`, `$lookup` from `users` for buyer info, `$sort` `{ createdAt: -1 }`, `$limit: 5` for recent orders. `active` count is the `approved` bucket with no paid order.
+Plus an orders branch: `$match` `{ sellerId, status: { $ne: "pending" } }` for seller-facing counts/lists → `$group` by `status`; revenue via payments/orders where `paymentStatus: "paid"` (exclude refunded) → `$sum amount`; `$lookup` from `users` for buyer info, `$sort` `{ createdAt: -1 }`, `$limit: 5` for recent orders. `active` count is the `approved` bucket.
 
 ## 2. Monthly revenue trends — FR-ANALYTICS-02
 
 ```json
 [
-  { "$match": { "status": { "$in": ["confirmed", "shipped", "delivered"] } } },
+  { "$match": { "paymentStatus": "paid", "status": { "$in": ["confirmed", "shipped", "delivered"] } } },
   { "$group": { "_id": { "$dateToString": { "format": "%Y-%m", "date": "$createdAt" } }, "revenue": { "$sum": "$amount" } } },
   { "$project": { "month": "$_id", "revenue": 1, "_id": 0 } },
   { "$sort": { "month": 1 } },
@@ -72,7 +72,7 @@ The `approved` bucket is displayed as "active" in dashboards (Q-04).
       "users": [ { "$group": { "_id": "$role", "count": { "$sum": 1 } } } ],
       "sellers": [ { "$match": { "role": "seller" } }, { "$group": { "_id": "$sellerStatus", "count": { "$sum": 1 } } } ],
       "listings": [ { "$match": { "deletedAt": null } }, { "$group": { "_id": "$status", "count": { "$sum": 1 } } } ],
-      "orders": [ { "$group": { "_id": null, "count": { "$sum": 1 }, "revenue": { "$sum": "$amount" } } } ]
+      "orders": [ { "$match": { "status": { "$ne": "pending" } } }, { "$group": { "_id": null, "count": { "$sum": 1 }, "revenue": { "$sum": { "$cond": [{ "$eq": ["$paymentStatus", "paid"] }, "$amount", 0] } } } } ]
   } },
   { "$project": { "totalUsers": 1, "totalSellers": 1, "totalListings": 1, "totalOrders": 1, "totalRevenue": 1 } }
 ]
@@ -118,7 +118,7 @@ Hidden on the home page when the result is empty (Q-20).
 ```json
 [
   { "$match": { "buyerId": "<ObjectId>" } },
-  { "$group": { "_id": null, "totalOrders": { "$sum": 1 }, "amountSpent": { "$sum": "$amount" } } },
+  { "$group": { "_id": null, "totalOrders": { "$sum": 1 }, "amountSpent": { "$sum": { "$cond": [{ "$eq": ["$paymentStatus", "paid"] }, "$amount", 0] } } } },
   { "$project": { "totalOrders": 1, "amountSpent": 1 } }
 ]
 ```

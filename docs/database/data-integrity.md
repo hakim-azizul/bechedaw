@@ -8,7 +8,7 @@ Purpose: Specify the database-level mechanisms that keep reservations, history, 
 
 - `CHECKOUT_SESSION_TTL_MIN = 31` (Stripe requires at least 30 minutes after creation, Q-62).
 - `reservedUntil` and `orders.expiresAt` = Stripe session expiry + 5 min.
-- ONE shared money helper converts major units to minor units with `Math.round(amount * 10^exponent)`; currency exponent comes from config (Q-32 OPEN).
+- ONE shared money helper converts major units to minor units with `Math.round(amount * 10 ** exponent)` (JS `**`, not `^`); currency exponent comes from config (Q-32 OPEN).
 
 ## Atomic reservation — Q-06/Q-39/Q-63
 
@@ -39,7 +39,7 @@ orderUpdate = { $set: { expiresAt: new Date(sessionExpiry + 5 * 60 * 1000) } }
 - Stripe Checkout `expires_at` uses `CHECKOUT_SESSION_TTL_MIN`; `reservedUntil` and `orders.expiresAt` = expiry + 5 min.
 - `checkout.session.expired` webhook clears `reservedBy`/`reservedUntil` early and sets the payment attempt `pending -> failed`.
 - A listing whose `reservedUntil < now` is free without a cron job (lazy expiry).
-- A `null` reservation result triggers a re-read of the listing to return `ERR_LISTING_RESERVED` (held by another buyer) vs `ERR_LISTING_UNAVAILABLE` (not approved/banned/deleted/sold) (Q-66).
+- A `null` reservation result triggers a re-read of the listing to return `ERR_OWN_LISTING` (buyer is the seller, Q-45), `ERR_LISTING_RESERVED` (held by another buyer), or `ERR_LISTING_UNAVAILABLE` (not approved/banned/deleted/sold) (Q-66/Q-71e).
 - Compensation: if order insert or Stripe session creation fails after reservation, release the reservation and cancel the order in the catch path (Q-62).
 
 ## Lazy stale-order cancellation — Q-39/Q-65
@@ -48,20 +48,22 @@ orderUpdate = { $set: { expiresAt: new Date(sessionExpiry + 5 * 60 * 1000) } }
 1. anyone attempts to reserve that listing (BEFORE the reservation attempt), or
 2. the buyer opens the order.
 
-Before cancelling, retrieve the Stripe session status. Call `sessions.expire`; if Stripe reports the session is already complete, run the confirmation handler instead of cancelling (Q-65). No background job runs. The cancelled order gets a timeline entry with `byRole`/`byUserId` (Q-16/B).
+Before cancelling, retrieve the Stripe session status. Call `sessions.expire`; if Stripe reports the session is already complete, run the confirmation handler instead of cancelling (Q-65). When a stale pending order is cancelled, its `pending` payment row becomes `failed` (Q-71c). No background job runs. The cancelled order gets a timeline entry with `byRole`/`byUserId` (Q-16/B).
 
-## Cancellation cleanup & purchasability re-check — Q-50/Q-51/Q-59/Q-64
+## Cancellation cleanup & purchasability re-check — Q-50/Q-51/Q-59/Q-64/Q-68/Q-70
 
-Any cancellation (buyer cancel, lazy stale, admin listing removal, seller ban) runs in one service call:
+Any cancellation (buyer cancel, lazy stale, admin listing removal, seller ban, buyer ban) runs in one service call:
 1. Retrieve session status / call `stripe.checkout.sessions.expire(sessionId)`; if already complete, run confirmation instead (Q-65).
-2. Clear `listings.reservedBy`/`reservedUntil` and `orders.expiresAt`.
+2. Clear `listings.reservedBy`/`reservedUntil` and `orders.expiresAt`; mark the order's current pending payment row `failed` when the cancellation is stale/cancel path (Q-71c).
 3. Append a timeline entry with the acting role.
 
-At callback/webhook, locate the order via `orders.sessionId` in OUR database (never query string or Stripe metadata). Re-check purchasability (Q-59/Q-64): order must be `pending`, listing `approved`, seller not banned, `reservedBy == buyerId`, and `session.amount_total` must equal the minor-unit form of `order.amount` and `session.currency` must equal `order.currency`. Any mismatch counts as failure (refund path) and is logged for admin. On failure, record the payment `paid`, run an automatic Stripe refund (idempotency key `refund-<paymentId>`), set `order.status=cancelled` and `orders.paymentStatus=refunded`; if auto-refund fails keep payment `paid` with `refundError` (needs-attention, retryable) (Q-61).
+At callback/webhook, locate the order via `payments.transactionId` (= Stripe session id, unique) then `payments.orderId` (Q-68). `orders.sessionId` is the CURRENT live session only. `checkout.session.expired` marks only that attempt `pending -> failed`; it cancels order + releases reservation ONLY if `orders.sessionId == session.id` (retry-caused expires never touch order/reservation).
 
-## Retry reservation — Q-56/Q-63
+Re-check purchasability (Q-59/Q-64/Q-70): order `pending`, listing `approved`, seller not banned, **buyer not banned**, `reservedBy == buyerId`, and amount/currency match (`session.amount_total` == minor-unit `order.amount`, `session.currency` == `order.currency`). Any mismatch/failure is logged for admin. On failure: record payment `paid`, auto-refund (idempotency `refund-<paymentId>`), order `cancelled`, `orders.paymentStatus=refunded`; if auto-refund fails keep payment `paid` with `refundError` (needs-attention, retryable) (Q-61).
 
-A retry for the same order first expires the old live session, then creates a new one (Q-63). It extends `reservedUntil`/`expiresAt` only while the current hold belongs to this buyer and is unexpired. Otherwise re-acquire atomically using the conditional update above; a competing holder returns `409`. Stale-order cancellation runs BEFORE the reservation attempt.
+## Retry reservation — Q-56/Q-63/Q-71d
+
+A retry for the same order first expires the old live session; if `expire(oldSession)` reports the session is already complete, run the confirmation handler instead of creating a new session (Q-71d). Otherwise create a new session. It extends `reservedUntil`/`expiresAt` only while the current hold belongs to this buyer and is unexpired; else re-acquire atomically (stale-order cancellation runs BEFORE reservation attempt). Competing holder returns `409`. `orders.sessionId` is updated to the new current session only when a new session is created.
 
 ## Refund listing outcome — Q-52
 
@@ -87,8 +89,8 @@ Requires MongoDB Atlas replica set (transactions are not supported on standalone
 |---|---|
 | Seller approval | Target `sellerApplications.status → approved`, `users.role`/`sellerStatus` update, notification insert. Guard: target `status=pending` AND `nidOrDocument != null`. Partial failure rolls back all three. |
 | Admin promotion | If an open pending application exists, close it as `approved` (`reviewedBy`, `reviewedAt`); otherwise insert an approved record; update user; all in one transaction. |
-| Payment confirmation (Q-60) | Conditional `{ transactionId, status:'pending' } -> paid`; set order `confirmed` + `paymentStatus=paid`, listing `sold`, timeline entries, notifications. Duplicate paid-index key error → refund the duplicate attempt and set that payment row `pending -> refunded` with `refundReason='duplicate_payment'` (idempotent). |
-| Ban / unban (Q-66) | Write `users.isBanned` and `listings.sellerIsBanned` in the same transaction. After commit: cancel seller's pending orders and expire sessions; revoke BetterAuth sessions (Q-67). |
+| Payment confirmation (Q-69) | ONE tx in order: (1) payments conditional `{transactionId,status:'pending'}->paid` (no match=no-op); (2) listings `updateOne({_id,status:'approved',reservedBy:buyerId,sellerIsBanned:false,deletedAt:null}, sold+clear reservation)` matchedCount 0 => abort; (3) orders `updateOne({_id,status:'pending'}, confirmed+paymentStatus paid+timeline)` matchedCount 0 => abort; (4) notifications. On abort run purchasability-failure path after tx. Duplicate paid-index key error aborts tx; after tx set `refundReason='duplicate_payment'`, Stripe refund, move row `pending->refunded` only after refund succeeds; if refund fails row stays `pending` with `refundError` (needs-attention). |
+| Ban / unban (Q-66/Q-70) | Write `users.isBanned` and `listings.sellerIsBanned` in the same transaction. After commit: cancel seller's pending orders AND the banned user's own pending buyer orders, expire sessions, release reservations; revoke BetterAuth sessions (Q-67). |
 | Refund completion | Stripe refund succeeds → `payments.status=refunded` (+ `stripeRefundId`), `orders.status=refunded`, listing back to `approved` only if order was `confirmed`, notification; on gateway failure nothing changes and `refundRequest.refundError` is recorded for retry. |
 
 **Rule:** Stripe/external calls never run inside a DB transaction. Commit DB state first, then perform Stripe cleanup (expire sessions, refunds) with idempotent retries; the purchasability re-check is the safety net (Q-66).
@@ -105,13 +107,13 @@ Requires MongoDB Atlas replica set (transactions are not supported on standalone
 | One pending order per listing | Partial unique index `orders.listingId` where `status=pending` (Q-63). |
 | Order lookup by Stripe session | Unique/sparse index `orders.sessionId` (Q-59). |
 
-## Ban propagation — Phase 2 requirement 1 / Q-66
+## Ban propagation — Phase 2 requirement 1 / Q-66 / Q-70
 
-On ban/unban, write `users.isBanned` and the denormalized `listings.sellerIsBanned` in the same transaction so public search stays a single-collection query. After commit, cancel the seller's pending orders and expire their Stripe sessions (idempotent cleanup). Revoke the user's BetterAuth sessions; Next.js route guards honor `isBanned` (Q-67). In-flight confirmed/shipped orders remain visible to admin (Q-07).
+On ban/unban, write `users.isBanned` and the denormalized `listings.sellerIsBanned` in the same transaction so public search stays a single-collection query. After commit, cancel the seller's pending orders AND the banned user's own pending buyer orders, expire their Stripe sessions, release reservations (idempotent cleanup). Revoke the user's BetterAuth sessions; Next.js route guards honor `isBanned` (Q-67). In-flight confirmed/shipped orders remain visible to admin (Q-07).
 
-## Webhook integrity — Q-42/Q-60
+## Webhook integrity — Q-42/Q-60/Q-68
 
-Verify `stripe-signature` against the **raw** request body; mount the webhook route with raw body parsing before the JSON parser. Callback and webhook handlers are idempotent by `transactionId` and by the partial paid index. Handlers require `payment_status === 'paid'` (Q-62). Webhook events: `checkout.session.completed`, `checkout.session.expired`, `charge.refunded` (idempotent safety net).
+Verify `stripe-signature` against the **raw** request body; mount the webhook route with raw body parsing before the JSON parser. Callback and webhook handlers are idempotent by `transactionId` and by the partial paid index. Handlers require `payment_status === 'paid'` (Q-62). Order lookup: `payments.transactionId` -> `payments.orderId` (Q-68). Webhook events: `checkout.session.completed` (process via payments lookup), `checkout.session.expired` (mark attempt failed; cancel/release only if current session), `charge.refunded` (idempotent safety net).
 
 ## Related docs
 

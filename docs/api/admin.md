@@ -70,7 +70,7 @@ Purpose: Define admin-only overview, moderation, order/refund, transaction, and 
 |---|---|
 | Auth | Admin |
 | Request | `{ "reason": string }` |
-| Validation | `approved → rejected`; soft retain; cancel pending orders, expire sessions, release reservation (Q-51) |
+| Validation | `approved → rejected`; soft retain; cancel pending orders, expire sessions, release reservation, mark pending payment failed (Q-51/Q-71c) |
 | Success | `200 { "status": "rejected", "cancelledOrders": number }` |
 | Errors | `409 ERR_INVALID_STATUS`, `403` |
 | FR · BR | FR-ADMIN-11, FR-LIST-08, FR-LIST-11 · BR-LIST-05, BR-LIST-07, BR-LIST-09, BR-ORDER-07 |

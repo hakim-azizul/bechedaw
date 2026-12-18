@@ -1,4 +1,4 @@
-Purpose: Define BetterAuth storage, JWT/JWKS verification in Express, and DB-authoritative authorization.
+﻿Purpose: Define BetterAuth storage, JWT/JWKS verification in Express, and DB-authoritative authorization.
 
 # Auth architecture
 
@@ -13,35 +13,44 @@ Purpose: Define BetterAuth storage, JWT/JWKS verification in Express, and DB-aut
 
 ```text
 jwks = createRemoteJWKSet(new URL(`${BETTER_AUTH_URL}/api/auth/jwks`))
-{ payload } = await jwtVerify(token, jwks, { issuer: BETTER_AUTH_URL })
-sub = String(payload.sub)
+{ payload } = await jwtVerify(token, jwks, { issuer: BETTER_AUTH_URL, audience: BETTER_AUTH_AUDIENCE, algorithms: ['EdDSA'] })
+sub = String(payload.sub)  // must be valid ObjectId string; malformed => 401 (never 500)
 user = await users.findById(new ObjectId(sub))   // role, sellerStatus, isBanned
 ```
 
-- `jose` verifies signature, expiry, and issuer; a tampered or expired token → `401`.
+- `jose` verifies signature, expiry, issuer, and audience; algorithm is restricted (Q-67).
+- Expired token => `401 ERR_AUTH_TOKEN_EXPIRED`. Client refreshes session once and retries the original request; this keeps a logged-in user from being logged out by a normal private-route refresh.
 - The JWT `role` claim is never used for an access decision (Q-40).
-- `new ObjectId(sub)` is the single conversion point between BetterAuth's string id and MongoDB's `ObjectId`; `$lookup` requires matching types on both sides.
+- `new ObjectId(sub)` is the single conversion point between BetterAuth's string id and MongoDB's `ObjectId`.
 
 ## Authorization checks (DB values only)
 
 | Check | Source | Failure |
 |---|---|---|
 | Authenticated | verified JWT + user row exists | `401` |
-| Role | `user.role` from DB | `403` |
-| Approved seller | `role=seller` AND `sellerStatus=approved` | `403` or pending status page |
-| Not banned | `isBanned=false` | `403` |
+| Role | `user.role` from DB | `403 ERR_ROLE_FORBIDDEN` |
+| Approved seller | `role=seller` AND `sellerStatus=approved` | `403 ERR_SELLER_NOT_APPROVED` |
+| Not banned | `isBanned=false` | `403 ERR_ACCOUNT_BANNED` |
 | Admin protected | `role=admin`; no self-ban, no admin-on-admin ban/demotion (Q-48) | `403` |
-| Ownership | `buyerId`/`sellerId`/`reviewerId`/`sellerApplication.userId` equals caller unless admin | `403` |
+| Ownership | enforced inside DB query/filter by resource predicate (order: buyer OR seller OR admin); non-owner => 404, wrong role => 403 (Q-67/BR-SEC-04) | `404` / `403` |
 
-Approvals and bans take effect on the next request without a token refresh because authorization reads the DB every time (Q-40).
+Approvals and bans take effect on the next request because authorization reads the DB every time (Q-40).
 
-## Session persistence
+## Session persistence and private-route refresh
 
-BetterAuth session cookie is HTTP-only; Next middleware and the client rehydrate from BetterAuth on refresh, so private routes keep the session and do not redirect to login.
+- BetterAuth session cookie is HTTP-only. On a private-route refresh, Next.js middleware/server guard checks the BetterAuth session (cookie) and allows rendering when session is valid.
+- Client API calls send `Authorization: Bearer <JWT>`. If the access token is expired, the client performs one BetterAuth session refresh/JWT re-issue, then retries the original request once. If refresh fails, user is redirected to login.
+- Result: refreshing a private route keeps the user logged in (no spurious logout on access-token expiry).
+
+## Ban/unban behavior
+
+- Ban/unban writes `users.isBanned` and `listings.sellerIsBanned` in one DB transaction, then commits (FR-ADMIN-13).
+- After commit: revoke BetterAuth sessions for the banned user; cancel seller pending orders and banned user's own pending buyer orders; expire sessions/release reservations (idempotent cleanup). 
+- Next.js route guards and server `resolveUser`/`requireNotBanned` honor DB `isBanned` on next request, so banned users are blocked even before cookie expiry.
 
 ## Related docs
 
 - [../database/collections/betterauth-internal.md](../database/collections/betterauth-internal.md)
-- [middleware reference](../api/middleware.md)
+- [../api/middleware.md](../api/middleware.md)
 - [security.md](security.md)
 - [decisions/ADR-002-betterauth-storage.md](decisions/ADR-002-betterauth-storage.md)

@@ -3,7 +3,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 # Open questions & assumptions
 
 > Input: [`../requirements/original-brief.md`](../requirements/original-brief.md) — read-only, never modified.
-> Decisions: Q-01–Q-31, Q-33–Q-37, and Q-39–Q-67 are `Status: ACCEPTED` and binding. Q-32 is `Status: OPEN` pending Stripe BDT verification. Q-38 is `Status: DEFERRED` (Google login not in v1). An `> ASSUMPTION:` line is logged for every entry, including extensions beyond the brief.
+> Decisions: Q-01–Q-31, Q-33–Q-37, and Q-39–Q-71 are `Status: ACCEPTED` and binding (Q-59/Q-60 amended by Q-68). Q-32 is `Status: OPEN` pending Stripe BDT verification. Q-38 is `Status: DEFERRED` (Google login not in v1). An `> ASSUMPTION:` line is logged for every entry, including extensions beyond the brief.
 
 ## Status legend
 
@@ -75,8 +75,8 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-56 | Retry extends or re-acquires reservation | Q-39 / Q-43 | ACCEPTED |
 | Q-57 | Search via escaped case-insensitive `$regex`, not `$text` | Brief Challenge 2 | ACCEPTED |
 | Q-58 | Notification trigger timing and refund type | Brief §Notifications | ACCEPTED |
-| Q-59 | Callback amount/currency verification and order lookup | Q-21 / Q-57 | ACCEPTED |
-| Q-60 | Payment row lifecycle and conditional confirmation | Q-43 / Q-50 | ACCEPTED |
+| Q-59 | Callback amount/currency verification and order lookup (amended by Q-68) | Q-21 / Q-57 | ACCEPTED |
+| Q-60 | Payment row lifecycle and conditional confirmation (amended by Q-68) | Q-43 / Q-50 | ACCEPTED |
 | Q-61 | Refund idempotency, failures, and retry handling | Q-42 / Q-52 | ACCEPTED |
 | Q-62 | Session TTL constant and compensation on failure | Q-39 / Q-50 | ACCEPTED |
 | Q-63 | One pending order per listing and reuse | Q-06 / Q-43 | ACCEPTED |
@@ -84,6 +84,10 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-65 | Cancel/lazy-cancel race with Stripe session status | Q-50 / Q-65 | ACCEPTED |
 | Q-66 | External calls outside DB transactions | Q-49 / Q-51 | ACCEPTED |
 | Q-67 | API hardening (validation, JWT, CORS, ownership, error chain) | Brief Challenge 3 / Q-40 | ACCEPTED |
+| Q-68 | Order lookup and current-session rule (amends Q-59/Q-60) | Q-59 / Q-60 | ACCEPTED |
+| Q-69 | Confirmation transaction is conditional (atomic re-check) | Q-60 / Q-50 | ACCEPTED |
+| Q-70 | Banned buyers: cancel own pending orders + buyer purchasability check | Q-07 / Q-18 | ACCEPTED |
+| Q-71 | Smaller fixes (sessionId index, money helper, stale payment fail, retry-complete, ERR_OWN_LISTING, needs-attention view, seller visibility/revenue) | Q-60 / Q-61 / Q-63 | ACCEPTED |
 
 ## Detail
 
@@ -156,6 +160,10 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-65 | Q-50 / Q-65 | Cancel and lazy cancel can race with a completed Stripe session. | (a) Cancel unconditionally; (b) check session status first. | (b) Before cancelling call `sessions.expire`; if Stripe says the session is already complete, run the confirmation handler instead of cancelling. Lazy cancel retrieves session status first. | ACCEPTED |
 | Q-66 | Q-49 / Q-51 | External Stripe calls inside DB transactions can roll back inconsistently. | (a) Keep inside transaction; (b) commit first, then external calls. | (b) Commit DB state first, then perform Stripe cleanup (expire, refunds) with idempotent retries; purchasability re-check is the safety net. Ban/unban transaction writes `isBanned` and `sellerIsBanned`; after commit cancels pending orders and expires sessions. Reservation `null` result: re-read listing to return `ERR_LISTING_RESERVED` vs `ERR_LISTING_UNAVAILABLE`. | ACCEPTED |
 | Q-67 | Brief Challenge 3 / Q-40 | API input handling, JWT options, CORS, and ownership lack concrete hardening rules. | (a) Current middleware; (b) strict schema + issuer/audience + explicit public routes + in-filter ownership + Helmet/error chain. | (b) Strict validation rejecting unknown keys; coerce query values; never pass `req.query` to a Mongo filter. `verifyJwt` reads only `Authorization: Bearer`, checks issuer AND audience, restricts algorithms (default EdDSA); expired → `401 ERR_AUTH_TOKEN_EXPIRED` with one client refresh/retry. CORS never throws 403 and allows no-Origin requests; explicit PUBLIC ROUTES skip verifyJwt. Ownership inside query filter with per-resource predicates; non-owner → 404, wrong role → 403; distinct `ERR_SELLER_NOT_APPROVED`/`ERR_ACCOUNT_BANNED`; ban revokes BetterAuth sessions. Add Helmet, JSON body limit, central error/404 handlers, `asyncHandler`; rate limiting uses MongoDB-backed store or documented serverless limitation; set `trust proxy`. | ACCEPTED |
+| Q-68 | Q-59 / Q-60 | Order lookup via `orders.sessionId` breaks when a retry creates a new session. | (a) Keep `orders.sessionId` as lookup; (b) locate via payments row and make `orders.sessionId` the current live session only. | (b) Locate order for callback/webhook via `payments.transactionId` (= Stripe session id, unique) then `payments.orderId`, NOT `orders.sessionId`. `orders.sessionId` stores only the CURRENT live session. `checkout.session.expired` for any session marks only that attempt's payment row `pending -> failed`; it cancels order + releases reservation ONLY if `orders.sessionId == session.id`. Expired events caused by our own `expire()` during retry never touch order/reservation. `checkout.session.completed` for an old session is still processed through payments lookup (confirm if purchasable, otherwise refund). | ACCEPTED |
+| Q-69 | Q-60 / Q-50 | Separate read-then-write re-check can race with reservation changes. | (a) Read-then-write; (b) conditional atomic transaction. | (b) Confirmation is ONE MongoDB transaction in order: (1) payments conditional `{ transactionId, status:'pending' } -> paid` (no match = no-op); (2) listings `updateOne({ _id, status:'approved', reservedBy: buyerId, sellerIsBanned:false, deletedAt:null }, sold, clear reservation)` matchedCount 0 => abort; (3) orders `updateOne({ _id, status:'pending' }, confirmed + paymentStatus paid + timeline)` matchedCount 0 => abort; (4) notifications. On abort, after tx run purchasability-failure path (record payment paid, auto-refund idempotency `refund-<paymentId>`, order cancelled, paymentStatus refunded). Duplicate-key error from partial unique paid index aborts tx; afterwards in separate operation set `refundReason='duplicate_payment'` on that attempt row, run Stripe refund, move row `pending -> refunded` only after refund succeeds; if refund fails row stays `pending` with `refundError` and appears in needs-attention list. | ACCEPTED |
+| Q-70 | Q-07 / Q-18 | Banned buyer can still hold a pending order. | (a) Seller ban only; (b) ban also cancels buyer's own pending orders and blocks buyer purchasability. | (b) Ban/unban also cancels the banned user's OWN pending orders as buyer (after commit: expire sessions, release reservations, same idempotent cleanup as banned seller), and purchasability check requires buyer `isBanned=false` in addition to seller check. | ACCEPTED |
+| Q-71 | Q-60 / Q-61 / Q-63 | Small but real correctness gaps (sessionId null index, XOR helper, stale payment row, retry-complete, own-listing error code, needs-attention definition, seller visibility). | (a) Leave implicit; (b) define explicitly. | (b) (a) index #27 on `orders.sessionId` becomes PARTIAL unique with `partialFilterExpression: { sessionId: { $type: 'string' } }` (field omitted until set; never stored as null; orders.md default accordingly); (b) money helper uses `10 ** exponent` (JS `^` is XOR); (c) when a stale order is cancelled, its `pending` payment row becomes `failed`; (d) Retry: if `expire(oldSession)` reports session already complete, run confirmation handler instead of creating a new session; (e) reservation `findOneAndUpdate` null re-read distinguishes `ERR_OWN_LISTING` (buyer is seller, Q-45) from `ERR_LISTING_RESERVED` and `ERR_LISTING_UNAVAILABLE`; (f) admin needs-attention view: payments with `refundError != null` (status `paid`, or `pending` for duplicate-payment case) plus orders with `refundRequest.status='approved'` and `refundRequest.refundError != null`; add partial index on payments `{ refundError: 1 }` where `refundError` is string, with exact query; (g) seller-facing lists and seller dashboard counts show only orders not `pending` (unpaid); revenue and order counters count only paid, non-refunded payments (acceptance criteria in relevant FR/analytics docs; verify aggregation-pipelines.md). | ACCEPTED |
 
 ## Assumption log
 
@@ -217,6 +225,10 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 > ASSUMPTION: Q-56 — Retrying should reuse the hold when valid, otherwise re-acquire atomically to preserve single-quantity safety.
 > ASSUMPTION: Q-57 — Escaped case-insensitive regex gives partial-word matching without a text index; escaping prevents regex injection.
 > ASSUMPTION: Q-58 — A seller should be notified when an order is actually paid; refund decisions are order-status updates.
+> ASSUMPTION: Q-68 — Payments row is the source of truth for session->order lookup; `orders.sessionId` is only the current live session to avoid retry/expired-event races.
+> ASSUMPTION: Q-69 — Conditional updates inside one transaction prevent races; duplicate-paid-index abort is handled after tx with idempotent refund.
+> ASSUMPTION: Q-70 — Banning a buyer must also stop their own pending checkouts; seller-ban cleanup alone is insufficient.
+> ASSUMPTION: Q-71 — These clarifications prevent null-index collisions, wrong math, stale pending rows, and ambiguous reservation errors.
 
 ## Phase 2 requirements
 

@@ -30,7 +30,7 @@ Purpose: Define the `orders` collection fields, types, constraints, and an examp
 | `refundRequest.decidedBy` | ObjectId \| null | No | `null` | No | **Extension (Q-58/B):** admin who decided. |
 | `refundRequest.adminNote` | string \| null | No | `null` | No | **Extension (Q-58/B):** decision explanation. |
 | `refundRequest.refundError` | string \| null | No | `null` | No | **Extension (Q-61):** last Stripe refund failure; request stays `approved` and retryable. |
-| `sessionId` | string \| null | No | `null` | No | **Extension (Q-59/Q-60):** Stripe Checkout Session id used to locate the order in OUR DB at callback/webhook (never query string/metadata). |
+| `sessionId` | string | No | *(omitted until set)* | No | **Extension (Q-59/Q-60/Q-68):** CURRENT live Stripe Checkout Session id; never stored as `null`; lookup for callback/webhook uses `payments.transactionId` then `payments.orderId` (Q-68). |
 | `expiresAt` | Date \| null | No | `null` | No | **Extension (Q-39/B):** order-level reservation expiry = Stripe session expiry + 5 min; used with `status=pending` for lazy stale sweep. |
 | `buyerContact.name` | string | Yes | — | No | **Extension (B):** copied at checkout; visible only to this order's seller and admin. |
 | `buyerContact.phone` | string | Yes | — | No | **Extension (B):** same visibility rule. |

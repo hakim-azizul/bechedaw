@@ -1,47 +1,64 @@
-Purpose: Define the Express middleware chain, including JWT/JWKS verification, DB-authoritative authorization, ownership checks, and the Stripe raw-body mount.
+﻿Purpose: Define the Express middleware chain, including JWT/JWKS verification, DB-authoritative authorization, ownership checks, and the Stripe raw-body mount.
 
 # Middleware
 
-> Chain order is specified in [`../architecture/backend-architecture.md`](../architecture/backend-architecture.md). Authorization rules: [`../domain/roles-and-permissions.md`](../domain/roles-and-permissions.md).
+> Chain order is specified in [../architecture/backend-architecture.md](../architecture/backend-architecture.md). Auth rules: [../domain/roles-and-permissions.md](../domain/roles-and-permissions.md). Errors: [conventions.md](conventions.md).
+
+## Chain order
+
+1. `trust proxy` (deployment-configured; required for correct client IP when rate limiting behind proxy/serverless).
+2. `helmet()`
+3. `cors` (allow only `CLIENT_ORIGIN`; never throw 403; requests with no `Origin` header are allowed for non-browser/callback clients)
+4. `POST /api/payments/webhook` mounted with `express.raw({ type: 'application/json', limit: '1mb' })` **before** JSON parser (BR-PAY-07)
+5. `express.json({ limit: '1mb' })` for all other routes
+6. `rateLimit(bucket)` (MongoDB-backed store or documented serverless limitation; not in-memory on serverless)
+7. route-level: `verifyJwt` (skipped for PUBLIC ROUTES) -> `resolveUser` -> `requireNotBanned` / `requireRole` / `requireApprovedSeller` / `requireOwnership` / `validate(schema)`
+8. controller wrapped by `asyncHandler`
+9. 404 handler (unknown route) -> central error handler (standard error envelope, no stack traces in production)
+
+## Middleware responsibilities
 
 | Middleware | Responsibility | Failure |
 |---|---|---|
-| `cors` | Allow only `CLIENT_ORIGIN` | `403` |
-| `rawBody` (webhook only) | Mount `express.raw({ type: 'application/json' })` on `POST /api/payments/webhook` **before** the JSON parser (Q-42, BR-PAY-07) | `400` on invalid body |
-| `express.json()` | Parse JSON for all other routes; skipped on webhook | `400` |
-| `verifyJwt` | `jose` `createRemoteJWKSet` + `jwtVerify`; validates signature, expiry, issuer; attaches `sub` and routing-only `role` | `401` |
-| `resolveUser` | Convert `sub` string to `ObjectId`; read `role`, `sellerStatus`, `isBanned` from DB; attach `req.user` | `401` if user missing |
-| `requireRole(...roles)` | Authorize from **DB** `req.user.role` only, never JWT claim (Q-40) | `403` |
-| `requireApprovedSeller` | `role=seller` AND `sellerStatus=approved` | `403` or pending status page |
-| `requireNotBanned` | `isBanned=false` | `403` |
-| `requireOwnership(field)` | Compare resource owner id to `req.user._id` inside the query filter (no IDOR, FR-AUTH-07, BR-SEC-04); per-resource predicates (order: buyer OR seller OR admin) | `404` for non-owner, `403` for wrong role |
-| `validate(schema)` | Zod validation of body/query/params; produces `error.details[]` | `422` |
-| `rateLimit(bucket)` | Auth, checkout, AI, upload buckets | `429` |
+| `helmet` | Security headers | - |
+| `cors` | Allow only `CLIENT_ORIGIN`; do not reject missing `Origin` | misconfig => 500 at boot; never 403 for normal CORS handling |
+| `rawBody` (webhook only) | Preserve raw body for Stripe signature verification | `400` invalid body |
+| `express.json()` | Parse JSON (size-limited) | `400` malformed / `413` too large |
+| `verifyJwt` | Read only `Authorization: Bearer <token>`; `jose` `createRemoteJWKSet` + `jwtVerify`; verify signature, expiry, issuer AND audience; restrict algorithm to BetterAuth-configured algorithm (default EdDSA); attach `sub` and routing-only `role` claim (never used for authorization) | expired => `401 ERR_AUTH_TOKEN_EXPIRED`; missing/invalid/malformed `sub` => `401 ERR_AUTH_INVALID_TOKEN` (never 500) |
+| `resolveUser` | `new ObjectId(String(payload.sub))` (single conversion point); load `role`, `sellerStatus`, `isBanned` from DB; attach `req.user` | user missing => `401` |
+| `requireRole(...roles)` | Authorize from DB `req.user.role` only (Q-40) | wrong role => `403 ERR_ROLE_FORBIDDEN` |
+| `requireApprovedSeller` | `role=seller` AND `sellerStatus=approved` | pending/not approved => `403 ERR_SELLER_NOT_APPROVED` |
+| `requireNotBanned` | `isBanned=false` (DB) | banned => `403 ERR_ACCOUNT_BANNED` |
+| `requireOwnership(getPredicate)` | Enforce ownership inside the DB query/filter predicate (no separate post-fetch existence leak). Per-resource: listing seller owner/admin; order buyer OR seller OR admin; review reviewer/admin; seller application owner/admin; payment owner via order buyer/seller or admin. | non-owner/non-visible => `404 ERR_NOT_FOUND`; wrong role => `403` (BR-SEC-04) |
+| `validate(schema)` | Zod schema for body/query/params; strict object schemas reject unknown keys (prevents mass assignment of role/status/isBanned/price/amount); explicit coercion for query numbers/booleans; never pass raw `req.query` to a Mongo filter | `422 ERR_VALIDATION` with `error.details[]` |
+| `rateLimit(bucket)` | Auth, checkout, AI, upload buckets; serverless-safe store | `429 ERR_RATE_LIMIT` |
+
+## PUBLIC ROUTES (skip `verifyJwt`)
+
+Exact public routes (method+path): `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/jwks`, `GET /api/categories`, `GET /api/categories/:id`, `GET /api/listings`, `GET /api/listings/featured`, `GET /api/listings/:id`, `GET /api/reviews/seller/:sellerId`, `GET /api/reviews/testimonials`, `GET /api/analytics/testimonials`, `GET /api/payments/callback` (Stripe session verified server-side), `POST /api/payments/webhook` (Stripe signature verified). All other `/api/*` routes require JWT + DB user unless explicitly added here.
 
 ## resolveUser contract
 
 ```js
-const { payload } = await jwtVerify(token, jwks, { issuer: BETTER_AUTH_URL });
-const user = await users.findById(new ObjectId(String(payload.sub)));
+const { payload } = await jwtVerify(token, jwks, { issuer: BETTER_AUTH_URL, audience: BETTER_AUTH_AUDIENCE, algorithms: ['EdDSA'] });
+const sub = String(payload.sub);
+if (!/^[a-fA-F0-9]{24}$/.test(sub)) throw err(401, 'ERR_AUTH_INVALID_TOKEN');
+const user = await users.findOne({ _id: new ObjectId(sub) });
 // authorization uses user.role / user.sellerStatus / user.isBanned only
 ```
 
-- `sub` is the string form of `users._id`; one conversion point (`new ObjectId`).
-- A ban or approval change takes effect on the next request without token refresh (Q-40).
-- `$lookup` sides must both be `ObjectId` ([../database/overview.md](../database/overview.md)).
+- JWT `role` claim is routing hint only (Q-40). Ban/approval takes effect on next request.
+- Ban/unban revokes BetterAuth sessions after commit (FR-ADMIN-13, Q-67) and Next.js guards honor `isBanned`.
 
-## Webhook mount order
+## Error/async handling
 
-```text
-app.post('/api/payments/webhook', express.raw({ type: 'application/json' }), webhookController)
-app.use(express.json())
-// all other routers
-```
-
-Invalid `stripe-signature` → `400`; duplicate events are idempotent (BR-PAY-02).
+- Controllers are wrapped with `asyncHandler` so rejected promises reach the central error handler.
+- Central error handler returns the standard envelope (`{ success:false, error:{ code, message, details? } }`), maps known errors, and hides stack traces in production.
+- 404 handler returns `ERR_NOT_FOUND` for unknown routes.
 
 ## Related docs
 
-- [auth architecture](../architecture/auth-architecture.md)
-- [security](../architecture/security.md)
+- [conventions.md](conventions.md)
 - [payment-flow.md](payment-flow.md)
+- [../architecture/auth-architecture.md](../architecture/auth-architecture.md)
+- [../architecture/security.md](../architecture/security.md)

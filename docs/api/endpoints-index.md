@@ -15,8 +15,8 @@ Purpose: Index every endpoint with a stable API-ID, method, path, auth, role, an
 | API-USER-02 | PATCH | `/api/users/me` | Bearer+DB | Any | Update name, image, phone, address, business info | [users.md](users.md) |
 | API-USER-03 | GET | `/api/users` | Bearer+DB | Admin | User list/search | [users.md](users.md) |
 | API-USER-04 | GET | `/api/users/:id` | Bearer+DB | Admin | User detail + orders | [users.md](users.md) |
-| API-USER-05 | POST | `/api/users/:id/ban` | Bearer+DB | Admin | Ban/suspend (not admin targets, Q-48) | [users.md](users.md) |
-| API-USER-06 | POST | `/api/users/:id/unban` | Bearer+DB | Admin | Unban | [users.md](users.md) |
+| API-USER-05 | POST | `/api/users/:id/ban` | Bearer+DB | Admin | Ban/suspend + propagate/cancel pending orders (Q-48/Q-70) | [users.md](users.md) |
+| API-USER-06 | POST | `/api/users/:id/unban` | Bearer+DB | Admin | Unban + propagate (Q-66/Q-70) | [users.md](users.md) |
 | API-USER-07 | POST | `/api/users/:id/promote` | Bearer+DB | Admin | Promote to seller (Q-17/Q-49) | [users.md](users.md) |
 | API-SELLERAPP-01 | POST | `/api/seller-applications` | Bearer+DB | User | Become a Seller application | [seller-applications.md](seller-applications.md) |
 | API-SELLERAPP-02 | GET | `/api/seller-applications/me` | Bearer+DB | User | Own application status | [seller-applications.md](seller-applications.md) |
@@ -44,7 +44,7 @@ Purpose: Index every endpoint with a stable API-ID, method, path, auth, role, an
 | API-ORDER-01 | POST | `/api/orders/checkout` | Bearer+DB | Buyer | Reserve + create order + Stripe session | [orders.md](orders.md) |
 | API-ORDER-02 | GET | `/api/orders/mine` | Bearer+DB | Buyer | My Orders / My Purchases | [orders.md](orders.md) |
 | API-ORDER-03 | GET | `/api/orders/:id` | Bearer+DB | Owner/Admin | Order detail + timeline | [orders.md](orders.md) |
-| API-ORDER-04 | POST | `/api/orders/:id/cancel` | Bearer+DB | Buyer | Cancel + expire session (Q-50) | [orders.md](orders.md) |
+| API-ORDER-04 | POST | `/api/orders/:id/cancel` | Bearer+DB | Buyer | Cancel + expire session; complete => confirm (Q-50/Q-65) | [orders.md](orders.md) |
 | API-ORDER-05 | POST | `/api/orders/:id/mark-shipped` | Bearer+DB | Seller owner | Mark shipped (Q-53 guard) | [orders.md](orders.md) |
 | API-ORDER-06 | POST | `/api/orders/:id/mark-delivered` | Bearer+DB | Buyer/Seller | Mark delivered + `deliveredBy` | [orders.md](orders.md) |
 | API-ORDER-07 | POST | `/api/orders/:id/refund-request` | Bearer+DB | Buyer | Create refund request (Q-53) | [orders.md](orders.md) |
@@ -52,12 +52,13 @@ Purpose: Index every endpoint with a stable API-ID, method, path, auth, role, an
 | API-ORDER-09 | GET | `/api/orders/:id/receipt` | Bearer+DB | Buyer/Admin | Receipt for paid orders (Q-24) | [orders.md](orders.md) |
 | API-ORDER-10 | GET | `/api/orders` | Bearer+DB | Admin | All orders with filters | [admin.md](admin.md) |
 | API-ORDER-11 | POST | `/api/orders/:id/refund-decision` | Bearer+DB | Admin | Approve/reject refund (Q-42) | [admin.md](admin.md) |
-| API-PAYMENT-01 | POST | `/api/payments/retry` | Bearer+DB | Buyer | New session, extend/re-acquire (Q-56) | [payments.md](payments.md) |
+| API-PAYMENT-01 | POST | `/api/payments/retry` | Bearer+DB | Buyer | New session, extend/re-acquire; complete-session => confirm (Q-56/Q-71d) | [payments.md](payments.md) |
 | API-PAYMENT-02 | GET | `/api/payments/callback` | Public (Stripe) | — | Primary verification + redirect (Q-21) | [payments.md](payments.md) |
 | API-PAYMENT-03 | POST | `/api/payments/webhook` | Public (signature) | — | Safety net + session expired (Q-42/Q-50) | [payments.md](payments.md) |
 | API-PAYMENT-04 | GET | `/api/payments/:id` | Bearer+DB | Owner/Admin | Payment detail | [payments.md](payments.md) |
 | API-PAYMENT-05 | GET | `/api/payments/history` | Bearer+DB | Owner/Admin | Payment history | [payments.md](payments.md) |
 | API-PAYMENT-06 | POST | `/api/payments/:id/refund` | Bearer+DB | Admin | Execute Stripe refund (Q-42) | [payments.md](payments.md) |
+| API-PAYMENT-07 | POST | `/api/payments/:id/refund/retry` | Bearer+DB | Admin | Retry failed auto/approved refund idempotently (Q-61/Q-71f) | [payments.md](payments.md) |
 | API-REVIEW-01 | POST | `/api/reviews` | Bearer+DB | Buyer | Review delivered order | [reviews.md](reviews.md) |
 | API-REVIEW-02 | GET | `/api/reviews/mine` | Bearer+DB | Buyer | My Reviews | [reviews.md](reviews.md) |
 | API-REVIEW-03 | GET | `/api/reviews/seller/:sellerId` | Public | — | Seller reviews + trust score | [reviews.md](reviews.md) |
@@ -74,6 +75,7 @@ Purpose: Index every endpoint with a stable API-ID, method, path, auth, role, an
 | API-ADMIN-01 | GET | `/api/admin/overview` | Bearer+DB | Admin | Platform aggregates | [admin.md](admin.md) |
 | API-ADMIN-02 | GET | `/api/admin/sellers` | Bearer+DB | Admin | Seller accounts by status | [admin.md](admin.md) |
 | API-ADMIN-03 | GET | `/api/admin/transactions` | Bearer+DB | Admin | Platform-wide payments | [admin.md](admin.md) |
+| API-ADMIN-04 | GET | `/api/admin/refunds/needs-attention` | Bearer+DB | Admin | Needs-attention refund rows (BR-PAY-16) + retry target list | [admin.md](admin.md) |
 | API-ANALYTICS-01 | GET | `/api/analytics/user/overview` | Bearer+DB | Buyer | User dashboard stats | [analytics.md](analytics.md) |
 | API-ANALYTICS-02 | GET | `/api/analytics/seller/overview` | Bearer+DB | Seller | Seller dashboard stats | [analytics.md](analytics.md) |
 | API-ANALYTICS-03 | GET | `/api/analytics/admin/overview` | Bearer+DB | Admin | Admin dashboard stats + trends | [analytics.md](analytics.md) |
