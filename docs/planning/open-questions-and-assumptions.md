@@ -108,6 +108,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-89 | Deadline and delivery schedule | Owner | ACCEPTED |
 | Q-90 | Who runs git; stop after each task | Owner | ACCEPTED |
 | Q-91 | Uploading profile and category images | Brief §Registration / §Manage Categories | ACCEPTED |
+| Q-92 | Drop unused endpoints; trust score in listing details | Final audit | ACCEPTED |
 
 ## Detail
 
@@ -203,6 +204,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-89 | Owner | Deadline and order of work? | - | Submit on 2026-12-23. Deploy both apps on 2026-12-18, then features; production smoke test at the end of every day. Schedule in `planning/roadmap.md`. | ACCEPTED |
 | Q-90 | Owner | Who runs git? | - | The owner. After each task the agent stops and gives the exact `git add` and `git commit` commands from `planning/commit-plan.md`, and continues only after the owner replies "done". | ACCEPTED |
 | Q-91 | Brief §Registration / §Manage Categories | Registration takes a profile image, but API-UPLOAD-01 needed a login and had no profile or category image kind. | (a) Create the account, then upload the image with the new session and save it through API-USER-02; (b) public signed upload before registration; (c) send the file through Express. | (a) One form for the user. The profile image is **required in the register form**: a file must be selected and pass the type and size check before submit. If the upload fails after the account is created, the account stays and the user adds the image from the profile page. `profile-image` and `category-image` (admin only) are added to API-UPLOAD-01; no public upload endpoint. | ACCEPTED |
+| Q-92 | Final audit | Three endpoints are used by no page. | (a) Keep; (b) drop. | (b) Drop API-PAYMENT-04, API-ANALYTICS-05 and API-ANALYTICS-08 (retired). API-ANALYTICS-03 keeps the monthly order trend from its pipeline, shown as a chart. The seller trust score is returned inside API-LISTING-03 and shown on the listing details page. | ACCEPTED |
 
 ## Assumption log
 

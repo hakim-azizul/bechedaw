@@ -18,7 +18,7 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 
 | # | Task | Day | Status | Notes |
 |---:|---|---|---|---|
-| 1 | TASK-S-09 | Dec 18 | TODO | |
+| 1 | TASK-S-09 | Dec 18 | REVIEW | Live check needs the Vercel API project |
 | 2 | TASK-C-08 | Dec 18 | TODO | |
 | 3 | TASK-S-10 | Dec 18 | TODO | |
 | 4 | TASK-S-11 | Dec 18 | TODO | |

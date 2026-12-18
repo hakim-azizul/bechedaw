@@ -37,15 +37,9 @@ Purpose: Define payment retry, callback, webhook, history, detail, refund execut
 | Errors | `400 ERR_INVALID_SIGNATURE` |
 | FR / BR | FR-PAY-03, FR-PAY-08, FR-PAY-11 / BR-PAY-02, BR-PAY-07, BR-PAY-11, BR-PAY-13, BR-ORDER-07, BR-EXT-01 |
 
-## API-PAYMENT-04 - `GET /api/payments/:id`
+## API-PAYMENT-04 - RETIRED
 
-| Item | Detail |
-|---|---|
-| Auth | Owner (buyer/seller of order) or Admin; ownership inside query/filter (BR-SEC-04) |
-| Request | `:id` |
-| Success | `200 { "transactionId", "amount", "method": "stripe", "status", "gatewayResponse" }` |
-| Errors | `403 ERR_ROLE_FORBIDDEN`, `404 ERR_NOT_FOUND` |
-| FR / BR | FR-PAY-04, FR-PAY-06 / BR-PAY-04, BR-SEC-04 |
+Not used by any page (Q-92). Payment data comes from API-PAYMENT-05 and API-ADMIN-03. Do not implement.
 
 ## API-PAYMENT-05 - `GET /api/payments/history`
 

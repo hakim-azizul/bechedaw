@@ -33,7 +33,7 @@ Purpose: Index every endpoint with a stable API-ID, method, path, auth, role, an
 | API-CATEGORY-05 | DELETE | `/api/categories/:id` | Bearer+DB | Admin | Delete if no listings (BR-LIST-06) | [categories.md](categories.md) |
 | API-LISTING-01 | GET | `/api/listings` | Public | — | Search/filter/sort/paginate (Challenge 2, Q-57) | [listings.md](listings.md) |
 | API-LISTING-02 | GET | `/api/listings/featured` | Public | — | Home featured listings | [listings.md](listings.md) |
-| API-LISTING-03 | GET | `/api/listings/:id` | Public (optionalAuth) | - | Detail; view increment only for public approved non-owner/admin (Q-82a/b) | [listings.md](listings.md) |
+| API-LISTING-03 | GET | `/api/listings/:id` | Public (optionalAuth) | - | Detail with seller trust score; view increment only for public approved non-owner/admin (Q-82a/b) | [listings.md](listings.md) |
 | API-LISTING-04 | POST | `/api/listings` | Bearer+DB | Seller approved | Create listing (`pending`) | [listings.md](listings.md) |
 | API-LISTING-05 | PATCH | `/api/listings/:id` | Bearer+DB | Owner seller | Edit, re-moderation rules (Q-47) | [listings.md](listings.md) |
 | API-LISTING-06 | DELETE | `/api/listings/:id` | Bearer+DB | Owner/Admin | Soft delete with guards (Q-46) | [listings.md](listings.md) |
@@ -56,7 +56,7 @@ Purpose: Index every endpoint with a stable API-ID, method, path, auth, role, an
 | API-PAYMENT-01 | POST | `/api/payments/retry` | Bearer+DB | Buyer | New session first, DB write, then expire old (Q-72) | [payments.md](payments.md) |
 | API-PAYMENT-02 | GET | `/api/payments/callback` | Public (Stripe) | — | Primary verification + redirect (Q-21) | [payments.md](payments.md) |
 | API-PAYMENT-03 | POST | `/api/payments/webhook` | Public (signature) | — | Safety net + session expired (Q-42/Q-50) | [payments.md](payments.md) |
-| API-PAYMENT-04 | GET | `/api/payments/:id` | Bearer+DB | Owner/Admin | Payment detail | [payments.md](payments.md) |
+| API-PAYMENT-04 | — | — | — | — | RETIRED: unused; see API-PAYMENT-05 and API-ADMIN-03 (Q-92) | [payments.md](payments.md) |
 | API-PAYMENT-05 | GET | `/api/payments/history` | Bearer+DB | Owner/Admin | Payment history | [payments.md](payments.md) |
 | API-PAYMENT-06 | — | — | — | — | RETIRED: merged into API-ORDER-11 (execute) and API-PAYMENT-07 (retry) | [payments.md](payments.md) |
 | API-PAYMENT-07 | POST | `/api/payments/:id/refund/retry` | Bearer+DB | Admin | Retry failed auto/approved refund idempotently (Q-61/Q-71f) | [payments.md](payments.md) |
@@ -82,10 +82,10 @@ Purpose: Index every endpoint with a stable API-ID, method, path, auth, role, an
 | API-ANALYTICS-02 | GET | `/api/analytics/seller/overview` | Bearer+DB | Seller | Seller dashboard stats | [analytics.md](analytics.md) |
 | API-ANALYTICS-03 | GET | `/api/analytics/admin/overview` | Bearer+DB | Admin | Admin dashboard stats + trends | [analytics.md](analytics.md) |
 | API-ANALYTICS-04 | GET | `/api/analytics/seller/revenue-trends` | Bearer+DB | Seller | Monthly revenue (12 months) | [analytics.md](analytics.md) |
-| API-ANALYTICS-05 | GET | `/api/analytics/admin/order-trends` | Bearer+DB | Admin | Monthly order trends | [analytics.md](analytics.md) |
+| API-ANALYTICS-05 | — | — | — | — | RETIRED: part of API-ANALYTICS-03 (Q-92) | [analytics.md](analytics.md) |
 | API-ANALYTICS-06 | GET | `/api/analytics/admin/categories` | Bearer+DB | Admin | Popular categories | [analytics.md](analytics.md) |
 | API-ANALYTICS-07 | GET | `/api/analytics/admin/applications` | Bearer+DB | Admin | Pending counts + approval trends | [analytics.md](analytics.md) |
-| API-ANALYTICS-08 | GET | `/api/analytics/sellers/:id/trust-score` | Bearer+DB | Any | Computed trust score | [analytics.md](analytics.md) |
+| API-ANALYTICS-08 | — | — | — | — | RETIRED: part of API-LISTING-03 and API-REVIEW-03 (Q-92) | [analytics.md](analytics.md) |
 | API-ANALYTICS-09 | — | — | — | — | RETIRED: duplicate of API-REVIEW-06 | [analytics.md](analytics.md) |
 | API-AI-01 | POST | `/api/ai/chat` | Public (optionalAuth) | Any, incl. guests | Bechedaw Assistant chat (Q-85) | [ai-assistant.md](ai-assistant.md) |
 | API-AI-02 | GET | `/api/ai/categories` | Public (optionalAuth) | Any, incl. guests | Category/condition help (Q-85) | [ai-assistant.md](ai-assistant.md) |

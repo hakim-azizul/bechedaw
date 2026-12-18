@@ -35,7 +35,14 @@ Both are deployed on 2026-12-18, before feature work, and smoke-tested daily (Q-
 | `trust proxy` | Set for the Vercel proxy chain. For proxied `/api/auth/*` requests, verify which header carries the real client IP; login is also limited per email so one shared IP cannot weaken it. |
 | Time limit | Gemini calls use a timeout below the function limit and return `502 ERR_AI_PROVIDER`, never a platform `504`. |
 
-> ASSUMPTION: Q-86 - Vercel's Express support, function duration limit, forwarded-IP headers and raw-body behavior must be checked against official docs and the live deployment at build time.
+Checked against Vercel's official docs on 2026-12-18:
+
+- Express is detected from `src/app.ts` with a default export; no `vercel.json`, build command or rewrite is needed.
+- Hobby functions run up to 300 seconds. Request and response bodies are limited to 4.5 MB, which is why images go straight to Cloudinary.
+- The default region is `iad1` (Washington, D.C.). Set the region nearest to the Atlas cluster in Settings > Functions.
+- `express.static()` is ignored on Vercel; the API serves no static files.
+
+> ASSUMPTION: Q-86 - forwarded-IP headers and the webhook raw body still have to be proven on the live deployment.
 
 ## Steps
 

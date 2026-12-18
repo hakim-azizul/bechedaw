@@ -44,15 +44,9 @@ Purpose: Define dashboard statistics endpoints backed by MongoDB aggregation pip
 | Errors | `403` |
 | FR · BR | FR-ANALYTICS-02 |
 
-## API-ANALYTICS-05 — `GET /api/analytics/admin/order-trends`
+## API-ANALYTICS-05 — RETIRED
 
-| Item | Detail |
-|---|---|
-| Auth | Admin |
-| Request | `?months=12` |
-| Success | `200 [{ "month", "orders" }]` |
-| Errors | `403` |
-| FR · BR | FR-ANALYTICS-05 |
+Included in API-ANALYTICS-03 as `monthlyOrderTrend` (Q-92). Do not implement.
 
 ## API-ANALYTICS-06 — `GET /api/analytics/admin/categories`
 
@@ -74,15 +68,9 @@ Purpose: Define dashboard statistics endpoints backed by MongoDB aggregation pip
 | Errors | `403` |
 | FR · BR | FR-ANALYTICS-07 |
 
-## API-ANALYTICS-08 — `GET /api/analytics/sellers/:id/trust-score`
+## API-ANALYTICS-08 — RETIRED
 
-| Item | Detail |
-|---|---|
-| Auth | Any authenticated user |
-| Request | `:sellerId` |
-| Success | `200 { "averageRating": 4.6, "reviewCount": 12 }` computed via `$avg`/`$round`, not stored (Q-09) |
-| Errors | `404` |
-| FR · BR | FR-REVIEW-05 · BR-REVIEW-03 |
+The trust score is returned by API-LISTING-03 and API-REVIEW-03 (Q-92). Do not implement.
 
 ## API-ANALYTICS-09 — RETIRED
 

@@ -111,7 +111,7 @@ Trend branch: `$match` `{ status: 'approved', reviewedAt: { $gte: "<12 months ag
   { "$project": { "averageRating": { "$round": ["$averageRating", 1] }, "reviewCount": 1, "_id": 0 } }
 ]
 ```
-Computed on read; no `trustScore` field is stored (Q-09).
+Computed on read for API-LISTING-03 and API-REVIEW-03; no `trustScore` field is stored (Q-09).
 
 ## 9. Testimonials — FR-REVIEW-06
 

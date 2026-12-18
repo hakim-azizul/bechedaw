@@ -50,9 +50,9 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 | Auth | Public with `optionalAuth` (Q-82a): valid Bearer identifies viewer (DB-resolved); missing/invalid/expired => anonymous (never 401). |
 | Request | `:id` (ObjectId) |
 | Visibility | `approved`, not deleted, seller not banned => public. `pending`/`rejected` => visible only to owner or admin with `preview: true`; everyone else 404. Deleted or seller banned => 404 (admin may view in admin context). |
-| Success | `200` detail with title, description, images, price, condition, category, seller location, `views`, and `preview` when applicable; increments `views` only on successful public view of an `approved` listing and never for owner or admin (no dedup v1; rate-limited) (Q-82b). |
+| Success | `200` detail with title, description, images, price, condition, category, location, `views`, `seller: { "id", "name", "trustScore": { "averageRating", "reviewCount" } }`, and `preview` when applicable. `trustScore` is computed on read by pipeline 8 of [../database/aggregation-pipelines.md](../database/aggregation-pipelines.md); with no reviews it is `{ "averageRating": null, "reviewCount": 0 }` (Q-92); increments `views` only on successful public view of an `approved` listing and never for owner or admin (no dedup v1; rate-limited) (Q-82b). |
 | Errors | `404 ERR_NOT_FOUND` for non-visible listing |
-| FR / BR | FR-LIST-05 / BR-LIST-01, BR-LIST-03 |
+| FR / BR | FR-LIST-05, FR-REVIEW-05 / BR-LIST-01, BR-LIST-03, BR-REVIEW-03 |
 
 ## API-LISTING-04 — `POST /api/listings`
 

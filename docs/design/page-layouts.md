@@ -33,7 +33,8 @@ Footer
 
 ## Listing detail (`/listings/[id]`)
 ```text
-[Image gallery] [Title/price/condition/category/location/seller/trust]
+[Image gallery] [Title/price/condition/category/location/seller]
+                [Trust score: average rating + review count, or "No reviews yet"]
 [Description]
 [Buy Now / Wishlist]
 [Seller reviews]
