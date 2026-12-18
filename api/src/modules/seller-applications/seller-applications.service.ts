@@ -1,5 +1,5 @@
 import { MongoServerError, ObjectId, type ClientSession } from "mongodb";
-import { client } from "../../config/mongo.js";
+import { inTransaction } from "../../config/mongo.js";
 import { HttpError } from "../../middleware/errors.js";
 import { pageMeta } from "../../middleware/pagination.js";
 import { notify } from "../notifications/notifications.service.js";
@@ -228,8 +228,4 @@ async function makeSeller(user: User, application: SellerApplication, session: C
     },
     session,
   );
-}
-
-function inTransaction(work: (session: ClientSession) => Promise<void>) {
-  return client.withSession((session) => session.withTransaction(work));
 }

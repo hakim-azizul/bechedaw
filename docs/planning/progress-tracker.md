@@ -39,8 +39,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 19 | TASK-C-17 | Dec 19 | DONE | `/listings` and `/become-seller` are still linked but not built: tasks 25 and 29 |
 | 20 | TASK-S-18 | Dec 20 | DONE | |
 | 21 | TASK-S-19 | Dec 20 | DONE | |
-| 22 | TASK-S-20 | Dec 20 | REVIEW | Documents are opened through an expiring link; the Cloudinary PDF setting stays off |
-| 23 | TASK-S-21 | Dec 20 | TODO | |
+| 22 | TASK-S-20 | Dec 20 | DONE | Documents are opened through an expiring link; the Cloudinary PDF setting stays off |
+| 23 | TASK-S-21 | Dec 20 | REVIEW | Removing a listing releases its reservation. Cancelling its pending order comes with TASK-S-27, because orders do not exist yet |
 | 24 | TASK-S-22 | Dec 20 | TODO | |
 | 25 | TASK-C-18 | Dec 20 | TODO | |
 | 26 | TASK-C-19 | Dec 20 | TODO | |

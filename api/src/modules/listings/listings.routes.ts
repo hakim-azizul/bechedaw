@@ -1,9 +1,11 @@
 import { Router } from "express";
 import { optionalAuth, requireApprovedSeller, requireRole, requireUser } from "../../middleware/auth.js";
 import { parseId, validate } from "../../middleware/validate.js";
+import { rejectSchema } from "../seller-applications/seller-applications.validation.js";
 import * as service from "./listings.service.js";
 import {
   createListingSchema,
+  featureSchema,
   myListingsSchema,
   searchListingsSchema,
   updateListingSchema,
@@ -12,6 +14,7 @@ import {
 export const listingsRoutes = Router();
 
 const sellerOnly = [requireUser, requireApprovedSeller];
+const adminOnly = [requireUser, requireRole("admin")];
 
 listingsRoutes.get("/", async (req, res) => {
   const query = validate(searchListingsSchema, req.query);
@@ -44,4 +47,23 @@ listingsRoutes.patch("/:id", ...sellerOnly, async (req, res) => {
 
 listingsRoutes.delete("/:id", requireUser, requireRole("seller", "admin"), async (req, res) => {
   res.json({ success: true, data: await service.deleteListing(parseId(req.params.id), req.user!) });
+});
+
+listingsRoutes.post("/:id/approve", ...adminOnly, async (req, res) => {
+  res.json({ success: true, data: await service.approveListing(parseId(req.params.id)) });
+});
+
+listingsRoutes.post("/:id/reject", ...adminOnly, async (req, res) => {
+  const { reason } = validate(rejectSchema, req.body);
+  res.json({ success: true, data: await service.rejectListing(parseId(req.params.id), reason) });
+});
+
+listingsRoutes.post("/:id/remove", ...adminOnly, async (req, res) => {
+  const { reason } = validate(rejectSchema, req.body);
+  res.json({ success: true, data: await service.removeListing(parseId(req.params.id), reason) });
+});
+
+listingsRoutes.post("/:id/feature", ...adminOnly, async (req, res) => {
+  const { isFeatured } = validate(featureSchema, req.body);
+  res.json({ success: true, data: await service.featureListing(parseId(req.params.id), isFeatured) });
 });

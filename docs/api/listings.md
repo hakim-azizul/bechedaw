@@ -29,7 +29,7 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 | Auth | Public |
 | Request | `q, categoryId, minPrice, maxPrice, condition, location, sort, page, limit` |
 | Validation | Params parsed server-side; an invalid value or an unknown parameter → `422`; regex input escaped |
-| Success | `200 { "data": [listing cards], "meta": { page, limit, total, totalPages, hasNext } }`. A card has `_id`, `title`, `description`, `images`, `price`, `condition`, `location`, `status`, `rejectionReason` (only set on a seller's own rejected listing), `views`, `createdAt`, `category: { _id, name, slug }`, `seller: { _id, name }` and `isReserved`; never who reserved it |
+| Success | `200 { "data": [listing cards], "meta": { page, limit, total, totalPages, hasNext } }`. A card has `_id`, `title`, `description`, `images`, `price`, `condition`, `location`, `status`, `rejectionReason` (only set on a seller's own rejected listing), `views`, `isFeatured`, `createdAt`, `category: { _id, name, slug }`, `seller: { _id, name }` and `isReserved`; never who reserved it |
 | Errors | `422 ERR_VALIDATION` |
 | FR · BR | FR-SEARCH-01, FR-SEARCH-02, FR-SEARCH-03, FR-SEARCH-04, FR-SEARCH-05, FR-SEARCH-06, FR-LIST-01 · BR-SEARCH-01, BR-SEARCH-02 |
 

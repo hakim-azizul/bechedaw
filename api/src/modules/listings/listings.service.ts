@@ -1,14 +1,16 @@
 import { ObjectId, type Filter } from "mongodb";
-import { db } from "../../config/mongo.js";
+import { db, inTransaction } from "../../config/mongo.js";
 import { ownedBy } from "../../middleware/auth.js";
 import { HttpError } from "../../middleware/errors.js";
 import { pageMeta, type Page } from "../../middleware/pagination.js";
 import { categories } from "../categories/categories.model.js";
+import { notify } from "../notifications/notifications.service.js";
 import { getTrustScore } from "../reviews/reviews.service.js";
 import { verifyImage } from "../uploads/uploads.service.js";
 import type { User } from "../users/users.model.js";
 import { listings, type Listing } from "./listings.model.js";
 import type {
+  AdminListingsInput,
   CreateListingInput,
   MyListingsInput,
   SearchListingsInput,
@@ -37,18 +39,33 @@ const sortBy = {
 
 // Filters, sorts and pages inside MongoDB (docs/api/listings.md, Challenge 2).
 export function searchListings(query: SearchListingsInput) {
-  const { q, categoryId, minPrice, maxPrice, condition, location, sort } = query;
+  return findPage({ ...searchFilter(query), ...visible }, sortBy[query.sort], query);
+}
+
+// The same search for admins: listings in every status, also those of banned sellers.
+export function searchAllListings(query: AdminListingsInput) {
+  const { status, sellerId, isFeatured } = query;
+  const filter = {
+    ...searchFilter(query),
+    deletedAt: null,
+    ...(status && { status }),
+    ...(sellerId && { sellerId }),
+    ...(isFeatured !== undefined && { isFeatured }),
+  };
+  return findPage(filter, sortBy[query.sort], query);
+}
+
+function searchFilter(query: SearchListingsInput): Filter<Listing> {
+  const { q, categoryId, minPrice, maxPrice, condition, location } = query;
   const price = { ...(minPrice !== undefined && { $gte: minPrice }), ...(maxPrice !== undefined && { $lte: maxPrice }) };
 
-  const filter: Filter<Listing> = {
-    ...visible,
+  return {
     ...(q && { $or: [{ title: contains(q) }, { description: contains(q) }] }),
     ...(categoryId && { categoryId }),
     ...(Object.keys(price).length && { price }),
     ...(condition && { condition }),
     ...(location && { location: contains(location) }),
   };
-  return findPage(filter, sortBy[sort], query);
 }
 
 export function listFeatured() {
@@ -96,6 +113,7 @@ type ListingCard = Pick<
   | "status"
   | "rejectionReason"
   | "views"
+  | "isFeatured"
   | "createdAt"
 > & {
   category: { _id: ObjectId; name: string; slug: string };
@@ -129,6 +147,7 @@ function findCards(filter: Filter<Listing>, sort: Record<string, 1 | -1>, { page
           status: 1,
           rejectionReason: 1,
           views: 1,
+          isFeatured: 1,
           createdAt: 1,
           category: 1,
           seller: 1,
@@ -244,6 +263,69 @@ export async function deleteListing(_id: ObjectId, user: User) {
 export function listMyListings(seller: User, { status, page, limit }: MyListingsInput) {
   const filter = { sellerId: seller._id, deletedAt: null, ...(status && { status }) };
   return findPage(filter, sortBy.newest, { page, limit });
+}
+
+export function approveListing(_id: ObjectId) {
+  return moderate(_id, "pending", { status: "approved", rejectionReason: null });
+}
+
+export function rejectListing(_id: ObjectId, reason: string) {
+  return moderate(_id, "pending", { status: "rejected", rejectionReason: reason });
+}
+
+// Takes an inappropriate listing offline. It stays in the database for old orders (Q-36).
+export function removeListing(_id: ObjectId, reason: string) {
+  return moderate(_id, "approved", {
+    status: "rejected",
+    rejectionReason: reason,
+    reservedBy: null,
+    reservedUntil: null,
+  });
+}
+
+// Saves the decision of an admin and tells the seller, both or neither. Only works when the listing
+// still has the status `from`, so two admins cannot decide twice.
+async function moderate(
+  _id: ObjectId,
+  from: Listing["status"],
+  changes: Pick<Listing, "status" | "rejectionReason"> & Partial<Listing>,
+) {
+  const { status, rejectionReason } = changes;
+  await inTransaction(async (session) => {
+    const listing = await listings.findOneAndUpdate(
+      { _id, status: from, deletedAt: null },
+      { $set: { ...changes, updatedAt: new Date() } },
+      { session },
+    );
+    if (!listing) {
+      const current = await listings.findOne({ _id, deletedAt: null }, { session });
+      if (!current) throw notFound();
+      throw new HttpError(409, "ERR_INVALID_STATUS", `This listing is ${current.status}, not ${from}.`);
+    }
+    const approved = status === "approved";
+    await notify(
+      {
+        userId: listing.sellerId,
+        type: approved ? "listing_approved" : "listing_rejected",
+        title: approved ? "Listing approved" : from === "approved" ? "Listing removed" : "Listing rejected",
+        message: approved
+          ? `"${listing.title}" is now visible to buyers.`
+          : `"${listing.title}" is not visible to buyers. Reason: ${rejectionReason}`,
+        relatedId: _id,
+      },
+      session,
+    );
+  });
+  return { status, rejectionReason };
+}
+
+export async function featureListing(_id: ObjectId, isFeatured: boolean) {
+  const { matchedCount } = await listings.updateOne(
+    { _id, deletedAt: null },
+    { $set: { isFeatured, updatedAt: new Date() } },
+  );
+  if (!matchedCount) throw notFound();
+  return { isFeatured };
 }
 
 async function checkCategory(_id: ObjectId) {

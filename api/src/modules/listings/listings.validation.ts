@@ -4,10 +4,12 @@ import { pageFields } from "../../middleware/pagination.js";
 import { CONDITIONS, LISTING_STATUSES } from "./listings.model.js";
 
 // Checks an id of 24 hex characters and turns it into an ObjectId.
-const categoryId = z
-  .string()
-  .regex(/^[a-f0-9]{24}$/i, "Choose a category.")
-  .transform((id) => new ObjectId(id));
+const objectId = (message: string) =>
+  z
+    .string()
+    .regex(/^[a-f0-9]{24}$/i, message)
+    .transform((id) => new ObjectId(id));
+const categoryId = objectId("Choose a category.");
 
 // Validates POST /api/listings. Every field is required. `status` and `sellerId` are not in the
 // list, so sending them is refused: the server sets them.
@@ -52,7 +54,19 @@ export const searchListingsSchema = z.strictObject({
   ...pageFields,
 });
 
+// Validates the query of GET /api/admin/listings: everything from the public search, plus three
+// filters for admins. stringbool turns the text "true" or "false" into a boolean.
+export const adminListingsSchema = searchListingsSchema.extend({
+  status: z.enum(LISTING_STATUSES).optional(),
+  sellerId: objectId("Unknown seller.").optional(),
+  isFeatured: z.stringbool().optional(),
+});
+
+// Validates featuring (true) or unfeaturing (false) a listing.
+export const featureSchema = z.strictObject({ isFeatured: z.boolean() });
+
 export type CreateListingInput = z.infer<typeof createListingSchema>;
 export type UpdateListingInput = z.infer<typeof updateListingSchema>;
 export type SearchListingsInput = z.infer<typeof searchListingsSchema>;
+export type AdminListingsInput = z.infer<typeof adminListingsSchema>;
 export type MyListingsInput = z.infer<typeof myListingsSchema>;

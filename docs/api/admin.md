@@ -45,7 +45,7 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 | Auth | Admin |
 | Request | Same search, filter, sort and paging parameters as API-LISTING-01, plus `status`, `sellerId`, `isFeatured` |
 | Validation | Same parsing and escaping as API-LISTING-01 ([listings.md](listings.md)); the public guard is **not** applied |
-| Success | `200` paginated listings in any status with seller name, `views`, `isFeatured`, `rejectionReason` |
+| Success | `200` paginated listing cards (API-LISTING-01) in any status, deleted ones excluded |
 | Errors | `403`, `422 ERR_VALIDATION` |
 | FR · BR | FR-ADMIN-04, FR-ADMIN-03 · BR-SEARCH-01, BR-SEARCH-02 |
 
@@ -55,8 +55,8 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 |---|---|
 | Auth | Admin |
 | Request | none |
-| Success | `200 { "status": "approved" }` + `listing_approved` notification |
-| Errors | `409 ERR_INVALID_STATUS`, `403` |
+| Success | `200 { "status": "approved", "rejectionReason": null }` + `listing_approved` notification, in one transaction |
+| Errors | `409 ERR_INVALID_STATUS`, `403`, `404` |
 | FR · BR | FR-LIST-08, FR-ADMIN-04 · BR-LIST-01 |
 
 ## API-LISTING-09 — `POST /api/listings/:id/reject`
@@ -65,8 +65,8 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 |---|---|
 | Auth | Admin |
 | Request | `{ "reason": string }` |
-| Success | `200 { "status": "rejected", "rejectionReason" }` + `listing_rejected` notification |
-| Errors | `409 ERR_INVALID_STATUS` |
+| Success | `200 { "status": "rejected", "rejectionReason" }` + `listing_rejected` notification, in one transaction |
+| Errors | `409 ERR_INVALID_STATUS`, `403`, `404`, `422` (no reason) |
 | FR · BR | FR-LIST-08, FR-LIST-12 · BR-LIST-01, BR-LIST-08 |
 
 ## API-LISTING-10 — `POST /api/listings/:id/feature`
@@ -76,7 +76,7 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 | Auth | Admin |
 | Request | `{ "isFeatured": boolean }` |
 | Success | `200 { "isFeatured" }` — admin-only (Q-25) |
-| Errors | `403` |
+| Errors | `403`, `404`, `422` |
 | FR · BR | FR-LIST-06 · BR-LIST-04 |
 
 ## API-LISTING-11 — `POST /api/listings/:id/remove`
@@ -86,8 +86,8 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 | Auth | Admin |
 | Request | `{ "reason": string }` |
 | Validation | `approved → rejected`; soft retain; cancel pending orders, expire sessions, release reservation, mark pending payment failed (Q-51/Q-71c) |
-| Success | `200 { "status": "rejected", "cancelledOrders": number }` |
-| Errors | `409 ERR_INVALID_STATUS`, `403` |
+| Success | `200 { "status": "rejected", "rejectionReason" }` + `listing_rejected` notification. `"cancelledOrders": number` is added with the order cleanup in TASK-S-27 |
+| Errors | `409 ERR_INVALID_STATUS`, `403`, `404`, `422` (no reason) |
 | FR · BR | FR-ADMIN-11, FR-LIST-08, FR-LIST-11 · BR-LIST-05, BR-LIST-07, BR-LIST-09, BR-ORDER-07 |
 
 ## API-ORDER-10 — `GET /api/orders`
