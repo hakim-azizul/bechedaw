@@ -17,6 +17,7 @@ Building, since 2026-12-18. Work through `docs/planning/task-breakdown.md` in co
 `docs/requirements/original-brief.md` is the authoritative brief. Read-only.
 
 ## Rules
+- Keep the code simple and minimal: least code that meets the docs, no speculative abstractions, options or packages.
 - Single source of truth: enums and transitions only in `docs/domain/state-machines.md`; fields only in `docs/database/collections/`; endpoints only in `docs/api/`. Link, never restate.
 - Stable IDs: FR-, NFR-, BR-, API-, TASK-, Q-. Keep `docs/requirements/traceability-matrix.md` in sync.
 - Do not invent requirements. Anything beyond the brief is `> ASSUMPTION:` plus a Q-ID.
