@@ -23,8 +23,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 3 | TASK-S-10 | Dec 18 | DONE | Live; database connected |
 | 4 | TASK-S-11 | Dec 18 | DONE | Vercel build failed on helmet types; fixed in an extra commit. `trust proxy` comes with TASK-S-14 |
 | 5 | TASK-S-12 | Dec 18 | DONE | Live; JWKS 200, session without a cookie 401 |
-| 6 | TASK-C-09 | Dec 18 | REVIEW | Live proxy forwards correctly. Live login test blocked: API instance stuck after a failed first database connection; fixed in an extra commit. R-09 closes after the test is repeated |
-| 7 | TASK-C-10 | Dec 18 | TODO | |
+| 6 | TASK-C-09 | Dec 18 | DONE | Live login, refresh, token and logout proven; R-09 closed. Extra commit: reconnect to MongoDB after a failed first connection |
+| 7 | TASK-C-10 | Dec 18 | REVIEW | Dialog, table, toast and menu components are added by the first task that needs them |
 | 8 | TASK-C-11 | Dec 18 | TODO | |
 | 9 | TASK-S-13 | Dec 19 | TODO | |
 | 10 | TASK-S-14 | Dec 19 | TODO | |

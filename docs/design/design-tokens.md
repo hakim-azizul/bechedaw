@@ -9,12 +9,16 @@ Use CSS variables (ShadCN-compatible) mapped to [visual-identity.md](visual-iden
 |---|---|
 | `--background` | #FAFAF7 |
 | `--foreground` | #1F2A37 |
+| `--card` | #FFFFFF |
 | `--primary` | #0F766E |
+| `--primary-hover` | #115E59 |
 | `--primary-foreground` | #FFFFFF |
 | `--secondary` | #F0FDFA |
 | `--muted` | #F3F4F6 |
 | `--muted-foreground` | #4B5563 |
 | `--accent` | #C2410C |
+| `--success` | #166534 |
+| `--warning` | #B45309 |
 | `--destructive` | #B91C1C |
 | `--border` | #E5E7EB |
 | `--ring` | #0F766E |

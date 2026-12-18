@@ -23,7 +23,7 @@ Purpose: Define BetterAuth storage, JWT/JWKS verification in Express, and DB-aut
 | Server layouts | Call `GET /api/auth/session` (API-AUTH-04) on the API, forwarding the incoming `Cookie` header, with caching disabled. |
 | Local development | Same proxy with the two localhost origins, so local and production behave alike. |
 
-> ASSUMPTION: Q-83 - rewrite forwarding of `Set-Cookie`, and BetterAuth behavior with a base URL that differs from its host, must be proven on the deployed URLs on 2026-12-18 before other auth work starts.
+> Proven on the live URLs on 2026-12-18 (R-09): the rewrite forwards `Set-Cookie`, the session survives a refresh, and JWTs issued through the proxy verify against the API's own JWKS.
 
 ## JWKS verification in Express
 
