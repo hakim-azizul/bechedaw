@@ -1,0 +1,112 @@
+"use client";
+
+import { SearchIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useTransition, type FormEvent, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Spinner } from "@/components/ui/spinner";
+import type { Category } from "@/lib/categories";
+import { CONDITIONS, filtersUrl, readFilters, SORTS, type Filters } from "@/lib/listings";
+
+type Props = { path: string; filters: Filters };
+
+// Puts the filters in the URL; the server then shows the matching listings. `categories` is left out
+// on a category page, where the category is fixed.
+export function ListingFilters({ path, filters, categories }: Props & { categories?: Category[] }) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
+  function search(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const values = Object.fromEntries(new FormData(event.currentTarget)) as Record<string, string>;
+    // A new search starts at page 1, so `page` is not passed on.
+    const url = filtersUrl(path, readFilters({ ...values, sort: filters.sort }));
+    startTransition(() => router.push(url, { scroll: false }));
+  }
+
+  return (
+    // The key fills the form again when the URL changes, for example with the back button.
+    <form
+      key={JSON.stringify(filters)}
+      action={path}
+      onSubmit={search}
+      role="search"
+      className="grid grid-cols-2 items-end gap-4 rounded-xl border bg-card p-4 lg:grid-cols-4"
+    >
+      <FilterField name="q" label="Search" className="col-span-2">
+        <Input id="q" name="q" type="search" maxLength={100} placeholder="Title or description" defaultValue={filters.q} />
+      </FilterField>
+      {categories && (
+        <FilterField name="categoryId" label="Category">
+          <NativeSelect id="categoryId" name="categoryId" className="w-full" defaultValue={filters.categoryId}>
+            <NativeSelectOption value="">All categories</NativeSelectOption>
+            {categories.map(({ _id, name }) => (
+              <NativeSelectOption key={_id} value={_id}>
+                {name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </FilterField>
+      )}
+      <FilterField name="condition" label="Condition">
+        <NativeSelect id="condition" name="condition" className="w-full" defaultValue={filters.condition}>
+          <NativeSelectOption value="">Any condition</NativeSelectOption>
+          <Options of={CONDITIONS} />
+        </NativeSelect>
+      </FilterField>
+      <FilterField name="minPrice" label="Min price (BDT)">
+        <Input id="minPrice" name="minPrice" type="number" min={0} step="any" defaultValue={filters.minPrice} />
+      </FilterField>
+      <FilterField name="maxPrice" label="Max price (BDT)">
+        <Input id="maxPrice" name="maxPrice" type="number" min={1} step="any" defaultValue={filters.maxPrice} />
+      </FilterField>
+      <FilterField name="location" label="Location">
+        <Input id="location" name="location" maxLength={100} placeholder="Dhaka" defaultValue={filters.location} />
+      </FilterField>
+      <Button type="submit" disabled={isPending}>
+        {isPending ? <Spinner /> : <SearchIcon />}
+        Search
+      </Button>
+    </form>
+  );
+}
+
+export function SortSelect({ path, filters }: Props) {
+  const router = useRouter();
+
+  return (
+    <label className="flex items-center gap-2 text-sm">
+      Sort by
+      <NativeSelect
+        value={filters.sort ?? "newest"}
+        onChange={({ target }) =>
+          router.push(filtersUrl(path, { ...readFilters({ ...filters, page: "" }), sort: target.value }), {
+            scroll: false,
+          })
+        }
+      >
+        <Options of={SORTS} />
+      </NativeSelect>
+    </label>
+  );
+}
+
+function FilterField({ name, label, className, children }: { name: string; label: string; className?: string; children: ReactNode }) {
+  return (
+    <Field className={className}>
+      <FieldLabel htmlFor={name}>{label}</FieldLabel>
+      {children}
+    </Field>
+  );
+}
+
+function Options({ of }: { of: Record<string, string> }) {
+  return Object.entries(of).map(([value, label]) => (
+    <NativeSelectOption key={value} value={value}>
+      {label}
+    </NativeSelectOption>
+  ));
+}

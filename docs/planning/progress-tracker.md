@@ -41,8 +41,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 21 | TASK-S-19 | Dec 20 | DONE | |
 | 22 | TASK-S-20 | Dec 20 | DONE | Documents are opened through an expiring link; the Cloudinary PDF setting stays off |
 | 23 | TASK-S-21 | Dec 20 | DONE | Removing a listing releases its reservation. Cancelling its pending order comes with TASK-S-27, because orders do not exist yet |
-| 24 | TASK-S-22 | Dec 20 | REVIEW | Run on `bechedaw-dev` only, for a local demo seller. The production run is part of TASK-C-23 |
-| 25 | TASK-C-18 | Dec 20 | TODO | |
+| 24 | TASK-S-22 | Dec 20 | DONE | Run on `bechedaw-dev` only, for a local demo seller. The production run is part of TASK-C-23 |
+| 25 | TASK-C-18 | Dec 20 | REVIEW | View Details opens the 404 page until TASK-C-19. Prices are written by `web/lib/format.ts` in BDT; change it there if Q-32 ends with USD |
 | 26 | TASK-C-19 | Dec 20 | TODO | |
 | 27 | TASK-C-20 | Dec 20 | TODO | |
 | 28 | TASK-C-21 | Dec 20 | TODO | |

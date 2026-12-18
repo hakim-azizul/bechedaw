@@ -1,3 +1,5 @@
+import { cache } from "react";
+
 export type Category = {
   _id: string;
   name: string;
@@ -16,3 +18,15 @@ export async function getCategories({ activeOnly }: { activeOnly: boolean }): Pr
   if (!res.ok) throw new Error(`The categories could not be loaded (${res.status}).`);
   return (await res.json()).data;
 }
+
+// Server only. Returns null for an unknown or inactive category. cache() shares the answer between the
+// page and its title within one request.
+export const getCategory = cache(async (slug: string): Promise<Category | null> => {
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/api/categories/${encodeURIComponent(slug)}`,
+    { cache: "no-store" },
+  );
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`The category could not be loaded (${res.status}).`);
+  return (await res.json()).data;
+});
