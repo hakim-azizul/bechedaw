@@ -8,7 +8,7 @@ Purpose: Define the daily production smoke test, the tests per role, and the neg
 
 Run at the end of every day, after pushing. Record the result in [progress-tracker.md](progress-tracker.md).
 
-- [ ] Landing page loads with no error on screen or in the browser console.
+- [ ] Landing page loads with the right colors and logo, and no error on screen or in the browser console.
 - [ ] Every route built so far survives a hard refresh.
 - [ ] From Dec 18 the session survives a refresh. From Dec 19 refreshing a private page keeps the user logged in, for each role.
 - [ ] No CORS, 404 or 504 errors in the network tab.
