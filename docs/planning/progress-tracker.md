@@ -35,8 +35,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 15 | TASK-S-16 | Dec 19 | DONE | Adds `db/indexes.ts`, which creates indexes at server start |
 | 16 | TASK-S-17 | Dec 19 | DONE | Run once on production on 2026-12-18, with the owner's approval |
 | 17 | TASK-C-15 | Dec 19 | DONE | Adds a `next/image` loader that lets Cloudinary resize images (`web/lib/image-loader.ts`) |
-| 18 | TASK-C-16 | Dec 19 | REVIEW | |
-| 19 | TASK-C-17 | Dec 19 | TODO | |
+| 18 | TASK-C-16 | Dec 19 | DONE | |
+| 19 | TASK-C-17 | Dec 19 | REVIEW | `/listings` and `/become-seller` are still linked but not built: tasks 25 and 29 |
 | 20 | TASK-S-18 | Dec 20 | TODO | |
 | 21 | TASK-S-19 | Dec 20 | TODO | |
 | 22 | TASK-S-20 | Dec 20 | TODO | |

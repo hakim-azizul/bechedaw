@@ -1,5 +1,5 @@
-import { MailIcon, MapPinIcon } from "lucide-react";
 import Link from "next/link";
+import { ContactDetails } from "@/components/layout/contact-details";
 import { Logo } from "@/components/layout/logo";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
 
@@ -81,16 +81,9 @@ export function Footer() {
         ))}
 
         <div className="space-y-4">
-          <div>
+          <div className="space-y-3">
             <h2 className="text-base">Contact</h2>
-            <address className="mt-3 space-y-2 text-sm text-muted-foreground not-italic">
-              <a href="mailto:support@bechedaw.com" className="flex items-center gap-2 hover:text-primary">
-                <MailIcon className="size-4" aria-hidden /> support@bechedaw.com
-              </a>
-              <p className="flex items-center gap-2">
-                <MapPinIcon className="size-4" aria-hidden /> Dhaka, Bangladesh
-              </p>
-            </address>
+            <ContactDetails />
           </div>
           <NewsletterForm />
         </div>
