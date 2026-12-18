@@ -32,7 +32,7 @@ Both are deployed on 2026-12-18, before feature work, and smoke-tested daily (Q-
 | Work after the response | None. Post-commit cleanup (expire sessions, release reservations, refunds) is awaited before responding, because the instance may freeze afterwards. |
 | Rate limiting | MongoDB-backed store only; in-memory counters are per instance and do not protect anything here (NFR-SEC-10). |
 | Webhook raw body | `express.raw()` on `/api/payments/webhook` before any JSON parser; confirm the platform does not pre-parse the body. |
-| `trust proxy` | Set for the Vercel proxy chain. For proxied `/api/auth/*` requests, verify which header carries the real client IP; login is also limited per email so one shared IP cannot weaken it. |
+| `trust proxy` | Set for the Vercel proxy chain. Proven live on 2026-12-18: through the web proxy the API sees the visitor's own IP, the same as on a direct call, and a faked `X-Forwarded-For` is ignored. Login is also limited per email. |
 | Time limit | Gemini calls use a timeout below the function limit and return `502 ERR_AI_PROVIDER`, never a platform `504`. |
 
 Checked against Vercel's official docs on 2026-12-18:

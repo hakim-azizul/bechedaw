@@ -115,7 +115,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-96 | Seed only categories and listings; accounts are made by hand | Owner | ACCEPTED |
 | Q-97 | Footer contact details and social links | Build | ACCEPTED |
 | Q-98 | One `requireUser` guard; ownership as a query filter | Build | ACCEPTED |
-| Q-99 | Rate limit numbers; no settings for store and proxy | Build | PROPOSED |
+| Q-99 | Rate limit numbers; no settings for store and proxy | Build | ACCEPTED |
 
 ## Detail
 
@@ -218,7 +218,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-96 | Owner | Which demo data is seeded? | (a) Seed everything, accounts included; (b) seed only categories and listings. | (b) The owner registers the demo admin, user and seller accounts on the live site and makes the admin by editing the role in Atlas. Only categories and listings are seeded (pagination and home page). Orders, payments, reviews and notifications come from real test-mode use of the live site. | ACCEPTED |
 | Q-97 | Build, TASK-C-11 | The brief asks for contact information and social links in the footer, but gives no values. | (a) The owner's real details; (b) placeholders. | (b) Keep the placeholders, because this is a demo project: `support@bechedaw.com`, "Dhaka, Bangladesh", and links to the X and Facebook home pages. | ACCEPTED |
 | Q-98 | Build, TASK-S-13 | Q-67 lists `verifyJwt`, `resolveUser`, `requireNotBanned` and `requireOwnership` as separate middleware. | (a) Four middleware on every route; (b) one `requireUser` guard and an ownership filter function. | (b) `requireUser` always runs the first three, so a route cannot forget the ban check. `ownedBy()` adds the owner to the database filter. The rules of Q-67 do not change, only their form. | ACCEPTED |
-| Q-99 | Build, TASK-S-14 | The docs require rate limits but give no numbers, and list two settings (`TRUST_PROXY`, `RATE_LIMIT_STORE`) that have only one correct value. | (a) Configurable settings; (b) fixed values in code. | (b) The limits are in `api/middleware.md`. MongoDB is the only store and `trust proxy` is `1`, so both variables are removed. | PROPOSED |
+| Q-99 | Build, TASK-S-14 | The docs require rate limits but give no numbers, and list two settings (`TRUST_PROXY`, `RATE_LIMIT_STORE`) that have only one correct value. | (a) Configurable settings; (b) fixed values in code. | (b) The limits are in `api/middleware.md`. MongoDB is the only store and `trust proxy` is `1`, so both variables are removed. Owner's changes: the per-email login limit counts only failed attempts, so graders switching demo accounts are never locked out; AI guests get 20. | ACCEPTED |
 
 ## Assumption log
 

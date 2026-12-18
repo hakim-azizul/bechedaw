@@ -42,11 +42,11 @@ Requests per fixed 15-minute window. Each bucket is added by the task that build
 | Bucket | Key | Limit | Used by |
 |---|---|---:|---|
 | `auth-ip` | client IP | 100 | API-AUTH-01 and API-AUTH-02 together |
-| `login-email` | email | 10 | API-AUTH-02 |
+| `login-email` | email | 10 | API-AUTH-02, failed attempts only |
 | `upload` | user | 30 | API-UPLOAD-01 |
 | `checkout` | user | 20 | Checkout session endpoints |
 | `ai-user` | user | 30 | API-AI-01, API-AI-02 |
-| `ai-guest` | client IP | 10 | API-AI-01, API-AI-02 |
+| `ai-guest` | client IP | 20 | API-AI-01, API-AI-02 |
 
 Counter document: `_id` (`bucket:key:windowStart`), `count`, `expiresAt` (TTL index, so MongoDB deletes old counters).
 

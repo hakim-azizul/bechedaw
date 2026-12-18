@@ -20,8 +20,12 @@ authRoutes.post("/register", async (req, res) => {
 authRoutes.post("/login", async (req, res) => {
   await rateLimit("auth-ip", req.ip);
   const input = validate(loginSchema, req.body);
-  await rateLimit("login-email", input.email); // many addresses cannot guess one password
-  send(res, 200, await service.login(input, fromNodeHeaders(req.headers)));
+  // Counted before the password check, so parallel guesses cannot pass the limit together.
+  // A successful login is taken back, so only failed attempts count.
+  const undoCount = await rateLimit("login-email", input.email);
+  const result = await service.login(input, fromNodeHeaders(req.headers));
+  await undoCount();
+  send(res, 200, result);
 });
 
 authRoutes.post("/logout", async (req, res) => {
