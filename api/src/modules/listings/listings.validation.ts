@@ -13,7 +13,7 @@ const categoryId = objectId("Choose a category.");
 
 // Validates POST /api/listings. Every field is required. `status` and `sellerId` are not in the
 // list, so sending them is refused: the server sets them.
-// - price: above 0, with at most 2 decimals
+// - price: at least 100 BDT, because Stripe refuses very small payments (Q-104), with at most 2 decimals
 export const createListingSchema = z.strictObject({
   title: z.string().trim().min(1, "Title is required.").max(100, "Use at most 100 characters."),
   description: z
@@ -25,7 +25,7 @@ export const createListingSchema = z.strictObject({
   condition: z.enum(CONDITIONS, "Choose a condition."),
   price: z
     .number("Enter a price.")
-    .positive("The price must be above 0.")
+    .min(100, "The lowest price is BDT 100.")
     .max(100_000_000, "The price is too high.")
     .multipleOf(0.01, "Use at most 2 decimals."),
   location: z.string().trim().min(1, "Location is required.").max(100, "Use at most 100 characters."),
