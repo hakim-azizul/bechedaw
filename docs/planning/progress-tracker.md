@@ -28,8 +28,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 8 | TASK-C-11 | Dec 18 | DONE | Guest navbar; the profile dropdown comes with login (TASK-C-12). Links to pages not built yet open the custom 404 |
 | 9 | TASK-S-13 | Dec 19 | DONE | Live; a forged token gets 401, so production reads its own JWKS |
 | 10 | TASK-S-14 | Dec 19 | DONE | Live; the 11th failed login returns 429 and the real client IP is seen through the web proxy. Extra commit: count only failed logins (Q-99) |
-| 11 | TASK-S-15 | Dec 19 | REVIEW | Proven against the real Cloudinary account. Private PDFs answer 401 even with a signed delivery URL; check the admin link in TASK-S-20 |
-| 12 | TASK-C-12 | Dec 19 | TODO | |
+| 11 | TASK-S-15 | Dec 19 | DONE | Proven against the real Cloudinary account. For TASK-S-20: use Cloudinary's expiring `image/download` link. Tested: it opens private PDFs without the account setting "Allow delivery of PDF and ZIP files", which stays off |
+| 12 | TASK-C-12 | Dec 19 | REVIEW | Includes the navbar profile menu. Dashboards and `/banned` open the 404 page until TASK-C-14 |
 | 13 | TASK-C-13 | Dec 19 | TODO | |
 | 14 | TASK-C-14 | Dec 19 | TODO | |
 | 15 | TASK-S-16 | Dec 19 | TODO | |

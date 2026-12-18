@@ -69,6 +69,7 @@ Role landing: admin `/dashboard/admin`, user `/dashboard/user`, seller `/dashboa
 - `/api/auth/*` is proxied from the web origin to the API, so the session cookie is first-party and visible to the middleware and server layouts (Q-83; rules in [auth-architecture.md](auth-architecture.md)).
 - BetterAuth stores the session in an HTTP-only cookie; no client-only auth state is authoritative. JWT is held only in memory (never localStorage/sessionStorage), obtained from the token endpoint (API-AUTH-06) using the session cookie, and re-obtained on expiry (one retry) (Q-74).
 - Next.js middleware is only a first filter (checks session cookie presence). Role routing (`/dashboard/*`, pending-seller status page, banned page, Unauthorized page) is decided in server layouts from a DB-backed session/user read, so role changes and bans take effect on next navigation (Q-74).
+- `lib/session.ts` (server) reads the session for the navbar and the guards; `lib/api.ts` (browser) holds the JWT and does login, logout and all other API calls. Guests cause no session request, because the cookie is checked first.
 - API calls include `Authorization: Bearer <JWT>` (cross-domain); Express verifies it via JWKS and then reads DB state (Q-40/Q-74).
 
 ## Shared buyer pages shell (Q-82f)

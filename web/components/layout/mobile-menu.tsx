@@ -16,7 +16,7 @@ export function MobileMenu({ children }: { children: ReactNode }) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="ml-auto sm:ml-0 lg:hidden" aria-label="Open menu">
+        <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">
           <MenuIcon className="size-5" />
         </Button>
       </SheetTrigger>

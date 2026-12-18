@@ -19,7 +19,7 @@ Components come from the official ShadCN CLI (`web/components.json`, Radix base)
 | Toast | Success/error/info; auto-dismiss | show/hide |
 | Skeleton | Matches card/table shapes | loading |
 | Pagination | Prev/next + page numbers | disabled/loading |
-| Navbar | Contents per FR-PAGE-01 plus notification bell; logo left; mobile hamburger | guest/auth/banned |
+| Navbar | Contents per FR-PAGE-01 plus notification bell; logo left; mobile hamburger | guest/auth/banned; an admin's profile menu has only Dashboard and Logout (admins have no buyer, seller or profile pages, Q-77) |
 | Footer | Contents per FR-PAGE-02; new X mark, not the Twitter bird | default |
 | Notification bell | Unread count badge | zero/unread/loading |
 
