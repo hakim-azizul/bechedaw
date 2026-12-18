@@ -33,6 +33,7 @@ function createAll() {
       { key: { status: 1, createdAt: -1 } },
       { key: { sellerId: 1, createdAt: -1 } },
     ]),
+    db.collection("reviews").createIndex({ sellerId: 1, createdAt: -1 }),
     // MongoDB deletes a counter by itself when its expiresAt has passed.
     db.collection("rateLimits").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
   ]);

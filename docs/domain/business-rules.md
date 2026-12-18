@@ -22,7 +22,7 @@ Purpose: List every invariant the system must enforce, with stable BR-IDs and th
 | BR-SELLER-08 | `pending → pending` "Attach document" sets `nidOrDocument` on the pending application; actor is the applicant; duplicate attach without null document returns `409`. | Q-54 | FR-SELLER-10 |
 | BR-LIST-01 | Listing is `pending` until admin approval; only `approved` public; `active` is a reporting alias, never stored. | Q-04 | FR-LIST-02, FR-LIST-08, FR-ANALYTICS-03 |
 | BR-LIST-02 | Only approved, unbanned sellers create/edit listings. | Brief §Auth 4 | FR-LIST-02, FR-LIST-03 |
-| BR-LIST-03 | Price frozen while reserved or confirmed. Content edits on `approved` → `pending`; price/location edits do not. `sold` listings read-only. | Q-22, Q-47 | FR-LIST-03, FR-LIST-12 |
+| BR-LIST-03 | Price and content frozen while reserved or confirmed. Content edits on `approved` → `pending`; price/location edits do not. `sold` listings read-only. | Q-22, Q-47, Q-101 | FR-LIST-03, FR-LIST-12 |
 | BR-LIST-04 | `isFeatured` admin-controlled; seller promotion is an unmarked extra. | Q-25 | FR-LIST-06 |
 | BR-LIST-05 | Deleting a listing never mutates historical orders; row persists via soft delete so snapshots and reviews remain valid. | Q-10, Q-46 | FR-LIST-04, FR-LIST-11 |
 | BR-LIST-06 | Category with attached listings cannot be deleted. | Brief §Manage Categories | FR-LIST-07 |

@@ -3,9 +3,14 @@ import { z } from "zod";
 import { pageFields } from "../../middleware/pagination.js";
 import { CONDITIONS, LISTING_STATUSES } from "./listings.model.js";
 
+// Checks an id of 24 hex characters and turns it into an ObjectId.
+const categoryId = z
+  .string()
+  .regex(/^[a-f0-9]{24}$/i, "Choose a category.")
+  .transform((id) => new ObjectId(id));
+
 // Validates POST /api/listings. Every field is required. `status` and `sellerId` are not in the
 // list, so sending them is refused: the server sets them.
-// - categoryId: 24 hex characters, turned into an ObjectId
 // - price: above 0, with at most 2 decimals
 export const createListingSchema = z.strictObject({
   title: z.string().trim().min(1, "Title is required.").max(100, "Use at most 100 characters."),
@@ -14,10 +19,7 @@ export const createListingSchema = z.strictObject({
     .trim()
     .min(1, "Description is required.")
     .max(2000, "Use at most 2000 characters."),
-  categoryId: z
-    .string()
-    .regex(/^[a-f0-9]{24}$/i, "Choose a category.")
-    .transform((id) => new ObjectId(id)),
+  categoryId,
   condition: z.enum(CONDITIONS, "Choose a condition."),
   price: z
     .number("Enter a price.")
@@ -37,6 +39,20 @@ export const myListingsSchema = z.strictObject({
   ...pageFields,
 });
 
+// Validates the query of GET /api/listings (the operators are listed in docs/api/listings.md).
+// Every filter is optional. Prices arrive as text, so coerce turns "500" into 500.
+export const searchListingsSchema = z.strictObject({
+  q: z.string().trim().max(100).optional(),
+  categoryId: categoryId.optional(),
+  minPrice: z.coerce.number().min(0).optional(),
+  maxPrice: z.coerce.number().positive().optional(),
+  condition: z.enum(CONDITIONS).optional(),
+  location: z.string().trim().max(100).optional(),
+  sort: z.enum(["newest", "price_asc", "price_desc", "popular"]).default("newest"),
+  ...pageFields,
+});
+
 export type CreateListingInput = z.infer<typeof createListingSchema>;
 export type UpdateListingInput = z.infer<typeof updateListingSchema>;
+export type SearchListingsInput = z.infer<typeof searchListingsSchema>;
 export type MyListingsInput = z.infer<typeof myListingsSchema>;

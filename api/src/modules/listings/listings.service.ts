@@ -2,12 +2,18 @@ import { ObjectId, type Filter } from "mongodb";
 import { db } from "../../config/mongo.js";
 import { ownedBy } from "../../middleware/auth.js";
 import { HttpError } from "../../middleware/errors.js";
-import { findPage } from "../../middleware/pagination.js";
+import { pageMeta, type Page } from "../../middleware/pagination.js";
 import { categories } from "../categories/categories.model.js";
+import { getTrustScore } from "../reviews/reviews.service.js";
 import { verifyImage } from "../uploads/uploads.service.js";
 import type { User } from "../users/users.model.js";
 import { listings, type Listing } from "./listings.model.js";
-import type { CreateListingInput, MyListingsInput, UpdateListingInput } from "./listings.validation.js";
+import type {
+  CreateListingInput,
+  MyListingsInput,
+  SearchListingsInput,
+  UpdateListingInput,
+} from "./listings.validation.js";
 
 const notFound = () => new HttpError(404, "ERR_NOT_FOUND", "This listing does not exist.");
 const sold = () =>
@@ -15,9 +21,138 @@ const sold = () =>
 const inUse = () =>
   new HttpError(409, "ERR_LISTING_IN_USE", "A buyer is ordering this listing, so it cannot be deleted.");
 
+// What everyone may find. Every public list starts from this filter.
+const visible = { status: "approved", sellerIsBanned: false, deletedAt: null } as const;
+
 // True for a listing that no buyer is paying for right now. An expired reservation does not count.
 const notReserved = (): Filter<Listing> => ({ reservedUntil: { $not: { $gt: new Date() } } });
-const isReserved = (listing: Listing) => !!listing.reservedUntil && listing.reservedUntil > new Date();
+const isReserved = (listing: Pick<Listing, "reservedUntil">) => !!listing.reservedUntil && listing.reservedUntil > new Date();
+
+const sortBy = {
+  newest: { createdAt: -1 },
+  price_asc: { price: 1 },
+  price_desc: { price: -1 },
+  popular: { views: -1 },
+} as const;
+
+// Filters, sorts and pages inside MongoDB (docs/api/listings.md, Challenge 2).
+export function searchListings(query: SearchListingsInput) {
+  const { q, categoryId, minPrice, maxPrice, condition, location, sort } = query;
+  const price = { ...(minPrice !== undefined && { $gte: minPrice }), ...(maxPrice !== undefined && { $lte: maxPrice }) };
+
+  const filter: Filter<Listing> = {
+    ...visible,
+    ...(q && { $or: [{ title: contains(q) }, { description: contains(q) }] }),
+    ...(categoryId && { categoryId }),
+    ...(Object.keys(price).length && { price }),
+    ...(condition && { condition }),
+    ...(location && { location: contains(location) }),
+  };
+  return findPage(filter, sortBy[sort], query);
+}
+
+export function listFeatured() {
+  return findCards({ ...visible, isFeatured: true }, sortBy.newest, { page: 1, limit: 8 });
+}
+
+// Who sees what is decided in Q-80: approved and sold listings are public. Pending and rejected ones
+// are a preview for their seller. Admins can open everything.
+export async function getListing(_id: ObjectId, viewer?: User) {
+  const listing = await listings.findOne({ _id });
+  if (!listing) throw notFound();
+
+  const isAdmin = viewer?.role === "admin";
+  const isOwner = !!viewer && listing.sellerId.equals(viewer._id);
+  const isHidden = !!listing.deletedAt || listing.sellerIsBanned;
+  const isPublic = !isHidden && (listing.status === "approved" || listing.status === "sold");
+  if (!isPublic && !isAdmin && (isHidden || !isOwner)) throw notFound();
+
+  const [[card], trustScore] = await Promise.all([
+    findCards({ _id }, sortBy.newest, { page: 1, limit: 1 }),
+    getTrustScore(listing.sellerId),
+  ]);
+  if (!card) throw notFound();
+
+  if (isPublic && listing.status === "approved" && !isOwner && !isAdmin) {
+    await listings.updateOne({ _id }, { $inc: { views: 1 } });
+    card.views++;
+  }
+  return {
+    ...card,
+    seller: { ...card.seller, trustScore },
+    ...(!isPublic && { preview: true }),
+  };
+}
+
+type ListingCard = Pick<
+  Listing,
+  | "_id"
+  | "title"
+  | "description"
+  | "images"
+  | "price"
+  | "condition"
+  | "location"
+  | "status"
+  | "rejectionReason"
+  | "views"
+  | "createdAt"
+> & {
+  category: { _id: ObjectId; name: string; slug: string };
+  seller: { _id: ObjectId; name: string };
+  isReserved: boolean;
+};
+
+// One page of listings with the names of their category and seller. _id decides the order of equal
+// values, so a listing never shows up on two pages.
+function findCards(filter: Filter<Listing>, sort: Record<string, 1 | -1>, { page, limit }: Page) {
+  const join = (from: string, localField: string, as: string, fields: object) => [
+    { $lookup: { from, localField, foreignField: "_id", as, pipeline: [{ $project: fields }] } },
+    { $set: { [as]: { $first: `$${as}` } } },
+  ];
+  return listings
+    .aggregate<ListingCard>([
+      { $match: filter },
+      { $sort: { ...sort, _id: -1 } },
+      { $skip: (page - 1) * limit },
+      { $limit: limit },
+      ...join("categories", "categoryId", "category", { name: 1, slug: 1 }),
+      ...join("users", "sellerId", "seller", { name: 1 }),
+      {
+        $project: {
+          title: 1,
+          description: 1,
+          images: 1,
+          price: 1,
+          condition: 1,
+          location: 1,
+          status: 1,
+          rejectionReason: 1,
+          views: 1,
+          createdAt: 1,
+          category: 1,
+          seller: 1,
+          // Only says that someone is paying, not who.
+          isReserved: { $gt: ["$reservedUntil", new Date()] },
+        },
+      },
+    ])
+    .toArray();
+}
+
+async function findPage(filter: Filter<Listing>, sort: Record<string, 1 | -1>, page: Page) {
+  const [data, total] = await Promise.all([
+    findCards(filter, sort, page),
+    listings.countDocuments(filter),
+  ]);
+  return { data, meta: pageMeta(page, total) };
+}
+
+// Finds the text anywhere, in upper or lower case. Characters with a meaning in a regex, such as
+// "." and "*", are escaped, so they only match themselves (NFR-SEC-13).
+function contains(text: string) {
+  return { $regex: text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" };
+}
 
 export async function createListing(seller: User, input: CreateListingInput) {
   await checkCategory(input.categoryId);
@@ -58,14 +193,17 @@ export async function updateListing(
   if (changed("price") && isReserved(listing)) {
     throw new HttpError(409, "ERR_PRICE_FROZEN", "A buyer is ordering this listing, so the price cannot change.");
   }
-  if (changed("categoryId")) await checkCategory(input.categoryId!);
-
-  const changes: Partial<Listing> = { ...input, updatedAt: new Date() };
-  if (input.images) changes.images = await verifyImages(input.images, listing.images);
 
   // New content needs a new approval; a new price or location does not (Q-47). Saving a rejected
   // listing sends it in again.
   const contentChanged = (["title", "description", "images", "categoryId", "condition"] as const).some(changed);
+  if (contentChanged && isReserved(listing)) {
+    throw new HttpError(409, "ERR_LISTING_RESERVED", "A buyer is ordering this listing. Try again later.");
+  }
+  if (changed("categoryId")) await checkCategory(input.categoryId!);
+
+  const changes: Partial<Listing> = { ...input, updatedAt: new Date() };
+  if (input.images) changes.images = await verifyImages(input.images, listing.images);
   if (contentChanged || listing.status === "rejected") {
     changes.status = "pending";
     changes.rejectionReason = null;
@@ -74,7 +212,7 @@ export async function updateListing(
   // A buyer may have reserved or bought it, or an admin may have decided, since it was read above.
   // Then nothing matches here, and the checks run again on the new state.
   const updated = await listings.findOneAndUpdate(
-    { _id, status: listing.status, deletedAt: null, ...(changed("price") && notReserved()) },
+    { _id, status: listing.status, deletedAt: null, ...((changed("price") || contentChanged) && notReserved()) },
     { $set: changes },
     { returnDocument: "after" },
   );
@@ -104,13 +242,8 @@ export async function deleteListing(_id: ObjectId, user: User) {
 }
 
 export function listMyListings(seller: User, { status, page, limit }: MyListingsInput) {
-  return findPage(
-    listings,
-    { sellerId: seller._id, deletedAt: null, ...(status && { status }) },
-    { page, limit },
-    // The seller must not see which buyer is paying.
-    { sort: { createdAt: -1, _id: -1 }, projection: { reservedBy: 0 } },
-  );
+  const filter = { sellerId: seller._id, deletedAt: null, ...(status && { status }) };
+  return findPage(filter, sortBy.newest, { page, limit });
 }
 
 async function checkCategory(_id: ObjectId) {

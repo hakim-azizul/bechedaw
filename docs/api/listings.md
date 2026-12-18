@@ -9,7 +9,7 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 | Query param | MongoDB filter / operator | Notes |
 |---|---|---|
 | `q` | `$or: [{ title: { $regex: escape(q), $options: 'i' } }, { description: { $regex: escape(q), $options: 'i' } }]` | Escaped case-insensitive partial match (Q-57, BR-SEARCH-02); no `$text` index |
-| `categoryId` | `{ categoryId: ObjectId(value) }` | Invalid ObjectId → `400` |
+| `categoryId` | `{ categoryId: ObjectId(value) }` | Invalid id → `422` |
 | `minPrice` / `maxPrice` | `{ price: { $gte: min, $lte: max } }` | Numbers, major units |
 | `condition` | `{ condition: value }` | Values in state-machines.md; invalid → `422` |
 | `location` | `{ location: { $regex: escape(value), $options: 'i' } }` | Escaped "contains" (Q-57) |
@@ -28,9 +28,9 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 |---|---|
 | Auth | Public |
 | Request | `q, categoryId, minPrice, maxPrice, condition, location, sort, page, limit` |
-| Validation | Params parsed server-side; invalid ObjectId/`condition` → `400`/`422`; regex input escaped |
-| Success | `200 { "data": [listing cards], "meta": { page, limit, total, totalPages, hasNext } }` |
-| Errors | `400 ERR_INVALID_QUERY`, `422 ERR_VALIDATION` |
+| Validation | Params parsed server-side; an invalid value or an unknown parameter → `422`; regex input escaped |
+| Success | `200 { "data": [listing cards], "meta": { page, limit, total, totalPages, hasNext } }`. A card has `_id`, `title`, `description`, `images`, `price`, `condition`, `location`, `status`, `rejectionReason` (only set on a seller's own rejected listing), `views`, `createdAt`, `category: { _id, name, slug }`, `seller: { _id, name }` and `isReserved`; never who reserved it |
+| Errors | `422 ERR_VALIDATION` |
 | FR · BR | FR-SEARCH-01, FR-SEARCH-02, FR-SEARCH-03, FR-SEARCH-04, FR-SEARCH-05, FR-SEARCH-06, FR-LIST-01 · BR-SEARCH-01, BR-SEARCH-02 |
 
 ## API-LISTING-02 — `GET /api/listings/featured`
@@ -39,7 +39,7 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 |---|---|
 | Auth | Public |
 | Request | none |
-| Success | `200 [{ "_id", "title", "description", "price", "images", "category", "condition", "location", "seller" }]` for `isFeatured=true`, approved, not banned/deleted |
+| Success | `200` listing cards as in API-LISTING-01, newest first, at most 8, for `isFeatured=true`, approved, not banned/deleted |
 | Errors | `200 []` empty state |
 | FR · BR | FR-LIST-06 · BR-LIST-04 |
 
@@ -49,8 +49,8 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 |---|---|
 | Auth | Public with `optionalAuth` (Q-82a): valid Bearer identifies viewer (DB-resolved); missing/invalid/expired => anonymous (never 401). |
 | Request | `:id` (ObjectId) |
-| Visibility | `approved`, not deleted, seller not banned => public. `pending`/`rejected` => visible only to owner or admin with `preview: true`; everyone else 404. Deleted or seller banned => 404 (admin may view in admin context). |
-| Success | `200` detail with title, description, images, price, condition, category, location, `views`, `seller: { "id", "name", "trustScore": { "averageRating", "reviewCount" } }`, and `preview` when applicable. `trustScore` is computed on read by pipeline 8 of [../database/aggregation-pipelines.md](../database/aggregation-pipelines.md); with no reviews it is `{ "averageRating": null, "reviewCount": 0 }` (Q-92); increments `views` only on successful public view of an `approved` listing and never for owner or admin (no dedup v1; rate-limited) (Q-82b). |
+| Visibility | `approved` or `sold` (Q-80), not deleted, seller not banned => public. `pending`/`rejected` => visible only to owner or admin with `preview: true`; everyone else 404. Deleted or seller banned => 404, except for an admin, who sees it with `preview: true`. |
+| Success | `200` detail with title, description, images, price, condition, category, location, `views`, `seller: { "_id", "name", "trustScore": { "averageRating", "reviewCount" } }`, and `preview` when applicable. `trustScore` is computed on read by pipeline 8 of [../database/aggregation-pipelines.md](../database/aggregation-pipelines.md); with no reviews it is `{ "averageRating": null, "reviewCount": 0 }` (Q-92); increments `views` only on successful public view of an `approved` listing and never for owner or admin (no dedup v1; rate-limited) (Q-82b). |
 | Errors | `404 ERR_NOT_FOUND` for non-visible listing |
 | FR / BR | FR-LIST-05, FR-REVIEW-05 / BR-LIST-01, BR-LIST-03, BR-REVIEW-03 |
 
@@ -71,9 +71,9 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 |---|---|
 | Auth | Owner seller (approved) |
 | Request | Partial listing fields |
-| Validation | `buyerId != sellerId` not relevant here; `price` frozen while reserved or confirmed order (`409`); `sold` read-only (`409`); editing `approved` title/description/images/category/condition → `pending`; price/location-only edits keep `approved` (Q-47) |
+| Validation | `buyerId != sellerId` not relevant here; `price` and content frozen while reserved (`409`, Q-101); location can change; `sold` read-only (`409`); editing `approved` title/description/images/category/condition → `pending`; price/location-only edits keep `approved` (Q-47) |
 | Success | `200 { "id", "status" }` with resulting status |
-| Errors | `409 ERR_PRICE_FROZEN`, `409 ERR_LISTING_SOLD`, `404 ERR_NOT_FOUND` (non-owner, BR-SEC-04) |
+| Errors | `409 ERR_PRICE_FROZEN`, `409 ERR_LISTING_RESERVED`, `409 ERR_LISTING_SOLD`, `404 ERR_NOT_FOUND` (non-owner, BR-SEC-04) |
 | FR · BR | FR-LIST-03, FR-LIST-12 · BR-LIST-02, BR-LIST-03, BR-LIST-08 |
 
 ## API-LISTING-06 — `DELETE /api/listings/:id`
@@ -93,7 +93,7 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 |---|---|
 | Auth | `requireApprovedSeller` |
 | Request | `?status=pending\|approved\|rejected\|sold&page&limit` |
-| Success | `200` paginated listings, newest first, without `reservedBy` |
+| Success | `200` paginated listing cards as in API-LISTING-01, newest first |
 | Errors | `403` |
 | FR · BR | FR-LIST-02 |
 

@@ -37,8 +37,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 17 | TASK-C-15 | Dec 19 | DONE | Adds a `next/image` loader that lets Cloudinary resize images (`web/lib/image-loader.ts`) |
 | 18 | TASK-C-16 | Dec 19 | DONE | |
 | 19 | TASK-C-17 | Dec 19 | DONE | `/listings` and `/become-seller` are still linked but not built: tasks 25 and 29 |
-| 20 | TASK-S-18 | Dec 20 | REVIEW | Q-101 and Q-102 wait for the owner's answer |
-| 21 | TASK-S-19 | Dec 20 | TODO | |
+| 20 | TASK-S-18 | Dec 20 | DONE | |
+| 21 | TASK-S-19 | Dec 20 | REVIEW | |
 | 22 | TASK-S-20 | Dec 20 | TODO | |
 | 23 | TASK-S-21 | Dec 20 | TODO | |
 | 24 | TASK-S-22 | Dec 20 | TODO | |

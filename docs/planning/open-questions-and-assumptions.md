@@ -117,8 +117,8 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-98 | One `requireUser` guard; ownership as a query filter | Build | ACCEPTED |
 | Q-99 | Rate limit numbers; no settings for store and proxy | Build | ACCEPTED |
 | Q-100 | Sign response with ready form fields; size checked on save | Build | ACCEPTED |
-| Q-101 | Content edits while a buyer is paying | Build / Q-22 / Q-47 | OPEN |
-| Q-102 | Number of listing images | Build | OPEN |
+| Q-101 | Content edits while a buyer is paying | Build / Q-22 / Q-47 | ACCEPTED |
+| Q-102 | Number of listing images | Build | ACCEPTED |
 
 ## Detail
 
@@ -223,8 +223,8 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-98 | Build, TASK-S-13 | Q-67 lists `verifyJwt`, `resolveUser`, `requireNotBanned` and `requireOwnership` as separate middleware. | (a) Four middleware on every route; (b) one `requireUser` guard and an ownership filter function. | (b) `requireUser` always runs the first three, so a route cannot forget the ban check. `ownedBy()` adds the owner to the database filter. The rules of Q-67 do not change, only their form. | ACCEPTED |
 | Q-99 | Build, TASK-S-14 | The docs require rate limits but give no numbers, and list two settings (`TRUST_PROXY`, `RATE_LIMIT_STORE`) that have only one correct value. | (a) Configurable settings; (b) fixed values in code. | (b) The limits are in `api/middleware.md`. MongoDB is the only store and `trust proxy` is `1`, so both variables are removed. Owner's changes: the per-email login limit counts only failed attempts, so graders switching demo accounts are never locked out; AI guests get 20. | ACCEPTED |
 | Q-100 | Build, TASK-S-15 | The documented sign response lacks the API key that Cloudinary requires, asks for an unused `fileName`, and a signature cannot limit the file size. | (a) Keep it; (b) return ready-to-send form fields and check the size when the URL is saved. | (b) See `api/uploads.md`. Folders are fixed in code, so `CLOUDINARY_PRIVATE_FOLDER` is removed; NID files are private through Cloudinary's `authenticated` type. | ACCEPTED |
-| Q-101 | Build, TASK-S-18 | Q-22 lets a seller edit the content of a reserved listing, and Q-47 then returns it to `pending`. A buyer who is paying at that moment fails the purchasability re-check (BR-ORDER-07) and is refunded. | (a) Keep it; (b) refuse content edits while the listing is reserved. | Recommended: (b) `409 ERR_LISTING_RESERVED` until the reservation ends. Until decided, the code follows (a). | OPEN |
-| Q-102 | Build, TASK-S-18 | The brief asks for images but gives no number. | (a) No limit; (b) 1 to 5. | Recommended, and built: (b). | OPEN |
+| Q-101 | Build, TASK-S-18 | Q-22 lets a seller edit the content of a reserved listing, and Q-47 then returns it to `pending`. A buyer who is paying at that moment fails the purchasability re-check (BR-ORDER-07) and is refunded. | (a) Keep it; (b) refuse content edits while the listing is reserved. | (b) `409 ERR_LISTING_RESERVED` until the buyer has paid or the reservation ends. The location can still change. Amends Q-22. | ACCEPTED |
+| Q-102 | Build, TASK-S-18 | The brief asks for images but gives no number. | (a) No limit; (b) 1 to 5. | (b) At least 1 and at most 5 images. | ACCEPTED |
 
 ## Assumption log
 
