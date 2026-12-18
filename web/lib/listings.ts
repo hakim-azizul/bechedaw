@@ -1,3 +1,5 @@
+import type { PageMeta } from "@/lib/server-api";
+
 export type Listing = {
   _id: string;
   title: string;
@@ -14,11 +16,6 @@ export type Listing = {
   category: { _id: string; name: string; slug: string };
   seller: { _id: string; name: string };
   isReserved: boolean;
-};
-
-type ListingPage = {
-  data: Listing[];
-  meta: { page: number; limit: number; total: number; totalPages: number; hasNext: boolean };
 };
 
 export const CONDITIONS = {
@@ -53,7 +50,7 @@ export function filtersUrl(path: string, filters: Filters) {
 }
 
 // Server only. An invalid value in the URL, such as maxPrice=abc, finds nothing.
-export async function searchListings(filters: Filters): Promise<ListingPage> {
+export async function searchListings(filters: Filters): Promise<{ data: Listing[]; meta: PageMeta }> {
   const res = await fetch(filtersUrl(`${process.env.NEXT_PUBLIC_API_URL}/api/listings`, filters), {
     cache: "no-store",
   });

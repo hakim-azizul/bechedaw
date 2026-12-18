@@ -44,8 +44,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 24 | TASK-S-22 | Dec 20 | DONE | Run on `bechedaw-dev` only, for a local demo seller. The production run is part of TASK-C-23 |
 | 25 | TASK-C-18 | Dec 20 | DONE | |
 | 26 | TASK-C-19 | Dec 20 | DONE | Buy Now opens the 404 page until TASK-C-24. The seller's review list comes with TASK-C-28. The BDT check of TASK-S-23 is already done (Q-32) |
-| 27 | TASK-C-20 | Dec 20 | REVIEW | Also the minimum price of Q-104 in the API. Testimonials come with TASK-C-28; `/become-seller` with TASK-C-22 |
-| 28 | TASK-C-21 | Dec 20 | TODO | |
+| 27 | TASK-C-20 | Dec 20 | DONE | Also the minimum price of Q-104 in the API. Testimonials come with TASK-C-28; `/become-seller` with TASK-C-22 |
+| 28 | TASK-C-21 | Dec 20 | REVIEW | |
 | 29 | TASK-C-22 | Dec 20 | TODO | |
 | 30 | TASK-C-23 | Dec 20 | TODO | |
 | 31 | TASK-S-23 | Dec 20 | TODO | |

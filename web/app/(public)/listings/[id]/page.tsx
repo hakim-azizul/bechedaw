@@ -6,7 +6,7 @@ import { ListingGallery } from "@/components/listings/listing-gallery";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatPrice } from "@/lib/format";
+import { formatDate, formatPrice } from "@/lib/format";
 import { getListing, type ListingDetails } from "@/lib/listing-details";
 import { CONDITIONS } from "@/lib/listings";
 import { getSession } from "@/lib/session";
@@ -23,7 +23,6 @@ export default async function ListingPage({ params }: Props) {
   if (!listing) notFound();
 
   const { title, price, condition, category, seller } = listing;
-  const date = new Date(listing.createdAt).toLocaleDateString("en-GB", { dateStyle: "long", timeZone: "Asia/Dhaka" });
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-8 px-4 py-12 sm:px-6">
@@ -56,7 +55,7 @@ export default async function ListingPage({ params }: Props) {
               </li>
               <li>
                 <CalendarIcon aria-hidden />
-                {date}
+                {formatDate(listing.createdAt)}
               </li>
               <li>
                 <EyeIcon aria-hidden />

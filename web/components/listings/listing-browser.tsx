@@ -4,17 +4,9 @@ import { Suspense } from "react";
 import { cardGrid } from "@/components/category-card";
 import { ListingCard, ListingCardSkeleton } from "@/components/listings/listing-card";
 import { ListingFilters, SortSelect } from "@/components/listings/listing-filters";
+import { Pages } from "@/components/pages";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Pagination,
-  PaginationContent,
-  PaginationEllipsis,
-  PaginationItem,
-  PaginationLink,
-  PaginationNext,
-  PaginationPrevious,
-} from "@/components/ui/pagination";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Category } from "@/lib/categories";
 import { formatPrice } from "@/lib/format";
@@ -82,39 +74,8 @@ async function Results({ results, path, filters }: SearchResults & Props) {
           <ListingCard key={listing._id} listing={listing} />
         ))}
       </div>
-      {meta.totalPages > 1 && <Pages path={path} filters={filters} {...meta} />}
+      <Pages {...meta} url={(page) => filtersUrl(path, { ...filters, page: String(page) })} />
     </>
-  );
-}
-
-function Pages({ path, filters, page, totalPages }: Props & { page: number; totalPages: number }) {
-  const url = (number: number) => filtersUrl(path, { ...filters, page: String(number) });
-  // The first, the last, and the pages around the current one.
-  const shown = [...new Set([1, page - 1, page, page + 1, totalPages])].filter((n) => n >= 1 && n <= totalPages);
-
-  return (
-    <Pagination className="pt-4">
-      <PaginationContent>
-        {page > 1 && (
-          <PaginationItem>
-            <PaginationPrevious href={url(page - 1)} />
-          </PaginationItem>
-        )}
-        {shown.map((number, index) => (
-          <PaginationItem key={number} className="flex items-center">
-            {index > 0 && number - shown[index - 1] > 1 && <PaginationEllipsis />}
-            <PaginationLink href={url(number)} isActive={number === page} aria-label={`Page ${number}`}>
-              {number}
-            </PaginationLink>
-          </PaginationItem>
-        ))}
-        {page < totalPages && (
-          <PaginationItem>
-            <PaginationNext href={url(page + 1)} />
-          </PaginationItem>
-        )}
-      </PaginationContent>
-    </Pagination>
   );
 }
 
