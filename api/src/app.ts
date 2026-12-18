@@ -2,7 +2,7 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import { env } from "./config/env.js";
-import { db } from "./config/mongo.js";
+import { client, db } from "./config/mongo.js";
 import { errorHandler, HttpError, notFound } from "./middleware/errors.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 
@@ -24,10 +24,20 @@ app.get("/", (_req, res) => {
   res.json({ name: "Bechedaw API", status: "ok" });
 });
 
+function databaseUnavailable(err: unknown): never {
+  console.error(err);
+  throw new HttpError(503, "ERR_DATABASE_UNAVAILABLE", "The database cannot be reached.");
+}
+
+// After a failed first connection the driver stays closed until connect() is called again.
+// When already connected, connect() returns at once.
+app.use("/api", async (_req, _res, next) => {
+  await client.connect().catch(databaseUnavailable);
+  next();
+});
+
 app.get("/api/health", async (_req, res) => {
-  await db.command({ ping: 1 }).catch(() => {
-    throw new HttpError(503, "ERR_DATABASE_UNAVAILABLE", "The database cannot be reached.");
-  });
+  await db.command({ ping: 1 }).catch(databaseUnavailable);
   res.json({ success: true, data: { status: "ok", database: "connected" } });
 });
 
