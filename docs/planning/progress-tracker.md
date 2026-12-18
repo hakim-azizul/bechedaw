@@ -1,9 +1,96 @@
-Purpose: Placeholder for progress-tracker — authored in a later phase.
+Purpose: Track the status of every build task and daily smoke test.
 
-# progress-tracker
+# Progress tracker
 
-> Placeholder created so cross-references resolve; full content is written in Phase 4/5.
+> Updated with every task and committed with it. Task details: [task-breakdown.md](task-breakdown.md).
+
+| Status | Meaning |
+|---|---|
+| TODO | Not started |
+| DOING | In progress |
+| REVIEW | Finished and waiting for the owner's commit and "done" |
+| DONE | Committed by the owner |
+| BLOCKED | Waiting; reason in Notes |
+
+A task is set to REVIEW in its own commit, and to DONE at the start of the next task.
+
+## Tasks
+
+| # | Task | Day | Status | Notes |
+|---:|---|---|---|---|
+| 1 | TASK-S-09 | Dec 18 | TODO | |
+| 2 | TASK-C-08 | Dec 18 | TODO | |
+| 3 | TASK-S-10 | Dec 18 | TODO | |
+| 4 | TASK-S-11 | Dec 18 | TODO | |
+| 5 | TASK-S-12 | Dec 18 | TODO | |
+| 6 | TASK-C-09 | Dec 18 | TODO | |
+| 7 | TASK-C-10 | Dec 18 | TODO | |
+| 8 | TASK-C-11 | Dec 18 | TODO | |
+| 9 | TASK-S-13 | Dec 19 | TODO | |
+| 10 | TASK-S-14 | Dec 19 | TODO | |
+| 11 | TASK-S-15 | Dec 19 | TODO | |
+| 12 | TASK-C-12 | Dec 19 | TODO | |
+| 13 | TASK-C-13 | Dec 19 | TODO | |
+| 14 | TASK-C-14 | Dec 19 | TODO | |
+| 15 | TASK-S-16 | Dec 19 | TODO | |
+| 16 | TASK-S-17 | Dec 19 | TODO | |
+| 17 | TASK-C-15 | Dec 19 | TODO | |
+| 18 | TASK-C-16 | Dec 19 | TODO | |
+| 19 | TASK-C-17 | Dec 19 | TODO | |
+| 20 | TASK-S-18 | Dec 20 | TODO | |
+| 21 | TASK-S-19 | Dec 20 | TODO | |
+| 22 | TASK-S-20 | Dec 20 | TODO | |
+| 23 | TASK-S-21 | Dec 20 | TODO | |
+| 24 | TASK-S-22 | Dec 20 | TODO | |
+| 25 | TASK-C-18 | Dec 20 | TODO | |
+| 26 | TASK-C-19 | Dec 20 | TODO | |
+| 27 | TASK-C-20 | Dec 20 | TODO | |
+| 28 | TASK-C-21 | Dec 20 | TODO | |
+| 29 | TASK-C-22 | Dec 20 | TODO | |
+| 30 | TASK-C-23 | Dec 20 | TODO | |
+| 31 | TASK-S-23 | Dec 20 | TODO | |
+| 32 | TASK-S-24 | Dec 21 | TODO | |
+| 33 | TASK-S-25 | Dec 21 | TODO | |
+| 34 | TASK-S-26 | Dec 21 | TODO | |
+| 35 | TASK-C-24 | Dec 21 | TODO | |
+| 36 | TASK-C-25 | Dec 21 | TODO | |
+| 37 | TASK-C-26 | Dec 21 | TODO | |
+| 38 | TASK-S-27 | Dec 21 | TODO | |
+| 39 | TASK-S-28 | Dec 21 | TODO | |
+| 40 | TASK-S-29 | Dec 21 | TODO | |
+| 41 | TASK-C-27 | Dec 21 | TODO | |
+| 42 | TASK-S-30 | Dec 21 | TODO | |
+| 43 | TASK-S-31 | Dec 21 | TODO | |
+| 44 | TASK-C-28 | Dec 21 | TODO | |
+| 45 | TASK-C-29 | Dec 21 | TODO | |
+| 46 | TASK-S-32 | Dec 22 | TODO | |
+| 47 | TASK-C-30 | Dec 22 | TODO | |
+| 48 | TASK-C-31 | Dec 22 | TODO | |
+| 49 | TASK-S-33 | Dec 22 | TODO | |
+| 50 | TASK-C-32 | Dec 22 | TODO | |
+| 51 | TASK-S-34 | Dec 22 | TODO | |
+| 52 | TASK-C-33 | Dec 22 | TODO | |
+| 53 | TASK-S-35 | Dec 23 | TODO | |
+| 54 | TASK-C-34 | Dec 23 | TODO | |
+| 55 | TASK-C-35 | Dec 23 | TODO | |
+| 56 | TASK-S-36 | Extra | TODO | |
+| 57 | TASK-S-37 | Extra | TODO | |
+
+## Daily smoke test
+
+Checklist: [testing-plan.md](testing-plan.md).
+
+| Day | Result | Problems found |
+|---|---|---|
+| Dec 18 | Not run | |
+| Dec 19 | Not run | |
+| Dec 20 | Not run | |
+| Dec 21 | Not run | |
+| Dec 22 | Not run | |
+| Dec 23 | Not run | |
 
 ## Related docs
 
-- [docs/README.md](../README.md)
+- [roadmap.md](roadmap.md)
+- [commit-plan.md](commit-plan.md)
+- [testing-plan.md](testing-plan.md)

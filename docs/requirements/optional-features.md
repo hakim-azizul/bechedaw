@@ -8,10 +8,21 @@ Purpose: List the brief's optional "for distinction" extras, explicitly unmarked
 | ID | Extra | Brief text | Effort | Dependencies | Unmarked? |
 |---|---|---|---|---|---|
 | OPT-01 | Real-time messaging | "Real-Time Messaging: In-app chat between buyer and seller on a listing." | L | Auth, listings, orders; WebSocket/SSE layer; new messages collection | Yes — no marks |
-| OPT-02 | Wishlist price-drop notifications | "Wishlist / Save for Later: Save favorite listings to view and buy later (already included in the buyer dashboard; extend with notifications on price drops)." | M | FR-LIST-10, FR-NOTIF-*, scheduled price check | Yes — no marks; base wishlist is already required |
+| OPT-02 | Wishlist price-drop notifications | "Wishlist / Save for Later: Save favorite listings to view and buy later (already included in the buyer dashboard; extend with notifications on price drops)." | M | FR-LIST-10, FR-NOTIF-*; fires when a seller lowers a price, so no scheduled job (Q-88) | Yes — no marks; base wishlist is already required |
 | OPT-03 | PDF invoice / receipt | "PDF Invoice / Receipt Generation: Downloadable PDF receipts for successful orders." | M | FR-ORDER-09, payments, PDF library | Yes — no marks; the receipt button itself is required (Q-24) |
 | OPT-04 | Seller-promoted listings | "Featured Listings: Sellers can promote a listing for higher visibility." | M | FR-LIST-06, `isFeatured`; admin approval flow; payment if paid promotion | Yes — no marks; v1 `isFeatured` is admin-only (Q-25) |
 | OPT-05 | Email notifications | "Email Notifications: Automated email notifications for order confirmations, payment success, listing approvals, and seller application decisions." | M | FR-NOTIF-02–05, mail provider env vars | Yes — no marks |
+
+## Selected extras (Q-88)
+
+Built only if the work of 2026-12-22 finishes early. Dropped first if the schedule slips.
+
+| Order | Extra | Behavior | Docs to update before coding |
+|---|---|---|---|
+| 1 | OPT-03 | The receipt button (FR-ORDER-09) downloads a PDF generated from the API-ORDER-09 payload. | API-ORDER-09 |
+| 2 | OPT-02 | When API-LISTING-05 lowers the price of an `approved` listing, each user with it in `users.wishlist` gets one notification linking to the listing. Price increases send nothing. | Register the new notification type in [../domain/state-machines.md](../domain/state-machines.md), then [../product/notifications.md](../product/notifications.md) |
+
+OPT-01, OPT-04 and OPT-05 are out of scope.
 
 ## Scope rules
 

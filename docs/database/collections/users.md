@@ -10,7 +10,7 @@ Purpose: Define the `users` collection fields, types, constraints, and an exampl
 | `name` | string | Yes | — | No | Registration field. |
 | `email` | string | Yes | — | Yes | Lowercased; unique index. |
 | `password` | — | No | — | — | Brief field name retained for traceability; **not stored** — hash lives in BetterAuth `account` (Q-29). |
-| `profileImage` | string (URL) | No | `null` | No | Public Cloudinary URL. |
+| `profileImage` | string (URL) | No | `null` | No | Public Cloudinary URL. Required by the register form; `null` only until the upload after registration succeeds (Q-91). |
 | `phone` | string | No | `null` | No | Editable in profile settings. |
 | `address` | string | No | `null` | No | Editable in profile settings. |
 | `role` | enum | Yes | `user` | No | Values: [`../../domain/state-machines.md#enum-registry`](../../domain/state-machines.md#enum-registry); server-derived (Q-30). |

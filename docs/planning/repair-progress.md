@@ -11,12 +11,12 @@ Purpose: Track repair-and-Phase-4 progress so the task can be resumed safely.
 | 5 | Monorepo + sitemap/routing fixes (Q-76..Q-80) | DONE | Q-76 monorepo applied; Q-77..Q-80 routing/sitemap/category-slug/page-behavior/open-redirect rules applied. |
 | 6 | Sitemap refinements (Q-82) | DONE | Q-82 applied (optionalAuth listing detail, view-count rule, payment-success real-status verification/poll, banned UX, become-seller redirect, shared shell, register intent hint). Q-81 was not provided in this run. |
 | 7 | Contradiction repair (Q-83..Q-90) | DONE | Auth proxy, seller buyer rights, guest AI, Vercel; home page, dashboards, pipelines, refund and retry text aligned; 3 duplicate endpoints retired; API-AUTH-06 and API-ADMIN-05 added; BOM and broken characters removed. |
-| 8 | Phase 5 planning docs | NOT STARTED | roadmap, tasks, commit plan, testing plan, progress tracker, optional features |
+| 8 | Phase 5 planning docs, Q-91 | DONE | Roadmap, tasks, commit plan, testing plan, progress tracker, optional features; registration image flow. |
 | 9 | Final audit and handover | NOT STARTED | - |
 
 ## Last completed action
 
-- Step 7 applied on 2026-12-18. Next: step 8.
+- Step 8 applied on 2026-12-18. Next: step 9.
 
 ## Related docs
 

@@ -10,11 +10,18 @@ Purpose: Define authentication endpoints and the BetterAuth JWKS route.
 | Item | Detail |
 |---|---|
 | Auth | Public |
-| Request | `{ "name", "email", "password", "profileImage?", "intent": "buy" | "sell", "businessName?" }` — client sends **intent only**, never `role` (Q-30) |
+| Request | `{ "name", "email", "password", "intent": "buy" \| "sell", "businessName?" }` — client sends **intent only**, never `role` (Q-30). The profile image is not part of this request (see below). |
 | Validation | Email unique (`409`); password min 6 with upper+lower (`422`); `intent` required; `businessName` required when `intent=sell` |
 | Success | `201 { "userId", "role", "sellerStatus", "session" }` — Buy → `(user, none)` active; Sell → `(seller, pending)` + application with `nidOrDocument=null` (Q-44) |
 | Errors | `409 ERR_EMAIL_EXISTS`, `422 ERR_VALIDATION`, `429 ERR_RATE_LIMIT` |
 | FR · BR | FR-AUTH-01, FR-AUTH-02, FR-AUTH-04, FR-AUTH-08 · BR-AUTH-01, BR-AUTH-02, BR-AUTH-03, BR-SELLER-01 |
+
+Register form sequence (Q-91):
+
+1. Before submit, the form requires a selected profile image and checks its type and size against the `profile-image` rules in [uploads.md](uploads.md). Without a valid file nothing is sent.
+2. API-AUTH-01 creates the account and session; the client gets its JWT from API-AUTH-06.
+3. API-UPLOAD-01 (`profile-image`), direct upload to Cloudinary, then API-USER-02 saves the URL.
+4. If step 3 fails, the account stays valid: show an error toast and link to the profile page to retry. Never repeat step 2.
 
 ## API-AUTH-02 — `POST /api/auth/login`
 

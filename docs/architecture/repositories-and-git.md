@@ -40,10 +40,17 @@ bechedaw/                  # ONE git repository (workspace root)
 - `web/.gitignore`: create-next-app default plus `!.env.example` (because `.env*` patterns match `.env.example`).
 - Root `.gitignore`: keeps `.env`, `.env.*`, `node_modules/` and does **not** list `web/` or `api/`.
 
+## Working method (Q-90)
+
+1. The agent finishes one task and checks it locally.
+2. The agent updates [../planning/progress-tracker.md](../planning/progress-tracker.md), stops, and gives the exact `git add` and `git commit` commands from [../planning/commit-plan.md](../planning/commit-plan.md).
+3. The owner reviews, runs them, and replies "done".
+4. Only then does the next task start. The agent never runs git.
+
 ## Branching / hygiene
 
 - `main` stays deployable.
-- Feature branches merged via PR for long-running work.
+- One task = one commit on `main`, pushed at least at the end of every day because Vercel deploys from `main`.
 - No secrets or real `.env` files committed; only `.env.example` files.
 
 ## Related docs

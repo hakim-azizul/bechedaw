@@ -115,10 +115,10 @@ Status: ✅ created · ⬜ planned.
 - ✅ [roadmap.md](planning/roadmap.md)
 - ✅ [task-breakdown.md](planning/task-breakdown.md)
 - ✅ [commit-plan.md](planning/commit-plan.md)
-- ⬜ [testing-plan.md](planning/testing-plan.md)
+- ✅ [testing-plan.md](planning/testing-plan.md)
 - ✅ [deployment-checklist.md](planning/deployment-checklist.md)
 - ✅ [risks.md](planning/risks.md)
-- ⬜ [progress-tracker.md](planning/progress-tracker.md)
+- ✅ [progress-tracker.md](planning/progress-tracker.md) — task status during the build
 - ✅ [repair-progress.md](planning/repair-progress.md) — documentation repair log
 
 ## ID conventions

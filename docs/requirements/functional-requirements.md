@@ -9,7 +9,7 @@ Purpose: Define every functional requirement by module, with a stable FR-ID, own
 
 | ID | Requirement | Owner role | Enforces | Acceptance criteria |
 |---|---|---|---|---|
-| FR-AUTH-01 | Register as Buyer via `POST /api/auth/register` with `intent=buy`; `role=user`, active immediately. | Visitor | BR-AUTH-01, BR-AUTH-02 | Email unique → `409`; invalid password → `422`; success → `201` and session cookie. |
+| FR-AUTH-01 | Register as Buyer via `POST /api/auth/register` with `intent=buy`; `role=user`, active immediately. | Visitor | BR-AUTH-01, BR-AUTH-02 | Register form cannot be submitted without a selected profile image of valid type and size (Q-91; applies to both intents). Email unique → `409`; invalid password → `422`; success → `201` and session cookie. |
 | FR-AUTH-02 | Register with Sell intent; server derives `role=seller`, `sellerStatus=pending`, captures `businessName`; creates pending application with `nidOrDocument=null` (Q-44). | Visitor | BR-AUTH-03, BR-SELLER-01 | Client-sent `role` ignored; application `status=pending` with null document; login succeeds; seller APIs return `403` until approved. |
 | FR-AUTH-03 | Login, logout, and session persistence across reloads, using a first-party cookie through the auth proxy (Q-83). | All | — | `POST /api/auth/login` → `200`; reload private route keeps session; logout clears it → `401` afterward. |
 | FR-AUTH-04 | Validate email uniqueness and password (min 6, upper + lower); show success/error messages. | System | BR-AUTH-01, BR-AUTH-02 | Same rules on client and server; rejection names the failed rule. |

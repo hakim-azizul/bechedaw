@@ -89,7 +89,7 @@ Purpose: Index every endpoint with a stable API-ID, method, path, auth, role, an
 | API-ANALYTICS-09 | — | — | — | — | RETIRED: duplicate of API-REVIEW-06 | [analytics.md](analytics.md) |
 | API-AI-01 | POST | `/api/ai/chat` | Public (optionalAuth) | Any, incl. guests | Bechedaw Assistant chat (Q-85) | [ai-assistant.md](ai-assistant.md) |
 | API-AI-02 | GET | `/api/ai/categories` | Public (optionalAuth) | Any, incl. guests | Category/condition help (Q-85) | [ai-assistant.md](ai-assistant.md) |
-| API-UPLOAD-01 | POST | `/api/uploads/sign` | Bearer+DB | Any | Signed Cloudinary params (`listing-image` \| `nid-document`) | [uploads.md](uploads.md) |
+| API-UPLOAD-01 | POST | `/api/uploads/sign` | Bearer+DB | Any | Signed Cloudinary params per upload kind (Q-91) | [uploads.md](uploads.md) |
 | API-UPLOAD-02 | GET | `/api/uploads/document/:id` | Bearer+DB | Admin | Short-lived signed NID URL | [uploads.md](uploads.md) |
 
 ## Transition → endpoint map

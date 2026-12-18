@@ -107,7 +107,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-88 | Chosen optional features | Brief Optional Requirements | ACCEPTED |
 | Q-89 | Deadline and delivery schedule | Owner | ACCEPTED |
 | Q-90 | Who runs git; stop after each task | Owner | ACCEPTED |
-| Q-91 | Uploading profile and category images | Brief §Registration / §Manage Categories | OPEN |
+| Q-91 | Uploading profile and category images | Brief §Registration / §Manage Categories | ACCEPTED |
 
 ## Detail
 
@@ -202,7 +202,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-88 | Brief Optional Requirements | Which extras? | OPT-01 to OPT-05. | OPT-03 PDF receipts and OPT-02 wishlist price-drop alerts, only if the work of 2026-12-22 finishes early. | ACCEPTED |
 | Q-89 | Owner | Deadline and order of work? | - | Submit on 2026-12-23. Deploy both apps on 2026-12-18, then features; production smoke test at the end of every day. Schedule in `planning/roadmap.md`. | ACCEPTED |
 | Q-90 | Owner | Who runs git? | - | The owner. After each task the agent stops and gives the exact `git add` and `git commit` commands from `planning/commit-plan.md`, and continues only after the owner replies "done". | ACCEPTED |
-| Q-91 | Brief §Registration / §Manage Categories | Registration takes a profile image, but API-UPLOAD-01 needs a login and has no profile or category image kind. | (a) Create the account, then upload the image with the new session and save it through API-USER-02; (b) public signed upload before registration; (c) send the file through Express. | (a) Same single form for the user; add `profile-image` and `category-image` (admin only) to API-UPLOAD-01. No public upload endpoint. | OPEN |
+| Q-91 | Brief §Registration / §Manage Categories | Registration takes a profile image, but API-UPLOAD-01 needed a login and had no profile or category image kind. | (a) Create the account, then upload the image with the new session and save it through API-USER-02; (b) public signed upload before registration; (c) send the file through Express. | (a) One form for the user. The profile image is **required in the register form**: a file must be selected and pass the type and size check before submit. If the upload fails after the account is created, the account stays and the user adds the image from the profile page. `profile-image` and `category-image` (admin only) are added to API-UPLOAD-01; no public upload endpoint. | ACCEPTED |
 
 ## Assumption log
 
@@ -284,6 +284,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 > ASSUMPTION: Q-85 — Guest access lets visitors and graders try the assistant; rate limiting protects the quota.
 > ASSUMPTION: Q-86 — Vercel limits and Express support are to be verified against official docs at build time.
 > ASSUMPTION: Q-88 — Price-drop alerts fire when a seller lowers a price, so no scheduled job is needed.
+> ASSUMPTION: Q-91 — The API cannot enforce the image at registration, because the file is uploaded just after the account exists; the form enforces it, so `profileImage` stays nullable in the database.
 
 ## Phase 2 requirements
 

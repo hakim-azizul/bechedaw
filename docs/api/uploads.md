@@ -2,20 +2,27 @@ Purpose: Define signed Cloudinary uploads for public listing images and private 
 
 # Uploads
 
-> Q-11: listing images public, NID documents private/restricted. Allowed `jpg/png/pdf`, max 5 MB, validated server-side (BR-SELLER-04).
+> Q-11: listing, profile and category images are public; NID documents are private/restricted. Max 5 MB for every kind, validated server-side (BR-SELLER-04, Q-91).
+
+| Kind | Allowed types | Who | Folder |
+|---|---|---|---|
+| `listing-image` | `jpg/png` | Any logged-in user | Public |
+| `profile-image` | `jpg/png` | Any logged-in user | Public |
+| `category-image` | `jpg/png` | Admin | Public |
+| `nid-document` | `jpg/png/pdf` | Any logged-in user | Private |
 
 ## API-UPLOAD-01 — `POST /api/uploads/sign`
 
 | Item | Detail |
 |---|---|
 | Auth | `Bearer` + DB user (`resolveUser`), rate limited |
-| Request | `{ "kind": "listing-image" | "nid-document", "fileName": string, "contentType": string, "size": number }` |
-| Validation | `kind` required; extension `jpg/png/pdf`; `size <= 5 * 1024 * 1024`; MIME sniffed after upload |
+| Request | `{ "kind", "fileName": string, "contentType": string, "size": number }`; `kind` is one of the table above |
+| Validation | `kind` required; file type allowed for that kind; `size <= 5 * 1024 * 1024`; MIME sniffed after upload |
 | Success | `201 { "signature": "...", "timestamp": number, "cloudName": "...", "folder": "...", "publicId": "...", "uploadUrl": "..." }` — no API secret returned |
-| Errors | `422 ERR_UPLOAD_TYPE`, `422 ERR_UPLOAD_SIZE`, `429 ERR_RATE_LIMIT` |
-| FR · BR | FR-LIST-02, FR-SELLER-02, FR-SELLER-10 · BR-SELLER-04, NFR-SEC-08 |
+| Errors | `403 ERR_ROLE_FORBIDDEN` (`category-image` by a non-admin), `422 ERR_UPLOAD_TYPE`, `422 ERR_UPLOAD_SIZE`, `429 ERR_RATE_LIMIT` |
+| FR · BR | FR-AUTH-01, FR-LIST-02, FR-LIST-07, FR-SELLER-02, FR-SELLER-10 · BR-SELLER-04, NFR-SEC-08 |
 
-Signed params are short-lived; the browser uploads directly to Cloudinary, then sends the returned `publicId` to the listing or application endpoint. `listing-image` folders are public; `nid-document` folders are private and never exposed in public DTOs.
+Signed params are short-lived. The browser uploads directly to Cloudinary, then sends the result to the endpoint that owns it: listing, seller application, profile (API-USER-02) or category (API-CATEGORY-03/04). `nid-document` files are never exposed in public DTOs.
 
 ## API-UPLOAD-02 — `GET /api/uploads/document/:id`
 
