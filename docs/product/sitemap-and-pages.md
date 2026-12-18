@@ -63,6 +63,7 @@ Purpose: Define the full route sitemap, page access rules, and unauthorized beha
 | `/dashboard/admin/orders` | Manage orders | Admin | Same |
 | `/dashboard/admin/transactions` | Transactions/needs attention | Admin | Same |
 | `/dashboard/admin/reviews` | Manage reviews | Admin | Same |
+| `/dashboard/admin/profile` | Profile | Admin | Same; reuses the profile form (Q-77) |
 
 ## Detail views (no routes, Q-78)
 - Admin order details, user details with their orders, a seller's listings and sales, and seller's buyer information on sales are in-page drawers/dialogs (not routes).

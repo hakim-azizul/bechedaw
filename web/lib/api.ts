@@ -39,6 +39,18 @@ export async function login(body: { email: string; password: string }) {
   return (await read(res)).data.user as Pick<Session, "role" | "sellerStatus" | "isBanned">;
 }
 
+type RegisterInput = { name: string; email: string; password: string } & (
+  | { intent: "buy" }
+  | { intent: "sell"; businessName: string }
+);
+
+// Creates the account and logs it in.
+export async function register(body: RegisterInput) {
+  const res = await send("/api/auth/register", "POST", body);
+  token = null; // it may belong to another account
+  return (await read(res)).data as Pick<Session, "role" | "sellerStatus">;
+}
+
 export async function logout() {
   const res = await send("/api/auth/logout", "POST");
   if (res.status !== 401) await read(res); // 401 means already logged out, which is fine

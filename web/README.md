@@ -12,6 +12,7 @@ npm run dev
 
 - **Next.js** and **React**: App Router pages
 - **ShadCN UI**: UI components in `components/ui`, built on Radix UI (`radix-ui`)
+- **zod**: form validation, with the same rules as the API
 - **Tailwind CSS**: styling; the theme is in `app/globals.css`
 - **Lucide** (`lucide-react`): icons
 

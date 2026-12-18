@@ -47,6 +47,7 @@ app/
     admin/orders/page.tsx
     admin/transactions/page.tsx
     admin/reviews/page.tsx
+    admin/profile/page.tsx       # same form as user/profile (Q-77)
     layout.tsx
   not-found.tsx
   layout.tsx

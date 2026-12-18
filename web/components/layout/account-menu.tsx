@@ -73,17 +73,14 @@ export function AccountMenu({ session }: { session: Session }) {
 function menuLinks({ role, sellerStatus, isBanned }: Session) {
   if (isBanned) return [];
 
-  const dashboard = { href: `/dashboard/${role}`, label: "Dashboard", icon: LayoutDashboardIcon };
-  if (role === "admin") return [dashboard]; // an admin neither buys nor sells
-
   // A pending or rejected seller uses the buyer pages.
   const isSeller = role === "seller" && sellerStatus === "approved";
-  const orders = isSeller ? "/dashboard/seller/purchases" : "/dashboard/user/orders";
-  const profile = isSeller ? "/dashboard/seller/profile" : "/dashboard/user/profile";
+  const area = role === "admin" || isSeller ? role : "user";
+  const orders = isSeller ? "/dashboard/seller/purchases" : `/dashboard/${area}/orders`;
   return [
-    dashboard,
+    { href: `/dashboard/${role}`, label: "Dashboard", icon: LayoutDashboardIcon },
     ...(isSeller ? [{ href: "/dashboard/seller/listings", label: "My Listings", icon: TagIcon }] : []),
     { href: orders, label: "My Orders", icon: PackageIcon },
-    { href: profile, label: "Profile Settings", icon: SettingsIcon },
+    { href: `/dashboard/${area}/profile`, label: "Profile Settings", icon: SettingsIcon },
   ];
 }

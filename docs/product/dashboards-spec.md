@@ -42,6 +42,7 @@ Purpose: Specify dashboard pages, widgets, tables, actions, and data endpoints.
 | Manage Orders | Orders table; search by id or user; filter by status, payment status, date | `API-ORDER-10` | View, approve/reject refund (`API-ORDER-11`) | Refund decision confirm |
 | Transactions | Payments table (transaction id, order id, buyer, seller, amount, method, status), revenue total, needs-attention list | `API-ADMIN-03`, `API-ADMIN-04` | Retry refund (`API-PAYMENT-07`) | Retry confirm |
 | Manage Reviews | Reviews table | `API-REVIEW-04`, `API-REVIEW-05` | Remove review | Remove review dialog |
+| Profile | Same form as the user profile (Q-77) | `API-USER-01`, `API-USER-02` | Save profile | None |
 
 ## Detail views (Q-78)
 Admin order details, user details with their orders, seller listings/sales, and seller buyer info on sales are in-page drawers/dialogs (not routes).

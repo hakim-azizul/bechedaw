@@ -31,7 +31,7 @@ Purpose: Break the build into tasks of one commit each, with size, dependencies,
 | TASK-S-16 | #15 | M | Category CRUD | TASK-S-13 | FR-LIST-07 | API-CATEGORY-01..05 | Non-admin writes return 403; deleting a category with listings returns 409 |
 | TASK-S-17 | #16 | S | Seed script: categories | TASK-S-16 | FR-LIST-07 | - | Categories show on the live site; running the script twice creates no duplicates |
 | TASK-C-15 | #17 | M | Admin Manage Categories and public categories index | TASK-C-14, TASK-S-16 | FR-ADMIN-05 | API-CATEGORY-01, API-CATEGORY-03..05 | Admin creates, edits and deletes with an image; a blocked delete shows a clear message |
-| TASK-C-16 | #18 | S | User and seller profile pages | TASK-C-14, TASK-S-15 | FR-AUTH-11, NFR-PERF-03 | API-USER-01, API-USER-02 | Name, image, phone, address and business fields save and survive a refresh |
+| TASK-C-16 | #18 | S | User, seller and admin profile pages | TASK-C-14, TASK-S-15 | FR-AUTH-11, NFR-PERF-03 | API-USER-01, API-USER-02 | Name, image, phone, address and business fields save and survive a refresh |
 | TASK-C-17 | #19 | S | About, Contact and Terms pages | TASK-C-11 | FR-PAGE-04, NFR-UX-02 | - | All navbar and footer links resolve; the contact form is UI only |
 
 ## Dec 20: Listings, search, seller applications, moderation, Stripe BDT check
