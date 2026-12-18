@@ -13,8 +13,8 @@ Purpose: Define the Express middleware chain, including JWT/JWKS verification, D
    Then the auth block, also before the global JSON parser: our own `/api/auth/{register,login,logout,session}` routes (with a route-level JSON parser), then the BetterAuth catch-all handler for `/api/auth/*`, which must read the raw request itself. BetterAuth's native email sign-up and sign-in paths return `404`, so API-AUTH-01/02 are the only way in.
 5. `express.json({ limit: '1mb' })` for all other routes
 6. `rateLimit(bucket)` (MongoDB-backed store; the API is serverless, Q-86)
-7. route-level: `verifyJwt` (skipped for PUBLIC ROUTES) -> `resolveUser` -> `requireNotBanned` / `requireRole` / `requireApprovedSeller` / `requireOwnership` / `validate(schema)`. For optional-auth public routes (Q-82a) run `optionalAuth` instead of required `verifyJwt`: valid Bearer token is resolved like `verifyJwt`+`resolveUser` (DB values only); missing token => anonymous; invalid/expired token => anonymous (never 401 on that route).
-8. controller wrapped by `asyncHandler`
+7. route-level: `verifyJwt` (skipped for PUBLIC ROUTES) -> `resolveUser` -> `requireNotBanned` / `requireRole` / `requireApprovedSeller` / `requireOwnership`. For optional-auth public routes (Q-82a) run `optionalAuth` instead of required `verifyJwt`: valid Bearer token is resolved like `verifyJwt`+`resolveUser` (DB values only); missing token => anonymous; invalid/expired token => anonymous (never 401 on that route).
+8. controller; it calls `validate(schema, data)` first. Express 5 forwards errors of async controllers by itself (Q-94)
 9. 404 handler (unknown route) -> central error handler (standard error envelope, no stack traces in production)
 
 ## Middleware responsibilities
@@ -32,7 +32,7 @@ Purpose: Define the Express middleware chain, including JWT/JWKS verification, D
 | `requireApprovedSeller` | `role=seller` AND `sellerStatus=approved` | pending/not approved => `403 ERR_SELLER_NOT_APPROVED` |
 | `requireNotBanned` | `isBanned=false` (DB) | banned => `403 ERR_ACCOUNT_BANNED` |
 | `requireOwnership(getPredicate)` | Enforce ownership inside the DB query/filter predicate (no separate post-fetch existence leak). Per-resource: listing seller owner/admin; order buyer OR seller OR admin; review reviewer/admin; seller application owner/admin; payment owner via order buyer/seller or admin. | non-owner/non-visible => `404 ERR_NOT_FOUND`; wrong role => `403` (BR-SEC-04) |
-| `validate(schema)` | Zod schema for body/query/params; strict object schemas reject unknown keys (prevents mass assignment of role/status/isBanned/price/amount); explicit coercion for query numbers/booleans; never pass raw `req.query` to a Mongo filter | `422 ERR_VALIDATION` with `error.details[]` |
+| `validate(schema, data)` | Function called inside the route (Q-94); returns the typed data. Zod schema for body/query/params; strict object schemas reject unknown keys (prevents mass assignment of role/status/isBanned/price/amount); explicit coercion for query numbers/booleans; never pass raw `req.query` to a Mongo filter | `422 ERR_VALIDATION` with `error.details[]` |
 | `rateLimit(bucket)` | Auth, checkout, AI, upload buckets; serverless-safe store | `429 ERR_RATE_LIMIT` |
 
 ## PUBLIC ROUTES (skip required `verifyJwt`; may use `optionalAuth` per Q-82a)
@@ -54,7 +54,7 @@ const user = await users.findOne({ _id: new ObjectId(sub) });
 
 ## Error/async handling
 
-- Controllers are wrapped with `asyncHandler` so rejected promises reach the central error handler.
+- Express 5 passes rejected promises of async controllers to the central error handler; no wrapper is used (Q-94).
 - Central error handler returns the standard envelope (`{ success:false, error:{ code, message, details? } }`), maps known errors, and hides stack traces in production.
 - 404 handler returns `ERR_NOT_FOUND` for unknown routes.
 

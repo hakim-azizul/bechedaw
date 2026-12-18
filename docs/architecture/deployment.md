@@ -40,6 +40,7 @@ Checked against Vercel's official docs on 2026-12-18:
 - Express is detected from `src/app.ts` with a default export; no `vercel.json`, build command or rewrite is needed.
 - Hobby functions run up to 300 seconds. Request and response bodies are limited to 4.5 MB, which is why images go straight to Cloudinary.
 - The default region is `iad1` (Washington, D.C.). Set the region nearest to the Atlas cluster in Settings > Functions.
+- The build type-checks `src/app.ts` with its own module lookup, which picks CommonJS types under `NodeNext`. `api/tsconfig.json` therefore uses `module: ESNext` with `moduleResolution: Bundler`. `npm run typecheck` also runs a `NodeNext` pass, because only that reports missing `.js` endings.
 - `express.static()` is ignored on Vercel; the API serves no static files.
 
 > ASSUMPTION: Q-86 - forwarded-IP headers and the webhook raw body still have to be proven on the live deployment.
