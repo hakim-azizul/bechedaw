@@ -20,9 +20,9 @@ Purpose: Define user profile, admin user management, ban/unban, and promotion en
 |---|---|
 | Auth | Bearer + DB user |
 | Request | `{ "name?", "profileImage?", "phone?", "address?", "businessName?", "businessDescription?" }` |
-| Validation | Fields optional; URLs must be public Cloudinary delivery URLs; `role`/`sellerStatus`/`isBanned` rejected (`422`) |
+| Validation | Fields optional; an empty `phone`, `address` or `businessDescription` clears it; `profileImage` is checked as in [uploads.md](uploads.md); business fields only for sellers; any other field, such as `role`/`sellerStatus`/`isBanned`, is rejected (`422`) |
 | Success | `200` updated profile |
-| Errors | `422 ERR_IMMUTABLE_FIELD`, `401` |
+| Errors | `422 ERR_VALIDATION`, `422 ERR_UPLOAD_SIZE`, `403 ERR_ROLE_FORBIDDEN` (business fields by a non-seller), `401` |
 | FR · BR | FR-AUTH-01, FR-AUTH-11 · BR-AUTH-03 |
 
 ## API-USER-03 — `GET /api/users`

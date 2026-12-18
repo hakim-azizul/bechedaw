@@ -5,6 +5,7 @@ import { env } from "./config/env.js";
 import { client, db } from "./config/mongo.js";
 import { errorHandler, HttpError, notFound } from "./middleware/errors.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
+import { uploadsRoutes } from "./modules/uploads/uploads.routes.js";
 import { usersRoutes } from "./modules/users/users.routes.js";
 
 // Vercel detects this file as the entry point and serves the default export.
@@ -47,6 +48,7 @@ app.get("/api/health", async (_req, res) => {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/users", usersRoutes);
+app.use("/api/uploads", uploadsRoutes);
 
 // These two stay last: unknown routes first, then every error.
 app.use(notFound);

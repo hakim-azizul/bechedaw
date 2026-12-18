@@ -15,6 +15,9 @@ const envSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: originSchema,
   BETTER_AUTH_AUDIENCE: z.string().trim().min(1),
+  CLOUDINARY_CLOUD_NAME: z.string().trim().min(1),
+  CLOUDINARY_API_KEY: z.string().trim().min(1),
+  CLOUDINARY_API_SECRET: z.string().trim().min(1),
 });
 
 const result = envSchema.safeParse(process.env);

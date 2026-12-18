@@ -27,7 +27,6 @@ Purpose: List every environment variable name and provide `.env.example` skeleto
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud |
 | `CLOUDINARY_API_KEY` | Cloudinary key |
 | `CLOUDINARY_API_SECRET` | Cloudinary secret |
-| `CLOUDINARY_PRIVATE_FOLDER` | Folder for NID documents |
 
 ## Web variables (`web/` project, `web/.env.local`)
 
@@ -59,7 +58,6 @@ GEMINI_API_KEY=
 CLOUDINARY_CLOUD_NAME=
 CLOUDINARY_API_KEY=
 CLOUDINARY_API_SECRET=
-CLOUDINARY_PRIVATE_FOLDER=
 ```
 
 ## `.env.example` - client

@@ -27,8 +27,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 7 | TASK-C-10 | Dec 18 | DONE | Extra commit: switched to the official ShadCN CLI. Dialog, table, toast and menu are added with it by the first task that needs them |
 | 8 | TASK-C-11 | Dec 18 | DONE | Guest navbar; the profile dropdown comes with login (TASK-C-12). Links to pages not built yet open the custom 404 |
 | 9 | TASK-S-13 | Dec 19 | DONE | Live; a forged token gets 401, so production reads its own JWKS |
-| 10 | TASK-S-14 | Dec 19 | REVIEW | Live; the 11th failed login returns 429 and the real client IP is seen through the web proxy. Extra commit: count only failed logins (Q-99) |
-| 11 | TASK-S-15 | Dec 19 | TODO | |
+| 10 | TASK-S-14 | Dec 19 | DONE | Live; the 11th failed login returns 429 and the real client IP is seen through the web proxy. Extra commit: count only failed logins (Q-99) |
+| 11 | TASK-S-15 | Dec 19 | REVIEW | Proven against the real Cloudinary account. Private PDFs answer 401 even with a signed delivery URL; check the admin link in TASK-S-20 |
 | 12 | TASK-C-12 | Dec 19 | TODO | |
 | 13 | TASK-C-13 | Dec 19 | TODO | |
 | 14 | TASK-C-14 | Dec 19 | TODO | |
