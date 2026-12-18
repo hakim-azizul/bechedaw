@@ -63,3 +63,10 @@ export async function searchListings(filters: Filters): Promise<ListingPage> {
   if (!res.ok) throw new Error(`The listings could not be loaded (${res.status}).`);
   return res.json();
 }
+
+// Server only. At most 8, newest first.
+export async function getFeaturedListings(): Promise<Listing[]> {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/listings/featured`, { cache: "no-store" });
+  if (!res.ok) throw new Error(`The featured listings could not be loaded (${res.status}).`);
+  return (await res.json()).data;
+}

@@ -3,13 +3,13 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 # Open questions & assumptions
 
 > Input: [`../requirements/original-brief.md`](../requirements/original-brief.md) — read-only, never modified.
-> Decisions: every Q-ID is `Status: ACCEPTED` and binding except Q-104 (`OPEN`), Q-38 (`DEFERRED`, no Google login in v1) and Q-81 (number not used). Amendments: Q-59/Q-60 by Q-68; Q-63/Q-68/Q-71d by Q-72; Q-61 refund key by Q-73; Q-37 by Q-84; Q-74 by Q-83; Q-67 rate-limit option by Q-86. An `> ASSUMPTION:` line marks extensions beyond the brief.
+> Decisions: every Q-ID is `Status: ACCEPTED` and binding except Q-38 (`DEFERRED`, no Google login in v1) and Q-81 (number not used). Amendments: Q-59/Q-60 by Q-68; Q-63/Q-68/Q-71d by Q-72; Q-61 refund key by Q-73; Q-37 by Q-84; Q-74 by Q-83; Q-67 rate-limit option by Q-86. An `> ASSUMPTION:` line marks extensions beyond the brief.
 
 ## Status legend
 
 | Status | Meaning |
 |---|---|
-| `OPEN` | Owner decision or verification pending; recommendation is not yet binding (Q-104 only). |
+| `OPEN` | Owner decision or verification pending; recommendation is not yet binding (none at the moment). |
 | `ACCEPTED` | Owner confirmed; downstream docs may state it as fact. |
 | `DEFERRED` | Not in v1; may be revisited later (Q-38 only). |
 
@@ -120,7 +120,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-101 | Content edits while a buyer is paying | Build / Q-22 / Q-47 | ACCEPTED |
 | Q-102 | Number of listing images | Build | ACCEPTED |
 | Q-103 | Promote and apply cases for approved sellers | Build / Q-17 / Q-49 | ACCEPTED |
-| Q-104 | Lowest listing price | Build / Q-32 | OPEN |
+| Q-104 | Lowest listing price | Build / Q-32 | ACCEPTED |
 
 ## Detail
 
@@ -228,7 +228,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-101 | Build, TASK-S-18 | Q-22 lets a seller edit the content of a reserved listing, and Q-47 then returns it to `pending`. A buyer who is paying at that moment fails the purchasability re-check (BR-ORDER-07) and is refunded. | (a) Keep it; (b) refuse content edits while the listing is reserved. | (b) `409 ERR_LISTING_RESERVED` until the buyer has paid or the reservation ends. The location can still change. Amends Q-22. | ACCEPTED |
 | Q-102 | Build, TASK-S-18 | The brief asks for images but gives no number. | (a) No limit; (b) 1 to 5. | (b) At least 1 and at most 5 images. | ACCEPTED |
 | Q-103 | Build, TASK-S-20 | Q-17 and Q-49 do not say what happens when an approved seller applies or is promoted again, or which business name a promoted user without an application gets. | (a) Allow both and leave the business name empty; (b) refuse both and use the user's own name. | (b) Applying: `403`. Promoting: `409 ERR_CONFLICT`. The business name falls back to the user's name, which the seller can change in the profile. | ACCEPTED |
-| Q-104 | Build, BDT check | Listings may cost anything above 0, but Stripe refuses a payment below about 0.50 USD: 60 BDT failed and 65 BDT worked. | (a) Keep it; the checkout of such a listing fails; (b) a minimum listing price of 100 BDT, which leaves room for exchange rate changes. | (b) Recommended. Waits for the owner's answer. | OPEN |
+| Q-104 | Build, BDT check | Listings may cost anything above 0, but Stripe refuses a payment below about 0.50 USD: 60 BDT failed and 65 BDT worked. | (a) Keep it; the checkout of such a listing fails; (b) a minimum listing price of 100 BDT, which leaves room for exchange rate changes. | (b) The API refuses a lower price with `422`. | ACCEPTED |
 
 ## Assumption log
 

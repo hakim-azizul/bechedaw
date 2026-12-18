@@ -16,6 +16,13 @@ export function afterLogin(user: Pick<Session, "role" | "isBanned">, next: strin
   return next ?? `/dashboard/${user.role}`;
 }
 
+// Where "Start Selling" leads (docs/product/home-page-spec.md). Admins get no button.
+export function startSellingPath(session: Session | null): string | null {
+  if (session?.role === "admin") return null;
+  if (session?.role !== "seller") return "/become-seller";
+  return session.sellerStatus === "approved" ? "/dashboard/seller/listings/create" : "/dashboard/seller";
+}
+
 // An approved seller has these buyer pages inside the seller dashboard.
 const sellerVersion: Record<string, string> = {
   "/dashboard/user": "/dashboard/seller",

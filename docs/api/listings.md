@@ -60,7 +60,7 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 |---|---|
 | Auth | `requireNotBanned`, `requireApprovedSeller` |
 | Request | `{ "title", "description", "categoryId", "condition", "price", "location", "images": [url...] }` |
-| Validation | All fields required; category exists and active; price > 0 from server; 1 to 5 images, `jpg/png` ≤ 5 MB via `API-UPLOAD-01`, checked as in [uploads.md](uploads.md); `status` forced `pending` |
+| Validation | All fields required; category exists and active; price from 100 BDT (Q-104); 1 to 5 images, `jpg/png` ≤ 5 MB via `API-UPLOAD-01`, checked as in [uploads.md](uploads.md); `status` forced `pending` |
 | Success | `201 { "id", "status": "pending" }`; the listing is then in the admin's pending queue (API-ADMIN-05) |
 | Errors | `403 ERR_SELLER_NOT_APPROVED`, `422 ERR_VALIDATION` |
 | FR · BR | FR-LIST-02 · BR-LIST-01, BR-LIST-02 |
