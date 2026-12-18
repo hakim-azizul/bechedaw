@@ -1,9 +1,21 @@
-Purpose: Placeholder for motion-and-interaction — authored in a later phase.
+﻿Purpose: Define motion and interaction patterns.
 
-# motion-and-interaction
+# Motion and interaction
 
-> Placeholder created so cross-references resolve; full content is written in Phase 4/5.
+## Motion
+- Use Framer Motion/Motion sparingly: page section fade/slide-in (200-300ms), card hover lift (2-4px), dialog/toast transitions.
+- No excessive parallax, no blocking animations.
+- Respect `prefers-reduced-motion`: disable non-essential motion.
+
+## Interaction patterns
+- Primary CTA one per section.
+- Destructive actions require AlertDialog confirmation (delete listing, cancel order, ban, remove listing, reject, refund action).
+- Forms: inline validation on blur/submit; disable submit while pending; show success toast.
+- Tables: row actions in dropdown/menu; bulk actions not required.
+- Status changes reflected via refetch/revalidation after mutation.
 
 ## Related docs
 
-- [docs/README.md](../README.md)
+- [design-tokens.md](design-tokens.md)
+- [ux-states.md](ux-states.md)
+- [components.md](components.md)

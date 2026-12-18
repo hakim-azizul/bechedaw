@@ -111,7 +111,7 @@ Requires MongoDB Atlas replica set (transactions are not supported on standalone
 
 On ban/unban, write `users.isBanned` and the denormalized `listings.sellerIsBanned` in the same transaction so public search stays a single-collection query. After commit, cancel the seller's pending orders AND the banned user's own pending buyer orders, expire their Stripe sessions, release reservations (idempotent cleanup). Revoke the user's BetterAuth sessions; Next.js route guards honor `isBanned` (Q-67). In-flight confirmed/shipped orders remain visible to admin (Q-07).
 
-## Webhook integrity — Q-42/Q-60/Q-68
+## Webhook integrity — Q-42/Q-60/Q-68/Q-72/Q-73
 
 Verify `stripe-signature` against the **raw** request body; mount the webhook route with raw body parsing before the JSON parser. Callback and webhook handlers are idempotent by `transactionId` and by the partial paid index. Handlers require `payment_status === 'paid'` (Q-62). Order lookup: `payments.transactionId` -> `payments.orderId` (Q-68). Webhook events: `checkout.session.completed` (process via payments lookup), `checkout.session.expired` (mark attempt failed; cancel/release only if current session), `charge.refunded` (idempotent safety net).
 

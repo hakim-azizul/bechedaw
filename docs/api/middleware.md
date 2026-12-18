@@ -8,7 +8,7 @@
 
 1. `trust proxy` (deployment-configured; required for correct client IP when rate limiting behind proxy/serverless).
 2. `helmet()`
-3. `cors` (allow only `CLIENT_ORIGIN`; never throw 403; requests with no `Origin` header are allowed for non-browser/callback clients)
+3. `cors` (allow only exact `CLIENT_ORIGIN`; allow `Authorization` and `Content-Type` headers; never throw 403; requests with no `Origin` header are allowed for non-browser/callback clients)
 4. `POST /api/payments/webhook` mounted with `express.raw({ type: 'application/json', limit: '1mb' })` **before** JSON parser (BR-PAY-07)
 5. `express.json({ limit: '1mb' })` for all other routes
 6. `rateLimit(bucket)` (MongoDB-backed store or documented serverless limitation; not in-memory on serverless)

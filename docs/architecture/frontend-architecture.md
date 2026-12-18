@@ -60,9 +60,9 @@ app/
 
 ## Session persistence on refresh
 
-- BetterAuth stores the session in an HTTP-only cookie; no client-only auth state is authoritative.
-- On a hard refresh of a private route, Next middleware validates the cookie and lets the request through; the page rehydrates the session from BetterAuth, so logged-in users are **not** redirected to login (deployment guideline).
-- API calls include the bearer token; Express verifies it via JWKS and then reads the DB state (Q-40).
+- BetterAuth stores the session in an HTTP-only cookie; no client-only auth state is authoritative. JWT is held only in memory (never localStorage/sessionStorage), obtained from BetterAuth token endpoint using session cookie, and re-obtained on expiry (one retry) (Q-74).
+- Next.js middleware is only a first filter (checks session cookie presence). Role routing (`/dashboard/*`, pending-seller status page, banned page, Unauthorized page) is decided in server layouts from a DB-backed session/user read, so role changes and bans take effect on next navigation (Q-74).
+- API calls include `Authorization: Bearer <JWT>` (cross-domain); Express verifies it via JWKS and then reads DB state (Q-40/Q-74).
 - Logout clears the cookie and invalidates the session server-side.
 
 ## Data flow rules

@@ -1,9 +1,33 @@
-Purpose: Placeholder for components — authored in a later phase.
+﻿Purpose: Specify reusable UI components and their states.
 
-# components
+# Components
 
-> Placeholder created so cross-references resolve; full content is written in Phase 4/5.
+## Core components (ShadCN-based)
+
+| Component | Spec | States |
+|---|---|---|
+| Button | Primary/secondary/outline/destructive/ghost; min height 40px; icon+label | default, hover, focus, loading, disabled |
+| Input/Textarea/Select | Label, helper, error text; 40px control height | default, focus, error, disabled |
+| Card | Rounded surface, border/shadow-sm, consistent padding | default, hover (listing/category) |
+| Listing card | Image `aspect-[4/3] object-cover`, title 2-line clamp, price, condition badge, location, CTA; equal height via flex/grid | loading skeleton, available, reserved/sold badge |
+| Category card | Image/icon `aspect-[4/3]`, name, count optional; equal height | loading, default |
+| Badge | Status badges use text+color+icon (not color only) | status variants map to UI labels |
+| Table | Sortable header visuals only when API supports; sticky header optional; mobile card fallback | loading, empty, error |
+| Dialog/AlertDialog | Confirm destructive actions (delete listing, cancel order, ban, refund decisions) | open/close |
+| Toast | Success/error/info; auto-dismiss | show/hide |
+| Skeleton | Matches card/table shapes | loading |
+| Pagination | Prev/next + page numbers | disabled/loading |
+| Navbar | Logo left, links, search entry, bell, user menu; mobile hamburger | guest/auth/banned |
+| Footer | Brand, links, Terms, contact, X logo (new X mark, not Twitter bird) | default |
+| Notification bell | Unread count badge | zero/unread/loading |
+
+## Equal-height / equal-image rules
+- Listing grid: `grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6`; cards `h-full flex flex-col`; image wrapper fixed aspect ratio; content `flex-1`.
+- Category grid: same grid; fixed aspect ratio image/icon container.
+- Use `object-cover` for listing images; never stretch.
 
 ## Related docs
 
-- [docs/README.md](../README.md)
+- [design-tokens.md](design-tokens.md)
+- [page-layouts.md](page-layouts.md)
+- [ux-states.md](ux-states.md)

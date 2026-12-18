@@ -41,7 +41,7 @@ Purpose: Index every endpoint with a stable API-ID, method, path, auth, role, an
 | API-LISTING-09 | POST | `/api/listings/:id/reject` | Bearer+DB | Admin | Reject with `rejectionReason` | [admin.md](admin.md) |
 | API-LISTING-10 | POST | `/api/listings/:id/feature` | Bearer+DB | Admin | Feature/unfeature (Q-25) | [admin.md](admin.md) |
 | API-LISTING-11 | POST | `/api/listings/:id/remove` | Bearer+DB | Admin | Remove + cancel/expire/release (Q-51) | [admin.md](admin.md) |
-| API-ORDER-01 | POST | `/api/orders/checkout` | Bearer+DB | Buyer | Reserve + create order + Stripe session | [orders.md](orders.md) |
+| API-ORDER-01 | POST | `/api/orders/checkout` | Bearer+DB | Buyer | Reserve + create order + session; reuse open session (Q-72/Q-75) | [orders.md](orders.md) |
 | API-ORDER-02 | GET | `/api/orders/mine` | Bearer+DB | Buyer | My Orders / My Purchases | [orders.md](orders.md) |
 | API-ORDER-03 | GET | `/api/orders/:id` | Bearer+DB | Owner/Admin | Order detail + timeline | [orders.md](orders.md) |
 | API-ORDER-04 | POST | `/api/orders/:id/cancel` | Bearer+DB | Buyer | Cancel + expire session; complete => confirm (Q-50/Q-65) | [orders.md](orders.md) |
@@ -52,7 +52,7 @@ Purpose: Index every endpoint with a stable API-ID, method, path, auth, role, an
 | API-ORDER-09 | GET | `/api/orders/:id/receipt` | Bearer+DB | Buyer/Admin | Receipt for paid orders (Q-24) | [orders.md](orders.md) |
 | API-ORDER-10 | GET | `/api/orders` | Bearer+DB | Admin | All orders with filters | [admin.md](admin.md) |
 | API-ORDER-11 | POST | `/api/orders/:id/refund-decision` | Bearer+DB | Admin | Approve/reject refund (Q-42) | [admin.md](admin.md) |
-| API-PAYMENT-01 | POST | `/api/payments/retry` | Bearer+DB | Buyer | New session, extend/re-acquire; complete-session => confirm (Q-56/Q-71d) | [payments.md](payments.md) |
+| API-PAYMENT-01 | POST | `/api/payments/retry` | Bearer+DB | Buyer | New session first, DB write, then expire old (Q-72) | [payments.md](payments.md) |
 | API-PAYMENT-02 | GET | `/api/payments/callback` | Public (Stripe) | — | Primary verification + redirect (Q-21) | [payments.md](payments.md) |
 | API-PAYMENT-03 | POST | `/api/payments/webhook` | Public (signature) | — | Safety net + session expired (Q-42/Q-50) | [payments.md](payments.md) |
 | API-PAYMENT-04 | GET | `/api/payments/:id` | Bearer+DB | Owner/Admin | Payment detail | [payments.md](payments.md) |

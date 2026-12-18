@@ -13,8 +13,9 @@ Purpose: Define the `payments` collection fields, types, constraints, and an exa
 | `method` | enum | Yes | `stripe` | No | Values in state-machines.md; pinned by Q-13/Q-21. |
 | `status` | enum | Yes | `pending` | No | Values in state-machines.md; `failed` is terminal (Q-43). |
 | `gatewayResponse` | object | No | `{}` | No | Raw Stripe session/event metadata (no secrets). |
-| `gatewayResponse.paymentIntentId` | string \| null | No | `null` | No | **Extension (Q-60):** Stripe PaymentIntent id, stored for refunds/idempotency. |
+| `gatewayResponse.paymentIntentId` | string \| null | No | `null` | No | **Extension (Q-60/Q-73):** Stripe PaymentIntent id; may be null at session creation and is read from retrieved session at callback/webhook time then stored. `charge.refunded` locates payment via this field. |
 | `refundError` | string \| null | No | `null` | No | **Extension (Q-61):** last refund failure message/code for admin needs-attention/retry. |
+| `refundAttempts` | number | No | `0` | No | **Extension (Q-73):** incremented on each Stripe refund create attempt; used with `refund-<paymentId>-<attemptN>` after listing existing refunds. |
 | `refundReason` | string \| null | No | `null` | No | **Extension (Q-60):** e.g. `duplicate_payment` for paid-index duplicate auto-refund. |
 | `stripeRefundId` | string \| null | No | `null` | No | **Extension (Q-61):** Stripe refund id when a refund succeeds. |
 | `createdAt` | Date | Yes | `now` | No | Server-set. |

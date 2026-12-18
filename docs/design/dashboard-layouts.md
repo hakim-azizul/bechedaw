@@ -1,9 +1,41 @@
-Purpose: Placeholder for dashboard-layouts — authored in a later phase.
+﻿Purpose: Specify dashboard shell layouts for user, seller, and admin.
 
-# dashboard-layouts
+# Dashboard layouts
 
-> Placeholder created so cross-references resolve; full content is written in Phase 4/5.
+## Shell
+```text
+[Topbar: breadcrumb/title | bell | user menu]
+[Sidebar nav] [Main content]
+```
+Mobile: sidebar collapses to drawer; topbar keeps bell/menu.
+
+## User dashboard
+- Overview: stat cards row + recent orders table + recent reviews list.
+- Orders: filter tabs + table/cards + pagination.
+- Order detail: summary, status timeline, payment/receipt box, actions.
+- Reviews/Wishlist/Profile/Become-seller: focused single-column forms/lists.
+
+## Seller dashboard (approved)
+- Overview: stat cards + recent orders.
+- Listings: table with status badges, actions (edit/delete).
+- Create/Edit: two-column form on desktop (details/media) single column mobile.
+- Sales: table with fulfillment actions.
+
+## Pending/rejected seller status page
+```text
+[Status badge]
+[Message / rejection reason]
+[Upload NID / Re-apply action]
+[Link to buyer dashboard features]
+```
+
+## Admin dashboard
+- Overview: KPI cards + charts/tables.
+- Management pages: filter bar + data table + row actions + confirmation dialogs.
+- Transactions: needs-attention section above full transactions table.
 
 ## Related docs
 
-- [docs/README.md](../README.md)
+- [page-layouts.md](page-layouts.md)
+- [../product/dashboards-spec.md](../product/dashboards-spec.md)
+- [components.md](components.md)

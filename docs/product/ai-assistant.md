@@ -1,9 +1,30 @@
-Purpose: Placeholder for ai-assistant — authored in a later phase.
+﻿Purpose: Specify the Bechedaw Assistant AI feature.
 
-# ai-assistant
+# AI assistant
 
-> Placeholder created so cross-references resolve; full content is written in Phase 4/5.
+## Purpose
+Help users find listings, understand categories/conditions, and get marketplace guidance (no secrets, no admin-only data).
+
+## UX
+- Entry point: floating chat button/panel available on public and dashboard pages.
+- User can ask natural questions ("laptop under 30000", "what condition is good for phone?").
+- Assistant responds with concise answer and listing suggestions (links) when applicable.
+- Disclaimer: AI suggestions are informational; prices/availability come from live listing pages.
+
+## Behavior
+- Backend-proxied Gemini calls only (`API-AI-01`, `API-AI-02`); no API key in client (NFR-SEC-12).
+- Uses safe context: public listing summaries, categories, conditions, FAQ/help text. No PII, no secrets.
+- Rate limited (NFR-SEC-10).
+- Timeout/failure: friendly fallback message and retry.
+
+## States
+- Loading: typing indicator.
+- Empty: starter prompts.
+- Error: "Assistant is unavailable, try again."
+- No results: suggest broadening query.
 
 ## Related docs
 
-- [docs/README.md](../README.md)
+- [../api/ai-assistant.md](../api/ai-assistant.md)
+- [../requirements/functional-requirements.md](../requirements/functional-requirements.md)
+- [../architecture/security.md](../architecture/security.md)

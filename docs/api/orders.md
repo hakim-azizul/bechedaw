@@ -10,8 +10,8 @@
 |---|---|
 | Auth | Bearer + DB user, `requireNotBanned`; buyer (User or Seller-as-buyer) |
 | Request | `{ "listingId", "shippingAddress", "buyerContact": { "name", "phone" } }` |
-| Validation | Own-listing guard (`buyerId != sellerId`), listing approved/not banned/not deleted, buyer not banned, atomic reservation filter, one pending order per listing reuse (Q-63), no client price (Q-45/Q-06) |
-| Success | `201 { "orderId", "checkoutUrl", "expiresAt" }`; order `pending`/`unpaid`, snapshot, Stripe session (`expires_at = now + CHECKOUT_SESSION_TTL_MIN min`) |
+| Validation | Own-listing guard (`buyerId != sellerId`), listing approved/not banned/not deleted, buyer not banned, atomic reservation filter, one pending order per listing (Q-63). If buyer already has a non-stale pending order for listing and current session is still open return `200` with same `checkoutUrl`; otherwise use retry flow; never create a second order (Q-75). No client price (Q-45/Q-06). |
+| Success | `201 { "orderId", "checkoutUrl", "expiresAt" }` (or `200` when reusing existing open session); order `pending`/`unpaid`, snapshot; session created with `client_reference_id=orderId`; then ONE DB write inserts payment row and sets `orders.sessionId` (Q-72). `cancel_url` -> frontend payment-cancel page (no state change, Q-75). |
 | Errors | `409 ERR_ORDER_NOT_PURCHASABLE`, `409 ERR_OWN_LISTING`, `409 ERR_LISTING_RESERVED`, `409 ERR_LISTING_UNAVAILABLE`, `422 ERR_VALIDATION` |
 | FR / BR | FR-ORDER-01, FR-ORDER-02, FR-ORDER-10, FR-ORDER-15, FR-PAY-01 / BR-ORDER-01, BR-ORDER-03, BR-ORDER-06, BR-ORDER-09, BR-ORDER-12, BR-PAY-14, BR-EXT-01 |
 

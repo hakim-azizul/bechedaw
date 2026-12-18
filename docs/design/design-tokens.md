@@ -1,9 +1,45 @@
-Purpose: Placeholder for design-tokens — authored in a later phase.
+﻿Purpose: Define implementation tokens for color, type, spacing, radius, shadow, and layout.
 
-# design-tokens
+# Design tokens
 
-> Placeholder created so cross-references resolve; full content is written in Phase 4/5.
+## Color tokens
+Use CSS variables (ShadCN-compatible) mapped to [visual-identity.md](visual-identity.md).
+
+| Token | Value |
+|---|---|
+| `--background` | #FAFAF7 |
+| `--foreground` | #1F2A37 |
+| `--primary` | #0F766E |
+| `--primary-foreground` | #FFFFFF |
+| `--secondary` | #F0FDFA |
+| `--muted` | #F3F4F6 |
+| `--muted-foreground` | #4B5563 |
+| `--accent` | #C2410C |
+| `--destructive` | #B91C1C |
+| `--border` | #E5E7EB |
+| `--ring` | #0F766E |
+
+## Typography
+- Font families: heading `Plus Jakarta Sans`, body `Inter`, fallback sans.
+- Sizes: `xs 12`, `sm 14`, `base 16`, `lg 18`, `xl 20`, `2xl 24`, `3xl 30`, `4xl 36`.
+- Line heights: 1.25 headings, 1.5 body.
+
+## Spacing / radius / shadow
+- Spacing scale: 4/8/12/16/24/32/48/64 px.
+- Radius: `sm 6px`, `md 10px`, `lg 14px`, `full`.
+- Shadows: `sm` subtle, `md` cards, none for dense tables.
+
+## Layout
+- Container max width: 1280px (content), 1440px shell.
+- Grid: 12-col desktop, 8 tablet, 4 mobile.
+- Card image aspect ratios: listing card `4:3` (`aspect-[4/3] object-cover`); category card `1:1` or `4:3` consistent per grid; avatar `1:1`.
+
+## Motion
+- Durations: 150ms hover, 200-250ms enter/exit.
+- Easing: standard ease-out.
 
 ## Related docs
 
-- [docs/README.md](../README.md)
+- [visual-identity.md](visual-identity.md)
+- [components.md](components.md)
+- [../design/responsive-and-accessibility.md](responsive-and-accessibility.md)

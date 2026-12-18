@@ -38,8 +38,8 @@ Approvals and bans take effect on the next request because authorization reads t
 
 ## Session persistence and private-route refresh
 
-- BetterAuth session cookie is HTTP-only. On a private-route refresh, Next.js middleware/server guard checks the BetterAuth session (cookie) and allows rendering when session is valid.
-- Client API calls send `Authorization: Bearer <JWT>`. If the access token is expired, the client performs one BetterAuth session refresh/JWT re-issue, then retries the original request once. If refresh fails, user is redirected to login.
+- BetterAuth session cookie is HTTP-only. BetterAuth cookie cache is disabled or set to very short lifetime (Q-74). Next.js middleware is only a first filter (session cookie present); role routing/banned/pending-seller/unauthorized decisions are made in server layouts from a DB-backed session/user read so role/ban changes take effect on next navigation.
+- Client API calls send `Authorization: Bearer <JWT>`. JWT is held only in memory (never localStorage/sessionStorage), obtained/re-obtained from BetterAuth token endpoint using session cookie. If access token is expired, client refreshes once and retries original request once; if refresh fails, redirect to login (Q-74).
 - Result: refreshing a private route keeps the user logged in (no spurious logout on access-token expiry).
 
 ## Ban/unban behavior
