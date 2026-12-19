@@ -4,7 +4,7 @@ import Link from "next/link";
 import { MessagePage } from "@/components/layout/message-page";
 import { PaymentLogin } from "@/components/payment-login";
 import { Button } from "@/components/ui/button";
-import { blockedText, getPaidOrder, secondsToPay } from "@/lib/orders";
+import { blockedText, getMyOrder, secondsToPay } from "@/lib/orders";
 import { CancelledPayment } from "./cancelled-payment";
 
 export const metadata: Metadata = { title: "Payment cancelled" };
@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Payment cancelled" };
 // (Q-105, Q-107).
 export default async function PaymentCancelPage({ searchParams }: PageProps<"/payment/cancel">) {
   const { orderId } = await searchParams;
-  const order = await getPaidOrder(orderId, true);
+  const order = await getMyOrder(orderId, true);
   if (!order) {
     return <PaymentLogin title="Payment cancelled" path={`/payment/cancel?orderId=${encodeURIComponent(String(orderId))}`} />;
   }

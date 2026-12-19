@@ -60,7 +60,7 @@ export function ConfirmDialog({
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{text}</AlertDialogDescription>
+          <AlertDialogDescription className="wrap-anywhere">{text}</AlertDialogDescription>
         </AlertDialogHeader>
         <FieldError>{error}</FieldError>
         <AlertDialogFooter>

@@ -5,7 +5,7 @@ import { MessagePage } from "@/components/layout/message-page";
 import { PaymentLogin } from "@/components/payment-login";
 import { Button } from "@/components/ui/button";
 import { formatPrice } from "@/lib/format";
-import { getPaidOrder } from "@/lib/orders";
+import { getMyOrder } from "@/lib/orders";
 import { VerifyingPayment } from "./verifying-payment";
 
 export const metadata: Metadata = { title: "Payment result" };
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Payment result" };
 // shown; `status` in the address is ignored, because anybody can change it (Q-82).
 export default async function PaymentResultPage({ searchParams }: PageProps<"/payment/success">) {
   const { orderId } = await searchParams;
-  const order = await getPaidOrder(orderId);
+  const order = await getMyOrder(orderId);
   if (!order) {
     return <PaymentLogin title="Payment result" path={`/payment/success?orderId=${encodeURIComponent(String(orderId))}`} />;
   }

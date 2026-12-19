@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import { apiGetPage, getToken } from "@/lib/server-api";
 import { getSession } from "@/lib/session";
 
-export type OrderStatus = "pending" | "confirmed" | "shipped" | "delivered" | "cancelled" | "refunded";
+export const ORDER_STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancelled", "refunded"] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export type Order = {
   _id: string;
@@ -25,10 +26,10 @@ export type OrderDetails = Order & {
   blockedUntil?: string | null; // only after leaving the payment; see blockedText
 };
 
-// Server only: the order of a payment page. Anyone can open such a page, so it returns null for guests
+// Server only: one order of the logged-in buyer. Returns null for guests, who can open the payment pages,
 // and for everyone who is not the buyer. With `hasLeft` it also tells the API that the buyer came back
 // from Stripe without paying, which shortens the reservation (Q-107). Reloading the page is harmless.
-export async function getPaidOrder(id: unknown, hasLeft = false): Promise<OrderDetails | null> {
+export async function getMyOrder(id: unknown, hasLeft = false): Promise<OrderDetails | null> {
   const session = await getSession();
   if (session?.isBanned) redirect("/banned");
   if (!session || typeof id !== "string") return null;
