@@ -112,7 +112,7 @@ export async function getOrder(_id: ObjectId, user: User) {
   return { ...details, buyer, seller, isListingVisible: !!listing };
 }
 
-// The buyer came back from Stripe's page without paying. The item stays reserved for 5 more minutes, and
+// The buyer came back from Stripe's page without paying. The item stays reserved for at most 5 more minutes, and
 // after the third time for this listing it is free at once (Q-107).
 export async function leavePayment(_id: ObjectId, buyer: User) {
   const current = await orders.findOne({ _id, buyerId: buyer._id });
@@ -120,11 +120,11 @@ export async function leavePayment(_id: ObjectId, buyer: User) {
 
   const now = new Date();
   await inTransaction(async (session) => {
-    const until = { $min: ["$payUntil", new Date(now.getTime() + 5 * 60_000)] };
+    const until = { $min: ["$expiresAt", new Date(now.getTime() + 5 * 60_000)] };
     // isPaying makes a reload of the cancel page count only once. $min never makes the time longer.
     const order = await orders.findOneAndUpdate(
       { _id, status: "pending", isPaying: true },
-      [{ $set: { isPaying: false, payUntil: until, expiresAt: until, updatedAt: now } }],
+      [{ $set: { isPaying: false, expiresAt: until, updatedAt: now } }],
       { returnDocument: "after", session },
     );
     if (!order) return;

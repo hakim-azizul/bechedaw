@@ -7,7 +7,7 @@ Purpose: Specify the database-level mechanisms that keep reservations, history, 
 ## Constants & money helper
 
 - `CHECKOUT_SESSION_TTL_MIN = 31` (Stripe requires at least 30 minutes after creation, Q-62).
-- `reservedUntil` and `orders.expiresAt` = Stripe session expiry + 5 min. After a cancelled payment both become earlier (Q-107, [payment-flow.md](../api/payment-flow.md) section 5).
+- `reservedUntil` and `orders.expiresAt` = 10 minutes from the start of the payment (Q-108). After a cancelled payment both become earlier (Q-107, [payment-flow.md](../api/payment-flow.md) section 5).
 - ONE shared money helper converts major units to minor units with `Math.round(amount * 10 ** exponent)` (JS `**`, not `^`); currency exponent comes from config (Q-32).
 
 ## Atomic reservation — Q-06/Q-39/Q-63
@@ -30,13 +30,13 @@ filter = {
 update = {
   $set: {
     reservedBy: buyerId,
-    reservedUntil: new Date(sessionExpiry + 5 * 60 * 1000)
+    reservedUntil: new Date(now + 10 * 60 * 1000)
   }
 }
-orderUpdate = { $set: { expiresAt: new Date(sessionExpiry + 5 * 60 * 1000) } }
+orderUpdate = { $set: { expiresAt: reservedUntil } }
 ```
 
-- Stripe Checkout `expires_at` uses `CHECKOUT_SESSION_TTL_MIN`; `reservedUntil` and `orders.expiresAt` = expiry + 5 min.
+- Stripe Checkout `expires_at` uses `CHECKOUT_SESSION_TTL_MIN`; `reservedUntil` and `orders.expiresAt` end earlier, after 10 minutes (Q-108).
 - `checkout.session.expired` webhook clears `reservedBy`/`reservedUntil` early and sets the payment attempt `pending -> failed`.
 - A listing whose `reservedUntil < now` is free without a cron job (lazy expiry).
 - A `null` reservation result triggers a re-read of the listing to return `ERR_OWN_LISTING` (buyer is the seller, Q-45), `ERR_LISTING_RESERVED` (held by another buyer), or `ERR_LISTING_UNAVAILABLE` (not approved/banned/deleted/sold) (Q-66/Q-71e).
@@ -46,7 +46,8 @@ orderUpdate = { $set: { expiresAt: new Date(sessionExpiry + 5 * 60 * 1000) } }
 
 `pending` orders with `expiresAt < now` and no paid payment are cancelled when:
 1. anyone attempts to reserve that listing (BEFORE the reservation attempt), or
-2. the buyer opens the order.
+2. the buyer opens the order, or
+3. the seller edits the price or content of the listing, or deletes it (Q-108).
 
 Before cancelling, retrieve the Stripe session status. Call `sessions.expire`; if Stripe reports the session is already complete, run the confirmation handler instead of cancelling (Q-65). When a stale pending order is cancelled, its `pending` payment row becomes `failed` (Q-71c). No background job runs. The cancelled order gets a timeline entry with `byRole`/`byUserId` (Q-16/B).
 

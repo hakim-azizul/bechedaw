@@ -41,7 +41,7 @@ Call the API directly where the UI hides the action. Error codes: [../api/conven
 | 8 | Banned user logs in, or calls the API with a token issued before the ban | `/banned` page; API `403` | FR-ADMIN-13, FR-AUTH-10 |
 | 9 | Checkout request contains a price | Rejected; the amount always comes from the database | NFR-SEC-01, NFR-SEC-22 |
 | 10 | Two buyers check out the same listing at once | One session; the other gets `409` | FR-ORDER-02 |
-| 11 | Buyer leaves checkout and the reservation expires | Listing can be bought again; the old order is cancelled | FR-ORDER-11 |
+| 11 | Buyer closes Stripe's page and another buyer checks out after 10 minutes | Listing can be bought again; the old order is cancelled | FR-ORDER-11 |
 | 12 | Callback is reopened and the webhook is resent after payment | Still one paid payment and one confirmed order | NFR-SEC-04 |
 | 13 | Payment is started for a cancelled order | `409` | FR-PAY-01, BR-ORDER-04 |
 | 14 | Webhook with a wrong signature | `400`, nothing changes | FR-PAY-08 |

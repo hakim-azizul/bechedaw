@@ -15,6 +15,10 @@ import type { CheckoutInput } from "./orders.validation.js";
 
 type Delivery = Omit<CheckoutInput, "listingId">;
 
+// Stripe keeps a payment page open for at least 30 minutes. An item is not held that long: after this time
+// the next buyer may have it, and the page is closed first (Q-108).
+const RESERVE_MS = 10 * 60_000;
+
 const reserved = () =>
   new HttpError(409, "ERR_LISTING_RESERVED", "Another buyer is ordering this listing right now.");
 const busy = () =>
@@ -30,14 +34,14 @@ export async function checkout(buyer: User, { listingId, ...delivery }: Checkout
     throw new HttpError(429, "ERR_CHECKOUT_BLOCKED", message);
   }
 
+  await cancelAbandoned(listingId);
   const open = await orders.findOne({ listingId, status: "pending" });
-  if (open && open.expiresAt < new Date()) await cancelStale(open);
-  else if (open?.buyerId.equals(buyer._id)) return resume(open, delivery);
+  if (open?.buyerId.equals(buyer._id)) return resume(open, delivery);
 
-  const { listing, sessionExpiry, expiresAt } = await reserve(listingId, buyer._id);
+  const { listing, expiresAt } = await reserve(listingId, buyer._id);
   const order = await createOrder(buyer, listing, delivery, expiresAt);
   try {
-    return { isNew: true, ...(await openSession(order, buyer.email, sessionExpiry, expiresAt)) };
+    return { isNew: true, ...(await openSession(order, buyer.email, expiresAt)) };
   } catch (err) {
     await cancelOrder(order, "Payment could not be started");
     throw err;
@@ -87,9 +91,7 @@ async function createOrder(buyer: User, listing: Listing, delivery: Delivery, ex
 // one update matches. Also extends a reservation that the buyer already has.
 async function reserve(_id: ObjectId, buyerId: ObjectId) {
   const now = new Date();
-  const sessionExpiry = new Date(now.getTime() + env.CHECKOUT_SESSION_TTL_MIN * 60_000);
-  // 5 minutes longer than the payment page, so a payment at the last second still counts.
-  const expiresAt = new Date(sessionExpiry.getTime() + 5 * 60_000);
+  const expiresAt = new Date(now.getTime() + RESERVE_MS);
 
   const listing = await listings.findOneAndUpdate(
     {
@@ -103,7 +105,7 @@ async function reserve(_id: ObjectId, buyerId: ObjectId) {
     { $set: { reservedBy: buyerId, reservedUntil: expiresAt } },
     { returnDocument: "after" },
   );
-  if (listing) return { listing, sessionExpiry, expiresAt };
+  if (listing) return { listing, expiresAt };
 
   const current = await listings.findOne({ _id });
   if (current?.sellerId.equals(buyerId)) {
@@ -135,13 +137,13 @@ async function resume(order: Order, delivery: Delivery) {
   }
 
   // The payment page has expired, but the reservation has not: open a new page for the same order.
-  const { sessionExpiry, expiresAt } = await reserve(order.listingId, order.buyerId);
+  const { expiresAt } = await reserve(order.listingId, order.buyerId);
   const buyer = await users.findOne({ _id: order.buyerId });
-  return { isNew: false, ...(await openSession(order, buyer!.email, sessionExpiry, expiresAt)) };
+  return { isNew: false, ...(await openSession(order, buyer!.email, expiresAt)) };
 }
 
 // Opens a Stripe payment page and saves it as the order's current one.
-async function openSession(order: Order, email: string, sessionExpiry: Date, expiresAt: Date) {
+async function openSession(order: Order, email: string, expiresAt: Date) {
   const session = await stripe.checkout.sessions
     .create({
       mode: "payment",
@@ -158,7 +160,7 @@ async function openSession(order: Order, email: string, sessionExpiry: Date, exp
           },
         },
       ],
-      expires_at: Math.floor(sessionExpiry.getTime() / 1000),
+      expires_at: Math.floor(Date.now() / 1000) + env.CHECKOUT_SESSION_TTL_MIN * 60,
       // Stripe puts the real session id in place of the text in braces.
       success_url: `${env.API_URL}/api/payments/callback?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${env.CLIENT_ORIGIN}/payment/cancel?orderId=${order._id}`,
@@ -173,7 +175,7 @@ async function openSession(order: Order, email: string, sessionExpiry: Date, exp
       // Matches only while nobody else has opened a page for this order in the meantime.
       const { matchedCount } = await orders.updateOne(
         { _id: order._id, status: "pending", sessionId: order.sessionId ?? { $exists: false } },
-        { $set: { sessionId: session.id, payUntil: sessionExpiry, isPaying: true, expiresAt, updatedAt: new Date() } },
+        { $set: { sessionId: session.id, isPaying: true, expiresAt, updatedAt: new Date() } },
         { session: dbSession },
       );
       if (!matchedCount) throw busy();
@@ -205,7 +207,14 @@ async function openSession(order: Order, email: string, sessionExpiry: Date, exp
   return { orderId: order._id, checkoutUrl: session.url, expiresAt };
 }
 
-// There is no timer: an abandoned order is cancelled when the next buyer comes (Q-39).
+// There is no timer: an order that was not paid in time is cancelled when the next buyer comes, or when
+// the seller wants to change the listing (Q-39, Q-108).
+export async function cancelAbandoned(listingId: ObjectId) {
+  const order = await orders.findOne({ listingId, status: "pending", expiresAt: { $lt: new Date() } });
+  if (order) await cancelStale(order);
+}
+
+// Closes the payment page first, so nobody can pay for an item that is free again.
 export async function cancelStale(order: Order, note = "Not paid in time") {
   // It was paid after all: then the order is confirmed, or refunded and cancelled.
   if (order.sessionId && (await closeSession(order.sessionId)) === "complete") {

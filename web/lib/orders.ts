@@ -13,7 +13,7 @@ export type Order = {
   shippingAddress: string;
   buyerContact: { name: string; phone: string };
   snapshot: { title: string; price: number; image: string; sellerName: string };
-  payUntil?: string; // missing until there is a payment page
+  expiresAt: string;
   createdAt: string;
   buyer: { _id: string; name: string };
   seller: { _id: string; name: string };
@@ -50,10 +50,10 @@ export async function getOpenOrder(listingId: string) {
   return data.find((order) => order.listingId === listingId && secondsToPay(order) > 0);
 }
 
-// How long the buyer can still pay.
-export function secondsToPay({ status, payUntil }: Order) {
-  if (status !== "pending" || !payUntil) return 0;
-  return Math.max(0, Math.ceil((new Date(payUntil).getTime() - Date.now()) / 1000));
+// How long the item is still reserved for the buyer.
+export function secondsToPay({ status, expiresAt }: Order) {
+  if (status !== "pending") return 0;
+  return Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 1000));
 }
 
 // Explains why a buyer cannot order an item for a while (Q-107).

@@ -6,6 +6,7 @@ import { HttpError } from "../../middleware/errors.js";
 import { pageMeta, type Page } from "../../middleware/pagination.js";
 import { categories } from "../categories/categories.model.js";
 import { notify } from "../notifications/notifications.service.js";
+import { cancelAbandoned } from "../orders/checkout.service.js";
 import { getBlockedUntil } from "../orders/payment-block.js";
 import { getTrustScore } from "../reviews/reviews.service.js";
 import { verifyImage } from "../uploads/uploads.service.js";
@@ -217,6 +218,8 @@ export async function updateListing(
   if (contentChanged && isReserved(listing)) {
     throw new HttpError(409, "ERR_LISTING_RESERVED", "A buyer is ordering this listing. Try again later.");
   }
+  // Someone may still have an old payment page open, with the old price and content.
+  if (changed("price") || contentChanged) await cancelAbandoned(_id);
   if (changed("categoryId")) await checkCategory(input.categoryId!);
 
   const changes: Partial<Listing> = { ...input, updatedAt: new Date() };
@@ -243,6 +246,7 @@ export async function deleteListing(_id: ObjectId, user: User) {
   if (!listing) throw notFound();
   if (listing.status === "sold") throw sold();
 
+  await cancelAbandoned(_id);
   const openOrder = await db
     .collection("orders")
     .findOne({ listingId: _id, status: { $in: ["pending", "confirmed", "shipped"] } });

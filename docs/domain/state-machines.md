@@ -53,7 +53,7 @@ stateDiagram-v2
 | `sold` | `approved` | Stripe refund succeeds | System | `refundRequest.status=approved`; order was still `confirmed` (not shipped/delivered) | FR-PAY-10, FR-ORDER-13 | BR-PAY-06, BR-PAY-09 |
 
 > ASSUMPTION: "Remove inappropriate listings" is `approved → rejected` with cleanup (Q-36/Q-51). Refunds from `shipped`/`delivered` leave the listing `sold`; physical return is out of scope (Q-52).
-> Reservation is a guard: `reservedBy`/`reservedUntil`, session expiry (`CHECKOUT_SESSION_TTL_MIN`, Q-62) + 5 min; `checkout.session.expired` releases early; otherwise lazy (Q-06/Q-39). Any cancellation calls `stripe.checkout.sessions.expire(sessionId)` (Q-50).
+> Reservation is a guard: `reservedBy`/`reservedUntil`, 10 minutes (Q-108); `checkout.session.expired` releases early; otherwise lazy (Q-06/Q-39). Any cancellation calls `stripe.checkout.sessions.expire(sessionId)` (Q-50).
 
 ## Order
 
