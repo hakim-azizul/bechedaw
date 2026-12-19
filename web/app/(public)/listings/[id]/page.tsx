@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { formatDate, formatPrice } from "@/lib/format";
 import { getListing, type ListingDetails } from "@/lib/listing-details";
 import { CONDITIONS } from "@/lib/listings";
+import { getOpenOrder } from "@/lib/orders";
 import { getSession } from "@/lib/session";
 
 type Props = PageProps<"/listings/[id]">;
@@ -91,6 +92,14 @@ async function BuyNow({ listing }: { listing: ListingDetails }) {
     return <p className="text-sm text-muted-foreground">This is your own listing.</p>;
   }
   if (listing.isReserved) {
+    // The buyer who reserved it can go on paying.
+    if (session && !session.isBanned && (await getOpenOrder(listing._id))) {
+      return (
+        <Button asChild size="lg" className="w-full">
+          <Link href={`/checkout/${listing._id}`}>Continue payment</Link>
+        </Button>
+      );
+    }
     return (
       <div className="space-y-2">
         <Button size="lg" className="w-full" disabled>

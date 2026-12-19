@@ -16,13 +16,13 @@ app/
     about/page.tsx
     contact/page.tsx             # UI only, Q-33
     terms/page.tsx               # Q-27
+    checkout/[listingId]/page.tsx  # Q-26/Q-80, protected
     payment/success/page.tsx     # Q-75/Q-80
     payment/cancel/page.tsx      # Q-75/Q-80
     banned/page.tsx              # Q-77/Q-78
     unauthorized/page.tsx
     login/page.tsx
     register/page.tsx            # Buy/Sell intent, Q-30
-  checkout/[listingId]/page.tsx  # Q-26/Q-80, protected
   dashboard/
     user/page.tsx
     user/orders/page.tsx
