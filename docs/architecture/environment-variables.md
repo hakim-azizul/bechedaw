@@ -18,8 +18,8 @@ Purpose: List every environment variable name and provide `.env.example` skeleto
 | `BETTER_AUTH_URL` | BetterAuth base URL and JWT issuer. Must be the **web** origin, because auth is proxied (Q-83) |
 | `BETTER_AUTH_AUDIENCE` | JWT audience expected by Express verification |
 | `STRIPE_SECRET_KEY` | Stripe secret key. The API only starts with a test key (`sk_test_...`) |
-| `STRIPE_WEBHOOK_SECRET` | Webhook signature secret |
-| `PAYMENT_SUCCESS_URL` | Frontend redirect target after backend callback |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret of the Stripe webhook endpoint (`whsec_...`) |
+| `PAYMENT_SUCCESS_URL` | Full address of the web page `/payment/success`, where the callback sends the buyer. The cancel page needs no variable: it comes from `CLIENT_ORIGIN` (Q-105) |
 | `PAYMENT_CURRENCY` | Single currency config value, default `bdt` (Q-32) |
 | `PAYMENT_CURRENCY_EXPONENT` | Minor-unit exponent for `PAYMENT_CURRENCY`, default `2` (BDT and USD); used by `toMinorUnits` (Q-71b) |
 | `CHECKOUT_SESSION_TTL_MIN` | Checkout session TTL minutes, default `31` (Q-62) |

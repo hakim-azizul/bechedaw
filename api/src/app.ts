@@ -10,6 +10,7 @@ import { authRoutes } from "./modules/auth/auth.routes.js";
 import { categoriesRoutes } from "./modules/categories/categories.routes.js";
 import { listingsRoutes } from "./modules/listings/listings.routes.js";
 import { ordersRoutes } from "./modules/orders/orders.routes.js";
+import { paymentsRoutes } from "./modules/payments/payments.routes.js";
 import { sellerApplicationsRoutes } from "./modules/seller-applications/seller-applications.routes.js";
 import { uploadsRoutes } from "./modules/uploads/uploads.routes.js";
 import { usersRoutes } from "./modules/users/users.routes.js";
@@ -28,6 +29,8 @@ app.use(
     maxAge: 600, // browsers may reuse the CORS check for 10 minutes
   }),
 );
+// The Stripe signature covers the exact bytes of the body, so this route must come before the JSON parser.
+app.use("/api/payments/webhook", express.raw({ type: "application/json", limit: "1mb" }));
 app.use(express.json({ limit: "1mb" }));
 
 // Friendly answer for anyone who opens the server URL directly.
@@ -59,6 +62,7 @@ app.use("/api/uploads", uploadsRoutes);
 app.use("/api/categories", categoriesRoutes);
 app.use("/api/listings", listingsRoutes);
 app.use("/api/orders", ordersRoutes);
+app.use("/api/payments", paymentsRoutes);
 app.use("/api/seller-applications", sellerApplicationsRoutes);
 app.use("/api/admin", adminRoutes);
 

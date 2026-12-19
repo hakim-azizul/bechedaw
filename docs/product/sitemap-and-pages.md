@@ -31,7 +31,7 @@ Purpose: Define the full route sitemap, page access rules, and unauthorized beha
 | `/login` | Login | Guests | Logged-in -> role landing; banned user -> `/banned` (Q-82d) |
 | `/register` | Register (Buy/Sell intent) | Guests | Logged-in -> role landing; banned user -> `/banned` (Q-82d). `?intent=buy\|sell` only preselects form option; server derives role/sellerStatus (Q-30/Q-82g). |
 | `/payment/success` | Payment result | Everyone (message only) | `status` query is only a hint (Q-82c). For logged-in order owner, page fetches real order+payment status from existing order-detail endpoint and displays that; guest/non-owner sees generic message and login prompt, never "confirmed" derived from URL alone. If real status still `pending`, poll every 3s up to 30s, then show "we will notify you when your payment is confirmed". `orderId` is non-secret; order remains protected. No raw gateway data. |
-| `/payment/cancel` | Payment cancel | Everyone (message only) | Reads `orderId=<id>`; no state change. Guest sees message + login prompt. Retry/Cancel actions require logged-in buyer owner (Q-75/Q-80). |
+| `/payment/cancel` | Payment cancel | Everyone (message only) | Reads `orderId=<id>`; no state change. Guest sees message + login prompt. The buyer owner sees how long the item is still kept for them and "Try again", which reopens the same payment page (Q-105). Retry/Cancel actions require logged-in buyer owner (Q-75/Q-80). |
 | `/banned` | Banned account page | Banned non-admin | Generic message + Logout button; `banReason` never displayed (Q-82d). Banned user visiting `/login` or `/register` is redirected to `/banned`. |
 | `/unauthorized` | Unauthorized | Everyone | N/A |
 | `*` | Not found | Everyone | 404 |

@@ -52,7 +52,7 @@ Checked against Vercel's official docs on 2026-12-18:
 3. Deploy the API with all API env vars; confirm `/api/health` returns 200.
 4. Deploy the web app with only `NEXT_PUBLIC_*` vars; confirm deep-route refresh works.
 5. Set `CLIENT_ORIGIN`, `BETTER_AUTH_URL` (both the web origin) and `API_URL` to the final URLs; redeploy; prove login plus private-page refresh through the proxy.
-6. Configure the Stripe webhook `POST /api/payments/webhook` with its signing secret. The app builds `success_url` from `API_URL`.
+6. Configure the Stripe webhook `POST /api/payments/webhook` with its signing secret, the events of [API-PAYMENT-03](../api/payments.md) and snapshot payloads. Its API version (`2026-10-28.endive`) must be the one of the `stripe` package, so that package is pinned to exactly `23.1.0`. The app builds `success_url` from `API_URL`.
 7. Seed data from [../database/seed-data.md](../database/seed-data.md).
 8. Verify the three test credentials and a test-mode payment end to end.
 

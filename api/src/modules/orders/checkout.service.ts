@@ -1,18 +1,18 @@
-import { MongoServerError, ObjectId, type ClientSession } from "mongodb";
+import { MongoServerError, ObjectId } from "mongodb";
 import { env } from "../../config/env.js";
 import { inTransaction } from "../../config/mongo.js";
 import { stripe } from "../../config/stripe.js";
 import { HttpError } from "../../middleware/errors.js";
 import { listings, type Listing } from "../listings/listings.model.js";
+import { confirmSession } from "../payments/confirm.service.js";
 import { toMinorUnits } from "../payments/money.js";
 import { payments } from "../payments/payments.model.js";
 import { users, type User } from "../users/users.model.js";
+import { cancelOrder, closeSession, failPayment, free } from "./cancel.service.js";
 import { orders, type Order } from "./orders.model.js";
 import type { CheckoutInput } from "./orders.validation.js";
 
 type Delivery = Omit<CheckoutInput, "listingId">;
-
-const free = { reservedBy: null, reservedUntil: null };
 
 const reserved = () =>
   new HttpError(409, "ERR_LISTING_RESERVED", "Another buyer is ordering this listing right now.");
@@ -109,7 +109,12 @@ async function reserve(_id: ObjectId, buyerId: ObjectId) {
 async function resume(order: Order, delivery: Delivery) {
   const session = order.sessionId ? await stripe.checkout.sessions.retrieve(order.sessionId) : null;
   if (session?.status === "complete") {
-    throw new HttpError(409, "ERR_ORDER_NOT_PURCHASABLE", "You already paid. We are confirming your order.");
+    const result = await confirmSession(session.id);
+    const message =
+      result?.status === "confirmed"
+        ? "You already paid for this item. Your order is confirmed."
+        : "This order could not be completed, so your payment is refunded.";
+    throw new HttpError(409, "ERR_ORDER_NOT_PURCHASABLE", message);
   }
 
   await orders.updateOne({ _id: order._id, status: "pending" }, { $set: { ...delivery, updatedAt: new Date() } });
@@ -190,43 +195,10 @@ async function openSession(order: Order, email: string, sessionExpiry: Date, exp
 
 // There is no timer: an abandoned order is cancelled when the next buyer comes (Q-39).
 async function cancelStale(order: Order) {
-  if (order.sessionId && (await closeSession(order.sessionId)) === "complete") throw reserved();
-  await cancelOrder(order, "Not paid in time");
-}
-
-// Makes sure nobody can pay on this page any more. Returns "complete" when it was already paid.
-async function closeSession(id: string) {
-  const { sessions } = stripe.checkout;
-  let session = await sessions.retrieve(id);
-  // expire() fails when the buyer pays at this very moment, so then the new status is read.
-  if (session.status === "open") session = await sessions.expire(id).catch(() => sessions.retrieve(id));
-  return session.status;
-}
-
-// Cancels an unpaid order and frees its listing. Does nothing when the order has changed since it was read.
-async function cancelOrder(order: Order, note: string) {
-  const now = new Date();
-  await inTransaction(async (dbSession) => {
-    const { matchedCount } = await orders.updateOne(
-      { _id: order._id, status: "pending", sessionId: order.sessionId ?? { $exists: false } },
-      {
-        $set: { status: "cancelled", updatedAt: now },
-        $push: { timeline: { status: "cancelled", at: now, byRole: "system", byUserId: null, note } },
-      },
-      { session: dbSession },
-    );
-    if (!matchedCount) return;
-
-    if (order.sessionId) await failPayment(order.sessionId, dbSession);
-    await listings.updateOne(
-      { _id: order.listingId, reservedBy: order.buyerId },
-      { $set: free },
-      { session: dbSession },
-    );
-  });
-}
-
-// Closes the payment attempt that belongs to a Stripe session.
-function failPayment(transactionId: string, session: ClientSession) {
-  return payments.updateOne({ transactionId, status: "pending" }, { $set: { status: "failed" } }, { session });
+  // It was paid after all: then the order is confirmed, or refunded and cancelled.
+  if (order.sessionId && (await closeSession(order.sessionId)) === "complete") {
+    await confirmSession(order.sessionId);
+  } else {
+    await cancelOrder(order, "Not paid in time");
+  }
 }

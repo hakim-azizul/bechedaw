@@ -121,6 +121,8 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-102 | Number of listing images | Build | ACCEPTED |
 | Q-103 | Promote and apply cases for approved sellers | Build / Q-17 / Q-49 | ACCEPTED |
 | Q-104 | Lowest listing price | Build / Q-32 | ACCEPTED |
+| Q-105 | Payment cancel page: time left and Try again | Owner / Q-75 | ACCEPTED |
+| Q-106 | Stripe events of another server | Build / Q-72 | ACCEPTED |
 
 ## Detail
 
@@ -229,6 +231,8 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-102 | Build, TASK-S-18 | The brief asks for images but gives no number. | (a) No limit; (b) 1 to 5. | (b) At least 1 and at most 5 images. | ACCEPTED |
 | Q-103 | Build, TASK-S-20 | Q-17 and Q-49 do not say what happens when an approved seller applies or is promoted again, or which business name a promoted user without an application gets. | (a) Allow both and leave the business name empty; (b) refuse both and use the user's own name. | (b) Applying: `403`. Promoting: `409 ERR_CONFLICT`. The business name falls back to the user's name, which the seller can change in the profile. | ACCEPTED |
 | Q-104 | Build, BDT check | Listings may cost anything above 0, but Stripe refuses a payment below about 0.50 USD: 60 BDT failed and 65 BDT worked. | (a) Keep it; the checkout of such a listing fails; (b) a minimum listing price of 100 BDT, which leaves room for exchange rate changes. | (b) The API refuses a lower price with `422`. | ACCEPTED |
+| Q-105 | Owner | What does a buyer see after going back from Stripe's page? | (a) A message only; (b) the time left and a way back to the payment. | (b) `/payment/cancel` says that the payment was cancelled, shows how long the listing is still reserved, and offers "Try again", which calls API-ORDER-01 with the order's own address and contact, so the same Stripe page opens. The time shown ends when the payment page closes, 5 minutes before `orders.expiresAt`, because `checkout.session.expired` frees the listing then. The address comes from `CLIENT_ORIGIN`; no new variable. | ACCEPTED |
+| Q-106 | Build, TASK-S-25 | The local and the live server share one Stripe test account, so the live webhook also receives local payments. It has no record of them and would refund them as orphans (Q-72). | (a) A second Stripe account; (b) ignore sessions of another server. | (b) A session is handled only when its `success_url` starts with this server's `API_URL`. | ACCEPTED |
 
 ## Assumption log
 

@@ -54,19 +54,19 @@ sequenceDiagram
 
 ## 2. Callback - `GET /api/payments/callback?session_id=...` (API-PAYMENT-02)
 
-1. Retrieve session with Stripe API (server key). Require `payment_status === 'paid'` (BR-PAY-14). Read `session.amount_total`, `session.currency`, and `payment_intent`.
+1. Retrieve session with Stripe API (server key). Require `payment_status === 'paid'` (BR-PAY-14). Read `session.amount_total`, `session.currency`, and `payment_intent`. A session whose `success_url` does not belong to this server is ignored (Q-106).
 2. Locate attempt by `payments.transactionId == session.id`; then load order by `payments.orderId` (Q-68). Never locate by `orders.sessionId`, never trust query metadata.
-3. **Orphan paid session (Q-72):** if no payments row exists for this session id but session is paid, refund via payment intent (idempotent), log for admin, redirect `status=refunded`.
+3. **Orphan paid session (Q-72):** if no payments row exists for this session id, or its row is already `failed`, but session is paid, refund via payment intent (idempotent), log for admin, redirect `status=refunded`.
 4. Amount/currency verification (Q-59/Q-71b): `session.amount_total === Math.round(order.amount * 10 ** exponent)` and `session.currency` matches `order.currency`. Mismatch => purchasability failure path (logged for admin).
 5. Store `gatewayResponse.paymentIntentId` from retrieved session (Q-73) when available.
 6. Confirmation is ONE conditional MongoDB transaction (Q-69, BR-PAY-15):
    - (1) `payments.updateOne({ transactionId: session.id, status:'pending' }, { $set: { status:'paid', gatewayResponse.paymentIntentId, ... } })` — no match => no-op/already handled.
-   - (2) `listings.updateOne({ _id: order.listingId, status:'approved', reservedBy: order.buyerId, sellerIsBanned:false, deletedAt:null }, { $set: { status:'sold' }, $unset: { reservedBy:'', reservedUntil:'' } })` — `matchedCount==0` => abort.
-   - (3) `orders.updateOne({ _id: order._id, status:'pending' }, { $set: { status:'confirmed', paymentStatus:'paid', confirmedAt: now, 'payment.paidAt': now }, $push: { timeline: ... } })` — `matchedCount==0` => abort.
+   - (2) `listings.updateOne({ _id: order.listingId, status:'approved', reservedBy: order.buyerId, sellerIsBanned:false, deletedAt:null }, { $set: { status:'sold', reservedBy: null, reservedUntil: null } })`; the buyer must not be banned (BR-ORDER-11) — `matchedCount==0` => abort.
+   - (3) `orders.updateOne({ _id: order._id, status:'pending' }, { $set: { status:'confirmed', paymentStatus:'paid' }, $push: { timeline: ... } })` — `matchedCount==0` => abort.
    - (4) create notifications (`order_placed` to seller, `payment_success` to buyer).
-7. Abort / purchasability failure (after tx): record payment `paid` (if needed), run Stripe refund (Q-73 rule), set order `cancelled` + `paymentStatus=refunded`, release reservation; if auto-refund fails keep payment `paid` with `refundError` (needs-attention, Q-61/BR-PAY-16).
+7. Abort / purchasability failure (after tx): in one transaction record payment `paid` with a `refundError` that says the refund has not finished, set order `cancelled`, release reservation. Then run Stripe refund (Q-73 rule) and set payment and `paymentStatus` to `refunded`, and notify the buyer (`order_status`); if auto-refund fails keep payment `paid` with `refundError` (needs-attention, Q-61/BR-PAY-16).
 8. Duplicate paid-index key error aborts tx (Q-69): after tx set `refundReason='duplicate_payment'`, run Stripe refund (Q-73 rule), move row `pending -> refunded` only after refund succeeds; if refund fails row stays `pending` with `refundError` and appears in needs-attention.
-9. Redirect to `PAYMENT_SUCCESS_URL` with `status=confirmed|refunded|pending` (never raw gateway data). Frontend shows matching message (Q-75).
+9. Redirect to `PAYMENT_SUCCESS_URL` with `status=confirmed|refunded|pending` and `orderId` (never raw gateway data). Frontend shows matching message (Q-75). If Stripe or the database fails here, redirect with `status=pending`: the webhook finishes the work.
 
 ## 3. Webhook - `POST /api/payments/webhook` (API-PAYMENT-03)
 
@@ -74,8 +74,8 @@ sequenceDiagram
 - Idempotent by `transactionId` / event handling; duplicate deliveries are no-ops.
 - `checkout.session.completed`: same handler as callback (lookup via `payments.transactionId` -> `payments.orderId`); includes orphan paid-session refund/log handling (Q-72).
 - `checkout.session.expired`: locate attempt by `payments.transactionId == session.id`; mark only that attempt `pending -> failed`. Cancel order + release reservation ONLY if `orders.sessionId == session.id` (current live session). Expired events caused by our own retry/compensation `expire()` must never touch order/reservation (Q-68/Q-72).
-- `charge.refunded`: idempotent safety net to complete DB refund state; locate payment via `gatewayResponse.paymentIntentId` (Q-73).
-- Unknown event types => `200` no state change.
+- `charge.refunded`: idempotent safety net to complete DB refund state; locate payment via `gatewayResponse.paymentIntentId` (Q-73). Only a full refund counts.
+- Unknown event types => `200` no state change. An error => `500`, so Stripe delivers the event again.
 
 ## 4. Retry - `POST /api/payments/retry` (API-PAYMENT-01, Q-72)
 

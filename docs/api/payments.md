@@ -23,7 +23,7 @@ Purpose: Define payment retry, callback, webhook, history, detail, refund execut
 | Request | `?session_id=...` |
 | Validation | Retrieve session; require `payment_status='paid'`; locate attempt by `payments.transactionId == session.id` then order by `payments.orderId` (Q-68); amount/currency match (Q-59/Q-71b); idempotent conditional confirmation tx (Q-69). |
 | Success | `302` redirect to `PAYMENT_SUCCESS_URL` with status flag |
-| Errors | `302` with error flag on failed re-check; `400 ERR_INVALID_SESSION` |
+| Errors | `302` with `status=refunded` on failed re-check; `400 ERR_INVALID_SESSION` for an unknown session or one of another server (Q-106) |
 | FR / BR | FR-PAY-02, FR-PAY-12 / BR-PAY-01, BR-PAY-02, BR-PAY-03, BR-PAY-11, BR-PAY-15, BR-ORDER-07, BR-ORDER-10, BR-ORDER-11 |
 
 ## API-PAYMENT-03 - `POST /api/payments/webhook`
