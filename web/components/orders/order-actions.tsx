@@ -3,10 +3,10 @@
 import {
   CircleXIcon,
   CreditCardIcon,
-  DownloadIcon,
   EllipsisVerticalIcon,
   EyeIcon,
   PackageCheckIcon,
+  ReceiptTextIcon,
   TruckIcon,
   Undo2Icon,
 } from "lucide-react";
@@ -26,9 +26,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useCheckout } from "@/hooks/use-checkout";
-import { api, errorMessage } from "@/lib/api";
+import { api } from "@/lib/api";
 import type { Order } from "@/lib/orders";
-import { downloadReceipt } from "@/lib/receipt";
 
 export type Side = "buyer" | "seller";
 
@@ -96,15 +95,6 @@ function useOrderActions(order: Order, side: Side) {
     router.refresh();
   }
 
-  async function handleReceipt() {
-    try {
-      await downloadReceipt(_id);
-      toast.success("Receipt downloaded.");
-    } catch (err) {
-      toast.error(errorMessage(err));
-    }
-  }
-
   const actions = [
     step && { label: step.label, icon: step.icon, isMain: true, run: () => setDialog("step") },
     ...(side === "buyer"
@@ -112,7 +102,11 @@ function useOrderActions(order: Order, side: Side) {
           isPending && { label: "Continue payment", icon: CreditCardIcon, isMain: true, run: () => retry(_id) },
           isPending && { label: "Cancel order", icon: CircleXIcon, run: () => setDialog("cancel") },
           paymentStatus === "paid" &&
-            status !== "cancelled" && { label: "Download receipt", icon: DownloadIcon, run: handleReceipt },
+            status !== "cancelled" && {
+              label: "Download receipt",
+              icon: ReceiptTextIcon,
+              run: () => router.push(`/dashboard/receipts/${_id}`),
+            },
           canAskRefund(order) && { label: "Request refund", icon: Undo2Icon, run: () => setDialog("refund") },
         ]
       : []),

@@ -37,7 +37,8 @@ const sellerVersion: Record<string, string> = {
 export function dashboardRedirect({ role, sellerStatus, isBanned }: Session, path: string): string | null {
   if (isBanned) return "/banned";
 
-  const area = path.split("/")[2]; // "user", "seller" or "admin"
+  const area = path.split("/")[2]; // "user", "seller", "admin" or "receipts"
+  if (area === "receipts") return null; // for buyers and admins; the API checks whose order it is
   if (role === "admin" || area === "admin") return role === area ? null : "/unauthorized";
   if (role === "user") return area === "user" ? null : "/unauthorized";
 

@@ -46,6 +46,29 @@ export type Payment = {
   createdAt: string;
 };
 
+export type Receipt = {
+  orderId: string;
+  transactionId: string;
+  amount: number;
+  paidAt: string;
+  title: string;
+  sellerName: string;
+  buyerContact: { name: string; phone: string };
+  shippingAddress: string;
+};
+
+// Server only: the receipt of an order, for its buyer or an admin. Returns null for everyone else.
+export async function getReceipt(orderId: string): Promise<Receipt | "not-paid" | null> {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/orders/${encodeURIComponent(orderId)}/receipt`, {
+    headers: { Authorization: `Bearer ${await getToken()}` },
+    cache: "no-store",
+  });
+  if (res.status === 404) return null;
+  if (res.status === 409) return "not-paid";
+  if (!res.ok) throw new Error(`The receipt could not be loaded (${res.status}).`);
+  return (await res.json()).data;
+}
+
 // Server only: one order of the logged-in buyer. Returns null for guests, who can open the payment pages,
 // and for everyone who is not the buyer. With `hasLeft` it also tells the API that the buyer came back
 // from Stripe without paying, which shortens the reservation (Q-107). Reloading the page is harmless.

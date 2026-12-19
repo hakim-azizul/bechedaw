@@ -95,6 +95,15 @@
   }
 }
 
+/* Printing a page, such as a receipt, leaves out the navbar, the sidebar and all buttons. */
+@media print {
+  header,
+  button,
+  [data-slot="sidebar"] {
+    display: none;
+  }
+}
+
 /* For links inside a page. layout.tsx tells Next.js to switch it off while changing pages. */
 @media (prefers-reduced-motion: no-preference) {
   html {

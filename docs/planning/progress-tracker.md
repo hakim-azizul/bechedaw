@@ -58,7 +58,7 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 38 | TASK-S-27 | Dec 21 | DONE | The buttons come with TASK-C-27. The ban cleanup comes with the ban itself (TASK-S-32) |
 | 39 | TASK-S-28 | Dec 21 | DONE | The buttons come with TASK-C-27, the needs-attention list on the admin page with the admin transactions page |
 | 40 | TASK-S-29 | Dec 21 | DONE | The payment tabs and the receipt button come with TASK-C-27 |
-| 41 | TASK-C-27 | Dec 21 | REVIEW | The admin decides refund requests in Manage Orders (TASK-C-30) and retries failed refunds in Transactions (TASK-C-31) |
+| 41 | TASK-C-27 | Dec 21 | REVIEW | Extra commit: the receipt is a printable page instead of an .html download; OPT-03 (real PDF) stays optional. The admin decides refund requests in Manage Orders (TASK-C-30) and retries failed refunds in Transactions (TASK-C-31) |
 | 42 | TASK-S-30 | Dec 21 | TODO | |
 | 43 | TASK-S-31 | Dec 21 | TODO | |
 | 44 | TASK-C-28 | Dec 21 | TODO | |
