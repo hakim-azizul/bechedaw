@@ -1,4 +1,14 @@
-import { CalendarIcon, CircleCheckIcon, ClockIcon, EyeIcon, EyeOffIcon, MapPinIcon, StarIcon, TagIcon } from "lucide-react";
+import {
+  CalendarIcon,
+  CircleCheckIcon,
+  ClockIcon,
+  EyeIcon,
+  EyeOffIcon,
+  HeartIcon,
+  MapPinIcon,
+  StarIcon,
+  TagIcon,
+} from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,10 +20,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { formatDate, formatPrice } from "@/lib/format";
 import { getListing, type ListingDetails } from "@/lib/listing-details";
 import { CONDITIONS } from "@/lib/listings";
 import { blockedText, getOpenOrder } from "@/lib/orders";
+import { loginPath } from "@/lib/redirects";
 import { getSellerReviews } from "@/lib/reviews";
 import { getSession } from "@/lib/session";
 
@@ -70,6 +82,7 @@ export default async function ListingPage({ params }: Props) {
             </ul>
           </div>
           <BuyNow listing={listing} />
+          <Wishlist listing={listing} />
           <Card>
             <CardContent className="space-y-1">
               <p className="text-sm text-muted-foreground">Sold by</p>
@@ -139,6 +152,25 @@ async function BuyNow({ listing }: { listing: ListingDetails }) {
   return (
     <Button asChild size="lg" className="w-full">
       <Link href={`/checkout/${listing._id}`}>Buy Now</Link>
+    </Button>
+  );
+}
+
+// For everyone who can save this listing. Guests log in first and then come back.
+async function Wishlist({ listing }: { listing: ListingDetails }) {
+  if (listing.status !== "approved" || listing.preview) return null;
+
+  const session = await getSession();
+  if (session?.isBanned || session?.role === "admin" || session?.user.id === listing.seller._id) return null;
+  if (session) {
+    return <WishlistButton userId={session.user.id} listingId={listing._id} isWishlisted={!!listing.isWishlisted} />;
+  }
+  return (
+    <Button asChild variant="outline" size="lg" className="w-full">
+      <Link href={loginPath(`/listings/${listing._id}`)}>
+        <HeartIcon aria-hidden />
+        Add to Wishlist
+      </Link>
     </Button>
   );
 }

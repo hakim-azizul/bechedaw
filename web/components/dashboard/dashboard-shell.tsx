@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { dashboardNav, isActive, type NavGroup } from "@/components/dashboard/dashboard-nav";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { Logo } from "@/components/layout/logo";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import {
   Sidebar,
   SidebarContent,
@@ -53,7 +54,8 @@ export function DashboardShell({ session, children }: { session: Session; childr
         <header className="sticky top-0 z-10 flex h-16 items-center gap-2 border-b bg-card px-4">
           <SidebarTrigger className="size-10" />
           <p className="truncate text-sm font-medium">{current?.label ?? "Dashboard"}</p>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
+            <NotificationBell userId={session.user.id} />
             <AccountMenu session={session} />
           </div>
         </header>

@@ -20,7 +20,23 @@ export class ApiError extends Error {
 // It holds the promise, so parallel requests share one token request.
 let token: Promise<string> | null = null;
 
+const LOGIN_REQUIRED = "ERR_LOGIN_REQUIRED";
+
 export async function api<T>(path: string, method = "GET", body?: object): Promise<T> {
+  try {
+    return await backgroundApi<T>(path, method, body);
+  } catch (err) {
+    if (err instanceof ApiError && err.code === LOGIN_REQUIRED) {
+      const here = window.location.pathname + window.location.search;
+      // A full page load on purpose: this code is not a component, so it has no router.
+      window.location.assign(loginPath(here));
+    }
+    throw err;
+  }
+}
+
+// The same for requests that the user did not ask for: it never sends anyone to the login page.
+export async function backgroundApi<T>(path: string, method = "GET", body?: object): Promise<T> {
   const request = async () =>
     send(`${process.env.NEXT_PUBLIC_API_URL}/api${path}`, method, body, {
       Authorization: `Bearer ${await getToken()}`,
@@ -73,12 +89,7 @@ function getToken() {
 
 async function fetchToken(): Promise<string> {
   const res = await send("/api/auth/token", "GET");
-  if (res.status === 401) {
-    const here = window.location.pathname + window.location.search;
-    // A full page load on purpose: this code is not a component, so it has no router.
-    window.location.assign(loginPath(here));
-    throw new ApiError("Please log in again.", "ERR_LOGIN_REQUIRED");
-  }
+  if (res.status === 401) throw new ApiError("Please log in again.", LOGIN_REQUIRED);
   return (await read(res)).token;
 }
 

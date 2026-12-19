@@ -5,6 +5,7 @@ import { getSession } from "@/lib/session";
 
 export type ListingDetails = Listing & {
   seller: Listing["seller"] & { trustScore: { averageRating: number | null; reviewCount: number } };
+  isWishlisted?: boolean; // only for a logged-in visitor
   blockedUntil?: string; // this buyer cannot order it before then (Q-107)
   preview?: true; // not public: only its seller or an admin gets to see it
 };

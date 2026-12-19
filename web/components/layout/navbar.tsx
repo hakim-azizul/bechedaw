@@ -6,6 +6,7 @@ import { AccountMenu } from "@/components/layout/account-menu";
 import { Logo } from "@/components/layout/logo";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NavLinks } from "@/components/layout/nav-links";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { getSession } from "@/lib/session";
@@ -55,7 +56,14 @@ const getNavbarSession = () => getSession().catch(() => null);
 
 async function Account() {
   const session = await getNavbarSession();
-  if (session) return <AccountMenu session={session} />;
+  if (session) {
+    return (
+      <>
+        {!session.isBanned && <NotificationBell userId={session.user.id} />}
+        <AccountMenu session={session} />
+      </>
+    );
+  }
   return (
     <div className="hidden gap-2 lg:flex">
       <GuestButtons />
