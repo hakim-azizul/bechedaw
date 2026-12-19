@@ -48,7 +48,7 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 28 | TASK-C-21 | Dec 20 | DONE | |
 | 29 | TASK-C-22 | Dec 20 | DONE | |
 | 30 | TASK-C-23 | Dec 20 | DONE | Full path proven on the live site. Production seed done: 35 approved listings, 3 pages. The ban action comes with TASK-C-30 |
-| 31 | TASK-S-23 | Dec 20 | REVIEW | `STRIPE_SECRET_KEY` must be set on Vercel before the push |
+| 31 | TASK-S-23 | Dec 20 | DONE | Live; `STRIPE_SECRET_KEY` is set on Vercel |
 | 32 | TASK-S-24 | Dec 21 | TODO | |
 | 33 | TASK-S-25 | Dec 21 | TODO | |
 | 34 | TASK-S-26 | Dec 21 | TODO | |
@@ -84,7 +84,7 @@ Checklist: [testing-plan.md](testing-plan.md).
 |---|---|---|
 | Dec 18 | Passed, one known exception | Home page logs eight 404s: preloaded links to pages not built yet. Fixed today: API stuck after a failed first database connection. Login and refresh were proven live earlier the same day; the API has not changed since |
 | Dec 19 | Passed, one known exception | Found and fixed: the live site had no colors, because Vercel's build cache brought back an old `globals.css`. That cache is now off in `web/next.config.ts`. Known: links to `/listings`, `/become-seller` and `/categories/[slug]` give 404 until tasks 25 and 29 |
-| Dec 20 | Not run | |
+| Dec 20 | Passed | Run on Dec 19, ahead of plan. Guest pages by script; the owner checked that admin, buyer and seller stay logged in. Once, the cards of `/listings?page=3` were not there 2 seconds after a refresh; three more tries showed them in about 1 second, so probably a slow first load. A listing's details page was not opened by the script, because that counts a view |
 | Dec 21 | Not run | |
 | Dec 22 | Not run | |
 | Dec 23 | Not run | |
