@@ -4,9 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { PageTitle } from "@/components/dashboard/page-title";
+import { StepButton } from "@/components/orders/order-actions";
 import { OrderBadge, PaymentBadge } from "@/components/orders/order-badges";
 import { OrderTimeline } from "@/components/orders/order-timeline";
-import { DeliveredButton } from "@/components/orders/purchase-actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDateTime, formatPrice } from "@/lib/format";
@@ -94,7 +94,7 @@ function NextStep({ order }: { order: OrderDetails }) {
             <Link href={`/checkout/${order.listingId}`}>Continue payment</Link>
           </Button>
         ) : (
-          <DeliveredButton order={order} />
+          <StepButton order={order} side="buyer" />
         )}
       </CardContent>
     </Card>

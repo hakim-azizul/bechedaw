@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LinkTabs } from "@/components/link-tabs";
+import { OrderMenu, type Side } from "@/components/orders/order-actions";
 import { OrderBadge, orderStatuses, PaymentBadge } from "@/components/orders/order-badges";
-import { PurchaseMenu } from "@/components/orders/purchase-actions";
 import { Pages, readPage } from "@/components/pages";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -13,17 +13,21 @@ import { formatDate, formatPrice } from "@/lib/format";
 import { ORDER_STATUSES, type Order, type OrderStatus } from "@/lib/orders";
 import { apiGetPage } from "@/lib/server-api";
 
-// Everything the logged-in user bought. `path` is the page that shows it, because buyers and approved
-// sellers have this list at different addresses.
-export async function Purchases({
+// What the logged-in user bought (side "buyer") or sold (side "seller"). `path` is the page that shows
+// it, because buyers and approved sellers have their purchases at different addresses.
+export async function OrderList({
+  side,
   path,
   searchParams,
 }: {
+  side: Side;
   path: string;
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const query = await searchParams;
-  const status = ORDER_STATUSES.find((value) => value === query.status);
+  // Sellers never see an order that is not paid yet (BR-ORDER-15).
+  const statuses = ORDER_STATUSES.filter((value) => side === "buyer" || value !== "pending");
+  const status = statuses.find((value) => value === query.status);
   const page = readPage(query.page);
 
   return (
@@ -32,7 +36,7 @@ export async function Purchases({
         label="Filter by order status"
         tabs={[
           { href: path, label: "All", active: !status },
-          ...ORDER_STATUSES.map((value) => ({
+          ...statuses.map((value) => ({
             href: `${path}?status=${value}`,
             label: orderStatuses[value].label,
             active: value === status,
@@ -40,22 +44,38 @@ export async function Purchases({
         ]}
       />
       <Suspense key={`${status} ${page}`} fallback={<Skeleton className="h-96 rounded-xl" />}>
-        <Orders path={path} status={status} page={page} />
+        <Orders side={side} path={path} status={status} page={page} />
       </Suspense>
     </>
   );
 }
 
-async function Orders({ path, status, page }: { path: string; status?: OrderStatus; page: number }) {
+async function Orders({
+  side,
+  path,
+  status,
+  page,
+}: {
+  side: Side;
+  path: string;
+  status?: OrderStatus;
+  page: number;
+}) {
   const query = new URLSearchParams({ ...(status && { status }), page: String(page) });
-  const { data, meta } = await apiGetPage<Order>(`/orders/mine?${query}`);
+  const { data, meta } = await apiGetPage<Order>(`/orders/${side === "buyer" ? "mine" : "sales"}?${query}`);
 
   if (!data.length) {
+    const empty =
+      status || page > 1
+        ? { text: "No orders found here.", href: path, label: "Show all orders" }
+        : side === "buyer"
+          ? { text: "No orders yet", href: "/listings", label: "Browse listings" }
+          : { text: "No sales yet", href: "/dashboard/seller/listings", label: "My Listings" };
     return (
       <Card className="items-center py-16 text-center">
-        <p className="text-muted-foreground">{status || page > 1 ? "No orders found here." : "No orders yet"}</p>
+        <p className="text-muted-foreground">{empty.text}</p>
         <Button asChild>
-          {status || page > 1 ? <Link href={path}>Show all orders</Link> : <Link href="/listings">Browse listings</Link>}
+          <Link href={empty.href}>{empty.label}</Link>
         </Button>
       </Card>
     );
@@ -68,6 +88,7 @@ async function Orders({ path, status, page }: { path: string; status?: OrderStat
           <TableHeader>
             <TableRow>
               <TableHead className="pl-4">Item</TableHead>
+              {side === "seller" && <TableHead className="hidden lg:table-cell">Buyer</TableHead>}
               <TableHead className="hidden lg:table-cell">Amount</TableHead>
               <TableHead className="hidden sm:table-cell">Payment</TableHead>
               <TableHead className="hidden sm:table-cell">Status</TableHead>
@@ -79,7 +100,7 @@ async function Orders({ path, status, page }: { path: string; status?: OrderStat
           </TableHeader>
           <TableBody>
             {data.map((order) => (
-              <OrderRow key={order._id} order={order} />
+              <OrderRow key={order._id} order={order} side={side} />
             ))}
           </TableBody>
         </Table>
@@ -92,8 +113,8 @@ async function Orders({ path, status, page }: { path: string; status?: OrderStat
   );
 }
 
-function OrderRow({ order }: { order: Order }) {
-  const { _id, snapshot, amount, status, paymentStatus, createdAt } = order;
+function OrderRow({ order, side }: { order: Order; side: Side }) {
+  const { _id, snapshot, amount, status, paymentStatus, createdAt, buyerContact } = order;
 
   return (
     <TableRow>
@@ -103,17 +124,26 @@ function OrderRow({ order }: { order: Order }) {
             <Image src={snapshot.image} alt="" fill sizes="64px" className="object-cover" />
           </div>
           <div className="min-w-0 space-y-0.5">
-            <Link
-              href={`/dashboard/user/orders/${_id}`}
-              className="font-medium wrap-anywhere underline-offset-4 hover:underline"
-            >
-              {snapshot.title}
-            </Link>
+            {side === "buyer" ? (
+              <Link
+                href={`/dashboard/user/orders/${_id}`}
+                className="font-medium wrap-anywhere underline-offset-4 hover:underline"
+              >
+                {snapshot.title}
+              </Link>
+            ) : (
+              <p className="font-medium wrap-anywhere">{snapshot.title}</p>
+            )}
             <p className="text-sm text-muted-foreground wrap-anywhere">ID {_id}</p>
             {/* On small screens the other columns are hidden, so their values are here. */}
             <p className="text-sm text-muted-foreground lg:hidden">
               {formatPrice(amount)} · {formatDate(createdAt)}
             </p>
+            {side === "seller" && (
+              <p className="text-sm text-muted-foreground wrap-anywhere lg:hidden">
+                {buyerContact.name}, {buyerContact.phone}
+              </p>
+            )}
             <div className="flex flex-wrap gap-1.5 pt-1 sm:hidden">
               <OrderBadge status={status} />
               <PaymentBadge paymentStatus={paymentStatus} />
@@ -121,6 +151,12 @@ function OrderRow({ order }: { order: Order }) {
           </div>
         </div>
       </TableCell>
+      {side === "seller" && (
+        <TableCell className="hidden whitespace-normal lg:table-cell">
+          <p className="wrap-anywhere">{buyerContact.name}</p>
+          <p className="whitespace-nowrap text-muted-foreground">{buyerContact.phone}</p>
+        </TableCell>
+      )}
       <TableCell className="hidden lg:table-cell">{formatPrice(amount)}</TableCell>
       <TableCell className="hidden sm:table-cell">
         <PaymentBadge paymentStatus={paymentStatus} />
@@ -130,7 +166,7 @@ function OrderRow({ order }: { order: Order }) {
       </TableCell>
       <TableCell className="hidden lg:table-cell">{formatDate(createdAt)}</TableCell>
       <TableCell className="pr-4">
-        <PurchaseMenu order={order} />
+        <OrderMenu order={order} side={side} />
       </TableCell>
     </TableRow>
   );

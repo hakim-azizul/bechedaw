@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PageTitle } from "@/components/dashboard/page-title";
-import { Purchases } from "@/components/orders/purchases";
+import { OrderList } from "@/components/orders/order-list";
 import { guardDashboard } from "@/lib/session";
 
 export const metadata: Metadata = { title: "My Orders" };
@@ -13,7 +13,7 @@ export default async function MyOrdersPage({ searchParams }: PageProps<"/dashboa
   return (
     <>
       <PageTitle title="My Orders" text="Everything you have bought." />
-      <Purchases path={PATH} searchParams={searchParams} />
+      <OrderList side="buyer" path={PATH} searchParams={searchParams} />
     </>
   );
 }
