@@ -118,7 +118,8 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 |---|---|
 | Auth | Admin |
 | Request | `?q&rating&page&limit` |
-| Success | `200` paginated all reviews |
+| Validation | `q` is a part of the comment, or of the name or email of the buyer or seller |
+| Success | `200` paginated all reviews, same fields as API-REVIEW-02 |
 | Errors | `403` |
 | FR · BR | FR-ADMIN-08 |
 

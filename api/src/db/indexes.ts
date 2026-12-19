@@ -57,7 +57,12 @@ function createAll() {
         partialFilterExpression: { "gatewayResponse.paymentIntentId": { $type: "string" } },
       },
     ]),
-    db.collection("reviews").createIndex({ sellerId: 1, createdAt: -1 }),
+    db.collection("reviews").createIndexes([
+      { key: { orderId: 1 }, unique: true }, // one review per order
+      { key: { sellerId: 1, createdAt: -1 } },
+      { key: { reviewerId: 1, createdAt: -1 } },
+      { key: { rating: 1, createdAt: -1 } },
+    ]),
     db.collection("sellerApplications").createIndexes([
       // at most one open application per user
       { key: { userId: 1 }, unique: true, partialFilterExpression: { status: "pending" } },

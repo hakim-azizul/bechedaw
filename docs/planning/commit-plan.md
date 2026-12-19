@@ -8,13 +8,14 @@ Purpose: Define the ordered commits with the exact paths and message for each ta
 ```text
 git add <paths>
 git commit -m "<message>"
+git push
 ```
 
 - `docs` is in every row because the progress tracker, and any doc the task changes, is committed with the task.
 - Run `git status` before committing. Only files of the current task may be listed, and never `.env` or `.env.local`.
 - If a task touches anything outside its row, the agent gives the corrected command when it stops.
 - A bug found later gets its own `fix(api):` or `fix(web):` commit; the numbers below do not change.
-- Push at least at the end of every day, before the smoke test.
+- Every commit is pushed right away, so everything is live before the smoke test.
 
 ## Commits
 

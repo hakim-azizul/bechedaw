@@ -5,6 +5,7 @@ import { HttpError } from "../../middleware/errors.js";
 import { pageMeta, type Page } from "../../middleware/pagination.js";
 import { listings } from "../listings/listings.model.js";
 import { notify } from "../notifications/notifications.service.js";
+import { reviews } from "../reviews/reviews.model.js";
 import { users, type User } from "../users/users.model.js";
 import type { Actor } from "./cancel.service.js";
 import { busy, cancelStale, findUnpaid } from "./checkout.service.js";
@@ -85,7 +86,9 @@ async function findPage(filter: Filter<Order>, { page, limit }: Page) {
         { $limit: limit },
         ...withPerson("buyerId", "buyer"),
         ...withPerson("sellerId", "seller"),
-        { $unset: ["sessionId", "isPaying", "timeline", "buyerId", "sellerId", "refundRequest.refundError"] },
+        { $lookup: { from: "reviews", localField: "_id", foreignField: "orderId", as: "review" } },
+        { $set: { isReviewed: { $ne: ["$review", []] } } },
+        { $unset: ["review", "sessionId", "isPaying", "timeline", "buyerId", "sellerId", "refundRequest.refundError"] },
       ])
       .toArray(),
     orders.countDocuments(filter),
@@ -108,7 +111,7 @@ export async function getOrder(_id: ObjectId, user: User) {
   // Only an admin needs the email addresses and the reason why Stripe refused a refund.
   if (details.refundRequest && user.role !== "admin") details.refundRequest.refundError = null;
   const projection = { name: 1, ...(user.role === "admin" && { email: 1 }) };
-  const [buyer, seller, listing] = await Promise.all([
+  const [buyer, seller, listing, review] = await Promise.all([
     users.findOne({ _id: buyerId }, { projection }),
     users.findOne({ _id: sellerId }, { projection }),
     listings.findOne({
@@ -117,8 +120,9 @@ export async function getOrder(_id: ObjectId, user: User) {
       sellerIsBanned: false,
       deletedAt: null,
     }),
+    reviews.findOne({ orderId: _id }, { projection: { _id: 1 } }),
   ]);
-  return { ...details, buyer, seller, isListingVisible: !!listing };
+  return { ...details, buyer, seller, isListingVisible: !!listing, isReviewed: !!review };
 }
 
 // The buyer came back from Stripe's page without paying. The item stays reserved for at most 5 more minutes, and
