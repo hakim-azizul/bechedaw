@@ -110,7 +110,7 @@ Purpose: Define every functional requirement by module, with a stable FR-ID, own
 | FR-REVIEW-01 | Buyer leaves rating (1–5) and comment for a delivered order. | Buyer | BR-REVIEW-01, BR-REVIEW-02 | Endpoint checks `order.buyerId`, `status=delivered`; otherwise `403`/`409`. |
 | FR-REVIEW-02 | One review per order (`orderId` unique). | System | BR-REVIEW-01 | Second submission → `409`. |
 | FR-REVIEW-03 | My Reviews page lists the buyer's reviews. | Buyer | — | Only reviews where `reviewerId` = caller. |
-| FR-REVIEW-04 | Admin removes abusive/fraudulent reviews. | Admin | — | Removal keeps aggregate counts consistent with recomputed trust score. |
+| FR-REVIEW-04 | Admin removes abusive/fraudulent reviews. | Admin | BR-REVIEW-01 | Soft delete; the order cannot be reviewed again (Q-111). Removal keeps aggregate counts consistent with recomputed trust score. |
 | FR-REVIEW-05 | Compute seller trust score: average rating (1 decimal) + review count via aggregation. | System | BR-REVIEW-03 | No `trustScore` field stored; shown on listing detail and seller profile. |
 | FR-REVIEW-06 | Testimonials on home derived from reviews with `rating >= 4`; hidden when none. | System | BR-REVIEW-04 | Dynamic section; empty state hides section rather than showing placeholder text. |
 

@@ -63,7 +63,7 @@ Purpose: List every invariant the system must enforce, with stable BR-IDs and th
 | BR-PAY-08 | One payment record per attempt; `failed` terminal; partial unique index allows at most one `status=paid` payment per order. | Q-43 | FR-PAY-02, FR-PAY-04, FR-PAY-09 |
 | BR-PAY-09 | Listing returns to `approved` after refund ONLY when the order was still `confirmed`; refunds from `shipped`/`delivered` leave it `sold`. | Q-52 | FR-PAY-10, FR-ORDER-13 |
 | BR-PAY-10 | `orders.paymentStatus` changes only on terminal outcomes (`paid`, `failed`, `refunded`), never on a new `pending` record. | Q-55 | FR-PAY-13 |
-| BR-REVIEW-01 | Review requires `status=delivered`; unique `orderId` — one per order. | Brief §Important Notes | FR-REVIEW-01, FR-REVIEW-02 |
+| BR-REVIEW-01 | Review requires `status=delivered`; unique `orderId` — one per order. A review removed by an admin still counts. | Brief §Important Notes, Q-111 | FR-REVIEW-01, FR-REVIEW-02 |
 | BR-REVIEW-02 | Only order buyer may review; no IDOR via payload/route. | Brief §Auth 4, Challenge 3 | FR-REVIEW-01 |
 | BR-REVIEW-03 | Trust score = average rating (1 decimal) + count via aggregation, not stored. | Q-09 | FR-REVIEW-05 |
 | BR-REVIEW-04 | Testimonials from reviews with `rating >= 4`; hidden when none. | Q-20 | FR-REVIEW-06 |

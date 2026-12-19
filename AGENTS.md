@@ -6,6 +6,7 @@ Monorepo: `web/` (Next.js client role), `api/` (Express server role), `docs/` in
 ## Current phase
 Building, since 2026-12-18. Work through `docs/planning/task-breakdown.md` in commit order, one task at a time.
 - Never run git commands that change anything. When a task is done: check it, set it to REVIEW in `docs/planning/progress-tracker.md`, stop, and give the exact `git add` / `git commit` command from `docs/planning/commit-plan.md`. Continue only after the owner replies "done" (Q-90).
+- Never add a `Co-Authored-By` line to commit messages.
 - Every commit command ends with `git push`, as its last line. The owner runs it.
 - Every day ends with the production smoke test in `docs/planning/testing-plan.md`.
 - Before giving any commit command: `npm run typecheck` in `api/` and `npm run build` in `web/` must both pass.

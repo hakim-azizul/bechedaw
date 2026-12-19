@@ -102,7 +102,7 @@ Requires MongoDB Atlas replica set (transactions are not supported on standalone
 |---|---|
 | Unique email | Unique index `users.email`. |
 | Unique transaction id | Unique index `payments.transactionId`. |
-| One review per order | Unique index `reviews.orderId`. |
+| One review per order | Unique index `reviews.orderId`; a removed review is soft-deleted and still counts (Q-111). |
 | At most one paid payment per order | Partial unique index `payments.orderId` where `status=paid` (Q-43). |
 | At most one pending application per user | Partial unique index `sellerApplications.userId` where `status=pending` (Q-49). |
 | One pending order per listing | Partial unique index `orders.listingId` where `status=pending` (Q-63). |

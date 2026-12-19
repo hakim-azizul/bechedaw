@@ -31,7 +31,7 @@ Purpose: Define checkout, order listing, fulfillment, cancellation, refund reque
 |---|---|
 | Auth | Owner (`buyerId`/`sellerId`) or Admin (ownership in query/filter). A seller can only open orders that API-ORDER-08 lists |
 | Request | `:id` |
-| Success | `200` the order with `snapshot`, `timeline`, `buyer` and `seller` (`_id`, `name`; admins also get `email`) and `isListingVisible` (whether the listing page can be linked) and `isReviewed` (whether the buyer already reviewed it); never the Stripe session id. Triggers lazy stale cancel (Q-39) before returning; if Stripe cannot be reached the order is returned unchanged |
+| Success | `200` the order with `snapshot`, `timeline`, `buyer` and `seller` (`_id`, `name`; admins also get `email`) and `isListingVisible` (whether the listing page can be linked) and `isReviewed` (whether the buyer already reviewed it, also when that review was removed); never the Stripe session id. Triggers lazy stale cancel (Q-39) before returning; if Stripe cannot be reached the order is returned unchanged |
 | Errors | `404 ERR_NOT_FOUND` (non-owner, BR-SEC-04) |
 | FR / BR | FR-ORDER-04, FR-ORDER-11 / BR-ORDER-05, BR-ORDER-07, BR-ORDER-13, BR-ORDER-14 |
 

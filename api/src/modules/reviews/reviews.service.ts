@@ -19,8 +19,9 @@ export async function createReview(buyer: User, { orderId, rating, comment }: Cr
 
   const { sellerId, listingId } = order;
   const review = { _id: new ObjectId(), orderId, reviewerId: buyer._id, sellerId, listingId, rating, comment };
-  await reviews.insertOne({ ...review, createdAt: new Date() }).catch((err) => {
-    // A unique index allows one review per order, also after a double click.
+  await reviews.insertOne({ ...review, createdAt: new Date(), deletedAt: null }).catch((err) => {
+    // A unique index allows one review per order, also after a double click or when an admin removed
+    // the first one (Q-111).
     if (err instanceof MongoServerError && err.code === 11000) {
       throw new HttpError(409, "ERR_REVIEW_EXISTS", "You already reviewed this order.");
     }
@@ -58,16 +59,17 @@ async function matches(q: string): Promise<Filter<Review>> {
   return { $or: [{ comment: contains(q) }, { reviewerId: { $in: ids } }, { sellerId: { $in: ids } }] };
 }
 
+// Soft delete: the document stays, so the buyer cannot review the same order again (Q-111).
 export async function removeReview(_id: ObjectId) {
-  const { deletedCount } = await reviews.deleteOne({ _id });
-  if (!deletedCount) throw new HttpError(404, "ERR_NOT_FOUND", "This review does not exist.");
+  const { matchedCount } = await reviews.updateOne({ _id, deletedAt: null }, { $set: { deletedAt: new Date() } });
+  if (!matchedCount) throw new HttpError(404, "ERR_NOT_FOUND", "This review does not exist.");
 }
 
 // The newest good reviews for the home page (docs/database/aggregation-pipelines.md, pipeline 9).
 export function listTestimonials() {
   return reviews
     .aggregate([
-      { $match: { rating: { $gte: 4 } } },
+      { $match: { rating: { $gte: 4 }, deletedAt: null } },
       { $sort: { createdAt: -1 } },
       { $limit: 6 },
       ...withPerson("reviewerId", "reviewer"),
@@ -81,7 +83,7 @@ export function listTestimonials() {
 export async function getTrustScore(sellerId: ObjectId): Promise<TrustScore> {
   const [score] = await reviews
     .aggregate<TrustScore>([
-      { $match: { sellerId } },
+      { $match: { sellerId, deletedAt: null } },
       { $group: { _id: "$sellerId", averageRating: { $avg: "$rating" }, reviewCount: { $sum: 1 } } },
       { $project: { averageRating: { $round: ["$averageRating", 1] }, reviewCount: 1, _id: 0 } },
     ])
@@ -93,7 +95,9 @@ type Person = { _id: ObjectId; name: string };
 type ReviewRow = Omit<Review, "reviewerId" | "sellerId"> & { title: string; reviewer?: Person; seller?: Person };
 
 // One page of reviews, newest first, with the names of both sides and the item as it was sold.
-async function findPage(filter: Filter<Review>, { page, limit }: Page) {
+// Nobody sees a removed review, not even its buyer or an admin.
+async function findPage(where: Filter<Review>, { page, limit }: Page) {
+  const filter = { ...where, deletedAt: null };
   const [data, total] = await Promise.all([
     reviews
       .aggregate<ReviewRow>([
@@ -105,7 +109,7 @@ async function findPage(filter: Filter<Review>, { page, limit }: Page) {
         ...withPerson("sellerId", "seller"),
         { $lookup: { from: "orders", localField: "orderId", foreignField: "_id", as: "order" } },
         { $set: { title: { $first: "$order.snapshot.title" } } },
-        { $unset: ["order", "reviewerId", "sellerId"] },
+        { $unset: ["order", "reviewerId", "sellerId", "deletedAt"] },
       ])
       .toArray(),
     reviews.countDocuments(filter),

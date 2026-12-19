@@ -14,6 +14,7 @@ Purpose: Define the `reviews` collection fields, types, constraints, and an exam
 | `rating` | number (integer 1–5) | Yes | — | No | Validated client and server. |
 | `comment` | string | Yes | — | No | Escaped on render. |
 | `createdAt` | Date | Yes | `now` | No | Server-set. |
+| `deletedAt` | Date \| null | No | `null` | No | **Extension (Q-111):** set when an admin removes the review; every list, the trust score and the testimonials require `null`. The row keeps its `orderId`, so the order cannot be reviewed again. |
 
 > Reviews remain valid after a listing is soft-deleted because the listing row persists and the order snapshot is authoritative (Q-10, Q-46).
 
@@ -28,7 +29,8 @@ Purpose: Define the `reviews` collection fields, types, constraints, and an exam
   "listingId": "507f1f77bcf86cd799439012",
   "rating": 5,
   "comment": "Exactly as described, smooth handover.",
-  "createdAt": "2026-02-16T10:00:00.000Z"
+  "createdAt": "2026-02-16T10:00:00.000Z",
+  "deletedAt": null
 }
 ```
 

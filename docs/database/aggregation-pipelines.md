@@ -106,7 +106,7 @@ Trend branch: `$match` `{ status: 'approved', reviewedAt: { $gte: "<12 months ag
 
 ```json
 [
-  { "$match": { "sellerId": "<ObjectId>" } },
+  { "$match": { "sellerId": "<ObjectId>", "deletedAt": null } },
   { "$group": { "_id": "$sellerId", "averageRating": { "$avg": "$rating" }, "reviewCount": { "$sum": 1 } } },
   { "$project": { "averageRating": { "$round": ["$averageRating", 1] }, "reviewCount": 1, "_id": 0 } }
 ]
@@ -117,7 +117,7 @@ Computed on read for API-LISTING-03 and API-REVIEW-03; no `trustScore` field is 
 
 ```json
 [
-  { "$match": { "rating": { "$gte": 4 } } },
+  { "$match": { "rating": { "$gte": 4 }, "deletedAt": null } },
   { "$sort": { "createdAt": -1 } },
   { "$limit": 6 },
   { "$lookup": { "from": "users", "localField": "reviewerId", "foreignField": "_id", "as": "reviewer" } },
@@ -135,7 +135,7 @@ Hidden on the home page when the result is empty (Q-20).
   { "$project": { "totalOrders": 1, "amountSpent": 1 } }
 ]
 ```
-Wishlist count uses `$size` on `users.wishlist` in the same response; recent orders/reviews use `$sort` + `$limit: 5` (Q-23).
+Wishlist count uses `$size` on `users.wishlist` in the same response; recent orders/reviews use `$sort` + `$limit: 5` (Q-23); removed reviews are left out (Q-111).
 
 ## Stage coverage
 

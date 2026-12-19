@@ -11,6 +11,7 @@ export type Review = {
   rating: number;
   comment: string;
   createdAt: Date;
+  deletedAt: Date | null; // set when an admin removed the review
 };
 
 export const reviews = db.collection<Review>("reviews");

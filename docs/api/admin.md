@@ -119,7 +119,7 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 | Auth | Admin |
 | Request | `?q&rating&page&limit` |
 | Validation | `q` is a part of the comment, or of the name or email of the buyer or seller |
-| Success | `200` paginated all reviews, same fields as API-REVIEW-02 |
+| Success | `200` paginated all reviews that are not removed, same fields as API-REVIEW-02 |
 | Errors | `403` |
 | FR · BR | FR-ADMIN-08 |
 
@@ -129,8 +129,8 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 |---|---|
 | Auth | Admin |
 | Request | `:id`; confirmation dialog on client |
-| Success | `200 { "removed": true }`; trust score recomputed on next read |
-| Errors | `404`, `403` |
+| Success | `200 { "removed": true }`; soft delete (Q-111); trust score recomputed on next read |
+| Errors | `404` (also when already removed), `403` |
 | FR · BR | FR-ADMIN-08, FR-REVIEW-04 · BR-REVIEW-03 |
 
 ## Related docs
