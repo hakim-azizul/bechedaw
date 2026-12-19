@@ -6,7 +6,8 @@ import { pageMeta, type Page } from "../../middleware/pagination.js";
 import { listings } from "../listings/listings.model.js";
 import { notify } from "../notifications/notifications.service.js";
 import { users, type User } from "../users/users.model.js";
-import { cancelStale } from "./checkout.service.js";
+import type { Actor } from "./cancel.service.js";
+import { busy, cancelStale, findUnpaid } from "./checkout.service.js";
 import { orders, type Order } from "./orders.model.js";
 import type { AdminOrdersInput, OrderListInput } from "./orders.validation.js";
 import { countCancel, getBlockedUntil } from "./payment-block.js";
@@ -143,6 +144,45 @@ export async function leavePayment(_id: ObjectId, buyer: User) {
     );
   }
   return { ...(await getOrder(_id, buyer)), blockedUntil };
+}
+
+export async function cancelMyOrder(_id: ObjectId, buyer: User) {
+  const order = await findUnpaid(_id, buyer);
+  const isCancelled = await cancelUnpaid(order, "Cancelled by buyer", { byRole: "buyer", byUserId: buyer._id });
+  if (!isCancelled) {
+    await findUnpaid(_id, buyer); // it was paid at this very moment, and this tells the buyer
+    throw busy();
+  }
+  return { status: "cancelled" };
+}
+
+// An admin took the listing offline, so its unpaid order cannot go on (Q-51). Returns how many orders were
+// cancelled. When Stripe fails, the order stays, and a payment for it would be refunded (BR-ORDER-07).
+export async function cancelOrdersOf(listingId: ObjectId, admin: User) {
+  const order = await orders.findOne({ listingId, status: "pending" });
+  if (!order) return 0;
+  const by: Actor = { byRole: "admin", byUserId: admin._id };
+  const isCancelled = await cancelUnpaid(order, "The listing was removed", by).catch((err) => {
+    console.error("Order of a removed listing not cancelled", String(order._id), err);
+    return false;
+  });
+  if (!isCancelled) return 0;
+
+  await notify({
+    userId: order.buyerId,
+    type: "order_status",
+    title: "Order cancelled",
+    message: `"${order.snapshot.title}" was removed from the site. You have not been charged.`,
+    relatedId: order._id,
+  });
+  return 1;
+}
+
+// Returns false when the order was paid, or got a new payment page, at this very moment.
+async function cancelUnpaid(order: Order, note: string, by: Actor) {
+  await cancelStale(order, note, by);
+  const now = await orders.findOne({ _id: order._id });
+  return now?.status === "cancelled" && now.paymentStatus !== "paid" && now.paymentStatus !== "refunded";
 }
 
 export function markShipped(_id: ObjectId, seller: User) {

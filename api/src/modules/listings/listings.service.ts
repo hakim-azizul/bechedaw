@@ -7,6 +7,7 @@ import { pageMeta, type Page } from "../../middleware/pagination.js";
 import { categories } from "../categories/categories.model.js";
 import { notify } from "../notifications/notifications.service.js";
 import { cancelAbandoned } from "../orders/checkout.service.js";
+import { cancelOrdersOf } from "../orders/orders.service.js";
 import { getBlockedUntil } from "../orders/payment-block.js";
 import { getTrustScore } from "../reviews/reviews.service.js";
 import { verifyImage } from "../uploads/uploads.service.js";
@@ -275,14 +276,16 @@ export function rejectListing(_id: ObjectId, reason: string) {
   return moderate(_id, "pending", { status: "rejected", rejectionReason: reason });
 }
 
-// Takes an inappropriate listing offline. It stays in the database for old orders (Q-36).
-export function removeListing(_id: ObjectId, reason: string) {
-  return moderate(_id, "approved", {
+// Takes an inappropriate listing offline. It stays in the database for old orders (Q-36). Someone may be
+// paying for it right now, so their order is cancelled too (Q-51).
+export async function removeListing(_id: ObjectId, admin: User, reason: string) {
+  const result = await moderate(_id, "approved", {
     status: "rejected",
     rejectionReason: reason,
     reservedBy: null,
     reservedUntil: null,
   });
+  return { ...result, cancelledOrders: await cancelOrdersOf(_id, admin) };
 }
 
 // Saves the decision of an admin and tells the seller, both or neither. Only works when the listing

@@ -62,9 +62,9 @@ At callback/webhook, locate the order via `payments.transactionId` (= Stripe ses
 
 Re-check purchasability (Q-59/Q-64/Q-70): order `pending`, listing `approved`, seller not banned, **buyer not banned**, `reservedBy == buyerId`, and amount/currency match (`session.amount_total` == minor-unit `order.amount`, `session.currency` == `order.currency`). Any mismatch/failure is logged for admin. On failure: record payment `paid`, auto-refund (idempotency `refund-<paymentId>-<attemptN>`), order `cancelled`, `orders.paymentStatus=refunded`; if auto-refund fails keep payment `paid` with `refundError` (needs-attention, retryable) (Q-61).
 
-## Retry reservation — Q-56/Q-63/Q-72
+## Retry reservation — Q-56/Q-63/Q-72/Q-109
 
-Order of operations (Q-72): create the new session, write the DB (new payment row, `orders.sessionId`, extended hold), and only then expire the old session. If `expire(oldSession)` reports it is already complete, run the confirmation handler for the old session and expire the new one. The retry extends `reservedUntil`/`expiresAt` only while the current hold belongs to this buyer and is unexpired; else re-acquire atomically (stale-order cancellation runs BEFORE reservation attempt). Competing holder returns `409`. `orders.sessionId` is updated to the new current session only when a new session is created.
+Order of operations (Q-72): create the new session, write the DB (new payment row, `orders.sessionId`), and only then expire the old session. If `expire(oldSession)` reports it is already complete, run the confirmation handler for the old session and expire the new one. The retry keeps `reservedUntil`/`expiresAt`; when they have passed, the order is cancelled and the retry returns `409` (Q-109). `orders.sessionId` is updated to the new current session only when a new session is created.
 
 ## Refund listing outcome — Q-52
 

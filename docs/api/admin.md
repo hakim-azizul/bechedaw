@@ -86,7 +86,7 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 | Auth | Admin |
 | Request | `{ "reason": string }` |
 | Validation | `approved → rejected`; soft retain; cancel pending orders, expire sessions, release reservation, mark pending payment failed (Q-51/Q-71c) |
-| Success | `200 { "status": "rejected", "rejectionReason" }` + `listing_rejected` notification. `"cancelledOrders": number` is added with the order cleanup in TASK-S-27 |
+| Success | `200 { "status": "rejected", "rejectionReason", "cancelledOrders": number }` + `listing_rejected` notification to the seller and `order_status` to the buyer of a cancelled order. The listing is removed even when Stripe fails; then the order is not counted, and a payment for it is refunded (BR-ORDER-07) |
 | Errors | `409 ERR_INVALID_STATUS`, `403`, `404`, `422` (no reason) |
 | FR · BR | FR-ADMIN-11, FR-LIST-08, FR-LIST-11 · BR-LIST-05, BR-LIST-07, BR-LIST-09, BR-ORDER-07 |
 

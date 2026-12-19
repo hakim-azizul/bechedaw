@@ -60,7 +60,7 @@ listingsRoutes.post("/:id/reject", ...adminOnly, async (req, res) => {
 
 listingsRoutes.post("/:id/remove", ...adminOnly, async (req, res) => {
   const { reason } = validate(rejectSchema, req.body);
-  res.json({ success: true, data: await service.removeListing(parseId(req.params.id), reason) });
+  res.json({ success: true, data: await service.removeListing(parseId(req.params.id), req.user!, reason) });
 });
 
 listingsRoutes.post("/:id/feature", ...adminOnly, async (req, res) => {

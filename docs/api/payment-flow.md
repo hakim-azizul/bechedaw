@@ -79,12 +79,12 @@ sequenceDiagram
 
 ## 4. Retry - `POST /api/payments/retry` (API-PAYMENT-01, Q-72)
 
-- Auth: buyer owner; order `pending` and no paid record (the previous attempt may be failed or still open, Q-75).
+- Auth: buyer owner; order `pending` and no paid record (the previous attempt may be failed or still open, Q-75). A blocked buyer gets `429 ERR_CHECKOUT_BLOCKED` (Q-107).
+- If `expiresAt` has passed, the order is cancelled as in section 5, step 3, and the buyer gets `409` (Q-109).
 - Create NEW Stripe session first.
-- Then ONE DB write: insert new payment row (`transactionId=new session.id`, status `pending`) and set `orders.sessionId = new session.id` and extend `reservedUntil`/`expiresAt` to 10 minutes from now (Q-108).
-- ONLY THEN expire old session. If `expire(oldSession)` reports session already complete, run confirmation handler for old session and expire the new session.
-- If reservation not still held by this buyer / unexpired: re-acquire atomically with checkout filter after stale-cancel. Competing holder => `409 ERR_LISTING_RESERVED` / `ERR_LISTING_UNAVAILABLE` / `ERR_OWN_LISTING` as applicable.
-- Old attempt remains terminal `failed`; `orders.paymentStatus` unchanged by retry (Q-55).
+- Then ONE DB write: insert new payment row (`transactionId=new session.id`, status `pending`) and set `orders.sessionId = new session.id`. The deadline does not change (Q-109).
+- ONLY THEN expire the old session and mark its payment row `failed`. If the old session is already complete, run the confirmation handler for it first, then expire the new session and answer `409 ERR_ORDER_PAID`. If Stripe cannot expire it, the answer is `503`; should both pages be paid, the second payment is refunded (Q-60).
+- `orders.paymentStatus` is unchanged by a retry (Q-55).
 
 ## 5. Leaving the payment and cancelling
 
@@ -99,8 +99,8 @@ sequenceDiagram
 
 - Buyer owner; no paid payment.
 - Retrieve session status first; if already complete, run confirmation handler instead of cancelling (Q-65).
-- Call `stripe.checkout.sessions.expire(sessionId)` (after DB decision/commit per BR-EXT-01), clear `reservedBy`/`reservedUntil`, set order cancelled, mark pending payment row `failed` (Q-71c), append timeline entry.
-- Admin listing removal (API-LISTING-11) and seller/buyer ban (API-USER-05/06 via FR-ADMIN-13) run the same idempotent cleanup for affected pending orders (Q-51/Q-70). Confirmed/shipped orders continue.
+- Call `stripe.checkout.sessions.expire(sessionId)`; if Stripe cannot expire it, nothing changes (`503 ERR_PAY_UNAVAILABLE`). Then clear `reservedBy`/`reservedUntil`, set order cancelled, mark pending payment row `failed` (Q-71c), append timeline entry.
+- Admin listing removal (API-LISTING-11) and seller/buyer ban (API-USER-05/06 via FR-ADMIN-13) run the same idempotent cleanup for affected pending orders (Q-51/Q-70), after their own change is saved. The buyer is notified (`order_status`). Confirmed/shipped orders continue.
 
 ## 6. Refund request / decision / execution
 

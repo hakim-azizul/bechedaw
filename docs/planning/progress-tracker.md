@@ -54,8 +54,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 34 | TASK-S-26 | Dec 21 | DONE | |
 | 35 | TASK-C-24 | Dec 21 | DONE | Extra commits for Q-107 (shorter reservation and limit after cancelled payments) and Q-108 (reservation of at most 10 minutes). "Cancel order" on the cancel page comes with TASK-C-27; "View order" opens the page of TASK-C-25 |
 | 36 | TASK-C-25 | Dec 21 | DONE | Payments tab, receipt, refund and cancel come with TASK-C-27, "Leave a Review" with TASK-C-28. Approved sellers see the list at `/dashboard/seller/purchases` from TASK-C-26 |
-| 37 | TASK-C-26 | Dec 21 | REVIEW | The payments tabs come with TASK-C-27 |
-| 38 | TASK-S-27 | Dec 21 | TODO | |
+| 37 | TASK-C-26 | Dec 21 | DONE | The payments tabs come with TASK-C-27 |
+| 38 | TASK-S-27 | Dec 21 | REVIEW | The buttons come with TASK-C-27. The ban cleanup comes with the ban itself (TASK-S-32) |
 | 39 | TASK-S-28 | Dec 21 | TODO | |
 | 40 | TASK-S-29 | Dec 21 | TODO | |
 | 41 | TASK-C-27 | Dec 21 | TODO | |

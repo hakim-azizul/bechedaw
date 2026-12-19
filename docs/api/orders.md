@@ -12,7 +12,7 @@ Purpose: Define checkout, order listing, fulfillment, cancellation, refund reque
 | Request | `{ "listingId", "shippingAddress", "buyerContact": { "name", "phone" } }` |
 | Validation | Own-listing guard (`buyerId != sellerId`), listing approved/not banned/not deleted, buyer not banned, atomic reservation filter, one pending order per listing (Q-63). If buyer already has a non-stale pending order for listing and current session is still open return `200` with same `checkoutUrl`; otherwise use retry flow; never create a second order (Q-75). No client price (Q-45/Q-06). |
 | Success | `201 { "orderId", "checkoutUrl", "expiresAt" }` (or `200` when reusing existing open session); order `pending`/`unpaid`, snapshot; session created with `client_reference_id=orderId`; then ONE DB write inserts payment row and sets `orders.sessionId` (Q-72). `cancel_url` -> frontend payment-cancel page, which calls API-ORDER-12. |
-| Errors | `409 ERR_ORDER_NOT_PURCHASABLE`, `409 ERR_OWN_LISTING`, `409 ERR_LISTING_RESERVED`, `409 ERR_LISTING_UNAVAILABLE`, `422 ERR_VALIDATION`, `429 ERR_RATE_LIMIT`, `429 ERR_CHECKOUT_BLOCKED` (BR-ORDER-16), `503 ERR_PAY_UNAVAILABLE` (Stripe could not open or close a session) |
+| Errors | `409 ERR_ORDER_NOT_PURCHASABLE`, `409 ERR_ORDER_PAID` (this buyer already paid), `409 ERR_OWN_LISTING`, `409 ERR_LISTING_RESERVED`, `409 ERR_LISTING_UNAVAILABLE`, `422 ERR_VALIDATION`, `429 ERR_RATE_LIMIT`, `429 ERR_CHECKOUT_BLOCKED` (BR-ORDER-16), `503 ERR_PAY_UNAVAILABLE` (Stripe could not open or close a session) |
 | FR / BR | FR-ORDER-01, FR-ORDER-02, FR-ORDER-10, FR-ORDER-15, FR-PAY-01 / BR-ORDER-01, BR-ORDER-03, BR-ORDER-06, BR-ORDER-09, BR-ORDER-12, BR-PAY-14, BR-EXT-01 |
 
 ## API-ORDER-02 - `GET /api/orders/mine`
@@ -43,7 +43,7 @@ Purpose: Define checkout, order listing, fulfillment, cancellation, refund reque
 | Request | none; client confirmation dialog required |
 | Validation | No paid payment; retrieve session status first - if already complete run confirmation handler instead of cancelling (Q-65). Otherwise expire Stripe session, release reservation, mark pending payment row `failed` (Q-71c), timeline entry. |
 | Success | `200 { "status": "cancelled" }` |
-| Errors | `409 ERR_ORDER_PAID`, `403 ERR_ROLE_FORBIDDEN`, `404 ERR_NOT_FOUND` |
+| Errors | `409 ERR_ORDER_PAID`, `409 ERR_INVALID_STATUS` (already cancelled or refunded), `503 ERR_PAY_UNAVAILABLE`, `403 ERR_ROLE_FORBIDDEN`, `404 ERR_NOT_FOUND` |
 | FR / BR | FR-ORDER-07, FR-PAY-11 / BR-ORDER-04, BR-ORDER-07, BR-ORDER-13, BR-ORDER-14, BR-EXT-01 |
 
 ## API-ORDER-05 - `POST /api/orders/:id/mark-shipped`

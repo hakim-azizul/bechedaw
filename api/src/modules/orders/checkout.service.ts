@@ -8,7 +8,7 @@ import { confirmSession } from "../payments/confirm.service.js";
 import { toMinorUnits } from "../payments/money.js";
 import { payments } from "../payments/payments.model.js";
 import { users, type User } from "../users/users.model.js";
-import { cancelOrder, closeSession, failPayment, free } from "./cancel.service.js";
+import { cancelOrder, closeSession, failPayment, free, type Actor } from "./cancel.service.js";
 import { orders, type Order } from "./orders.model.js";
 import { getBlockedUntil } from "./payment-block.js";
 import type { CheckoutInput } from "./orders.validation.js";
@@ -21,19 +21,13 @@ const RESERVE_MS = 10 * 60_000;
 
 const reserved = () =>
   new HttpError(409, "ERR_LISTING_RESERVED", "Another buyer is ordering this listing right now.");
-const busy = () =>
+export const busy = () =>
   new HttpError(409, "ERR_ORDER_NOT_PURCHASABLE", "Your order is being prepared. Try again in a moment.");
 
 // Reserves the listing, creates the order and opens the Stripe payment page for it. Every step is
 // explained in docs/api/payment-flow.md, section 1.
 export async function checkout(buyer: User, { listingId, ...delivery }: CheckoutInput) {
-  const blockedUntil = await getBlockedUntil(buyer._id, listingId);
-  if (blockedUntil) {
-    const minutes = Math.ceil((blockedUntil.getTime() - Date.now()) / 60_000);
-    const message = `You cancelled the payment for this item 3 times. You can order it again in ${minutes} min.`;
-    throw new HttpError(429, "ERR_CHECKOUT_BLOCKED", message);
-  }
-
+  await refuseBlocked(buyer._id, listingId);
   await cancelAbandoned(listingId);
   const open = await orders.findOne({ listingId, status: "pending" });
   if (open?.buyerId.equals(buyer._id)) return resume(open, delivery);
@@ -46,6 +40,36 @@ export async function checkout(buyer: User, { listingId, ...delivery }: Checkout
     await cancelOrder(order, "Payment could not be started");
     throw err;
   }
+}
+
+async function refuseBlocked(buyerId: ObjectId, listingId: ObjectId) {
+  const blockedUntil = await getBlockedUntil(buyerId, listingId);
+  if (!blockedUntil) return;
+  const minutes = Math.ceil((blockedUntil.getTime() - Date.now()) / 60_000);
+  const message = `You cancelled the payment for this item 3 times. You can order it again in ${minutes} min.`;
+  throw new HttpError(429, "ERR_CHECKOUT_BLOCKED", message);
+}
+
+// Gives the buyer a new payment page for an unpaid order, and closes the old one. The item is not
+// reserved any longer than before (docs/api/payment-flow.md, section 4).
+export async function retryPayment(buyer: User, orderId: ObjectId) {
+  let order = await findUnpaid(orderId, buyer);
+  if (order.expiresAt < new Date()) {
+    await cancelStale(order);
+    order = await findUnpaid(orderId, buyer); // answers that it is cancelled, or paid after all
+  }
+  await refuseBlocked(buyer._id, order.listingId);
+  const { checkoutUrl, expiresAt } = await openSession(order, buyer.email, order.expiresAt);
+  return { checkoutUrl, expiresAt };
+}
+
+// The buyer's own order, as long as it can still be paid or cancelled.
+export async function findUnpaid(_id: ObjectId, buyer: User) {
+  const order = await orders.findOne({ _id, buyerId: buyer._id });
+  if (!order) throw new HttpError(404, "ERR_NOT_FOUND", "This order does not exist.");
+  if (order.status === "pending") return order;
+  if (order.paymentStatus === "paid") throw new HttpError(409, "ERR_ORDER_PAID", "This order is already paid.");
+  throw new HttpError(409, "ERR_INVALID_STATUS", `This order is ${order.status}.`);
 }
 
 async function createOrder(buyer: User, listing: Listing, delivery: Delivery, expiresAt: Date) {
@@ -88,7 +112,7 @@ async function createOrder(buyer: User, listing: Listing, delivery: Delivery, ex
 }
 
 // Takes the listing for this buyer in one atomic step: when two buyers come at the same moment, only
-// one update matches. Also extends a reservation that the buyer already has.
+// one update matches.
 async function reserve(_id: ObjectId, buyerId: ObjectId) {
   const now = new Date();
   const expiresAt = new Date(now.getTime() + RESERVE_MS);
@@ -118,14 +142,7 @@ async function reserve(_id: ObjectId, buyerId: ObjectId) {
 // The buyer comes back to an order that is not paid yet. It is never ordered twice (Q-75).
 async function resume(order: Order, delivery: Delivery) {
   const session = order.sessionId ? await stripe.checkout.sessions.retrieve(order.sessionId) : null;
-  if (session?.status === "complete") {
-    const result = await confirmSession(session.id);
-    const message =
-      result?.status === "confirmed"
-        ? "You already paid for this item. Your order is confirmed."
-        : "This order could not be completed, so your payment is refunded.";
-    throw new HttpError(409, "ERR_ORDER_NOT_PURCHASABLE", message);
-  }
+  if (session?.status === "complete") throw await alreadyPaid(session.id);
 
   const { matchedCount } = await orders.updateOne(
     { _id: order._id, status: "pending" },
@@ -137,12 +154,21 @@ async function resume(order: Order, delivery: Delivery) {
   }
 
   // The payment page has expired, but the reservation has not: open a new page for the same order.
-  const { expiresAt } = await reserve(order.listingId, order.buyerId);
   const buyer = await users.findOne({ _id: order.buyerId });
-  return { isNew: false, ...(await openSession(order, buyer!.email, expiresAt)) };
+  return { isNew: false, ...(await openSession(order, buyer!.email, order.expiresAt)) };
 }
 
-// Opens a Stripe payment page and saves it as the order's current one.
+// Handles a payment that arrived in the meantime, and returns the error that tells the buyer about it.
+async function alreadyPaid(sessionId: string) {
+  const result = await confirmSession(sessionId);
+  const message =
+    result?.status === "confirmed"
+      ? "You already paid for this item. Your order is confirmed."
+      : "This order could not be completed, so your payment is refunded.";
+  return new HttpError(409, "ERR_ORDER_PAID", message);
+}
+
+// Opens a Stripe payment page, saves it as the order's current one, and then closes the previous page.
 async function openSession(order: Order, email: string, expiresAt: Date) {
   const session = await stripe.checkout.sessions
     .create({
@@ -180,7 +206,6 @@ async function openSession(order: Order, email: string, expiresAt: Date) {
       );
       if (!matchedCount) throw busy();
 
-      if (order.sessionId) await failPayment(order.sessionId, dbSession);
       await payments.insertOne(
         {
           _id: new ObjectId(),
@@ -204,6 +229,18 @@ async function openSession(order: Order, email: string, expiresAt: Date) {
     await stripe.checkout.sessions.expire(session.id).catch((e) => console.error("Stripe expire failed", e));
     throw err;
   }
+
+  if (order.sessionId) {
+    if ((await closeSession(order.sessionId)) === "complete") {
+      // The buyer paid on the old page at this very moment. That payment counts, and the new page goes.
+      // In this order, because closing the current page of an unpaid order would cancel the order.
+      const paid = await alreadyPaid(order.sessionId);
+      await closeSession(session.id);
+      await failPayment(session.id);
+      throw paid;
+    }
+    await failPayment(order.sessionId);
+  }
   return { orderId: order._id, checkoutUrl: session.url, expiresAt };
 }
 
@@ -215,11 +252,11 @@ export async function cancelAbandoned(listingId: ObjectId) {
 }
 
 // Closes the payment page first, so nobody can pay for an item that is free again.
-export async function cancelStale(order: Order, note = "Not paid in time") {
+export async function cancelStale(order: Order, note = "Not paid in time", by?: Actor) {
   // It was paid after all: then the order is confirmed, or refunded and cancelled.
   if (order.sessionId && (await closeSession(order.sessionId)) === "complete") {
     await confirmSession(order.sessionId);
   } else {
-    await cancelOrder(order, note);
+    await cancelOrder(order, note, by);
   }
 }

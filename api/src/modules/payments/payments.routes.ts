@@ -2,14 +2,24 @@ import { Router } from "express";
 import Stripe from "stripe";
 import { env } from "../../config/env.js";
 import { stripe } from "../../config/stripe.js";
+import { requireRole, requireUser } from "../../middleware/auth.js";
 import { HttpError } from "../../middleware/errors.js";
+import { rateLimit } from "../../middleware/rateLimit.js";
+import { validate } from "../../middleware/validate.js";
+import { retryPayment } from "../orders/checkout.service.js";
 import { confirmSession, handleExpiredSession } from "./confirm.service.js";
-import { callbackSchema } from "./payments.validation.js";
+import { callbackSchema, retrySchema } from "./payments.validation.js";
 import { handleRefundedCharge } from "./refund.service.js";
 
 export const paymentsRoutes = Router();
 
 const invalidSession = () => new HttpError(400, "ERR_INVALID_SESSION", "This payment does not exist.");
+
+paymentsRoutes.post("/retry", requireUser, requireRole("user", "seller"), async (req, res) => {
+  const { orderId } = validate(retrySchema, req.body);
+  await rateLimit("checkout", String(req.user!._id));
+  res.json({ success: true, data: await retryPayment(req.user!, orderId) });
+});
 
 // Stripe sends the buyer's browser here after paying. Public, because nothing in the address is trusted:
 // the payment is checked with Stripe itself.

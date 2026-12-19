@@ -10,9 +10,9 @@ Purpose: Define payment retry, callback, webhook, history, detail, refund execut
 |---|---|
 | Auth | Bearer + DB user, `requireNotBanned`, buyer owner of order |
 | Request | `{ "orderId" }` |
-| Validation | Order `pending` with no paid record. Create the new session first, write the DB, only then expire the old session (Q-72; steps in [payment-flow.md](payment-flow.md) section 4). If reservation held by this buyer and unexpired extend; else re-acquire atomically (stale cancel before reservation). Competing holder => `409` with `ERR_OWN_LISTING`/`ERR_LISTING_RESERVED`/`ERR_LISTING_UNAVAILABLE` (Q-71e). |
+| Validation | Order `pending` with no paid record. Create the new session first, write the DB, only then expire the old session (Q-72; steps in [payment-flow.md](payment-flow.md) section 4). The reservation keeps its deadline (Q-109). |
 | Success | `200 { "checkoutUrl", "expiresAt" }`; `orders.paymentStatus` unchanged (Q-55); `orders.sessionId` updated to new current session |
-| Errors | `409 ERR_LISTING_RESERVED`, `409 ERR_LISTING_UNAVAILABLE`, `409 ERR_OWN_LISTING`, `409 ERR_ORDER_PAID`, `403 ERR_ACCOUNT_BANNED` |
+| Errors | `409 ERR_ORDER_PAID`, `409 ERR_INVALID_STATUS` (cancelled or refunded, also because the time was up), `409 ERR_ORDER_NOT_PURCHASABLE` (a second request at the same moment), `404 ERR_NOT_FOUND` (not the buyer's order), `403 ERR_ACCOUNT_BANNED`, `422 ERR_VALIDATION`, `429 ERR_RATE_LIMIT`, `429 ERR_CHECKOUT_BLOCKED`, `503 ERR_PAY_UNAVAILABLE` |
 | FR / BR | FR-PAY-14, FR-PAY-13, FR-PAY-09, FR-PAY-05 / BR-ORDER-09, BR-ORDER-10, BR-ORDER-14, BR-EXT-01 |
 
 ## API-PAYMENT-02 - `GET /api/payments/callback`

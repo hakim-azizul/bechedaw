@@ -125,6 +125,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-106 | Stripe events of another server | Build / Q-72 | ACCEPTED |
 | Q-107 | Shorter reservation and a limit after cancelled payments | Owner / Q-75 / Q-105 | ACCEPTED |
 | Q-108 | Reservation of at most 10 minutes (amends Q-39/Q-56/Q-62) | Owner / Q-39 / Q-107 | ACCEPTED |
+| Q-109 | Retry does not restart the reservation (amends Q-56/Q-72) | Build / Q-107 / Q-108 | ACCEPTED |
 
 ## Detail
 
@@ -237,6 +238,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-106 | Build, TASK-S-25 | The local and the live server share one Stripe test account, so the live webhook also receives local payments. It has no record of them and would refund them as orphans (Q-72). | (a) A second Stripe account; (b) ignore sessions of another server. | (b) A session is handled only when its `success_url` starts with this server's `API_URL`. | ACCEPTED |
 | Q-107 | Owner | A buyer who cancels on Stripe's page still blocks the item for other buyers for up to 36 minutes, and can do so again and again. | (a) Keep it; (b) a shorter reservation and a limit. | (b) After a cancel the item stays reserved for at most 5 minutes; then the Stripe session is expired and the listing is free (lazily, Q-39; a payment that completes at that moment wins, Q-65). "Try again" reopens the same payment page and does not restart the 5 minutes. Reloading the cancel page does not count as another cancel. The third cancel of the same buyer on the same listing within 30 minutes frees the item at once, and that buyer cannot check it out for 30 minutes. The cancels are counted in `rateLimits`. Steps: `api/payment-flow.md`, section 5. Amends Q-75 and Q-105. | ACCEPTED |
 | Q-108 | Owner | A buyer who closes Stripe's page never cancels, so the item stays reserved for 36 minutes. | (a) Keep it; (b) reserve for at most 10 minutes. | (b) `reservedUntil` and `orders.expiresAt` are 10 minutes after the payment page was opened, and "Continue payment" does not restart them. Stripe's page itself stays open for `CHECKOUT_SESSION_TTL_MIN`, because Stripe allows no less than 30 minutes. A payment after the 10 minutes still counts while nobody closed the page. It is closed lazily, as in Q-107: when someone checks out the listing, when the buyer opens the order, or when the seller edits the price or content or deletes the listing, so nobody pays for an old version. The field `orders.payUntil` of Q-107 is removed. Amends Q-39, Q-56, Q-62 and Q-105. | ACCEPTED |
+| Q-109 | Build, TASK-S-27 | Q-56 and Q-72 let a retry extend the reservation, which would undo the limits of Q-107 and Q-108. | (a) Extend; (b) keep the deadline. | (b) A retry opens a new payment page with the same deadline, and a blocked buyer cannot retry. An order whose time is up is cancelled (Q-39), so a retry answers `409` and the buyer orders again. Amends Q-56 and Q-72. | ACCEPTED |
 
 ## Assumption log
 
@@ -319,6 +321,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 > ASSUMPTION: Q-86 — Vercel limits and Express support are to be verified against official docs at build time.
 > ASSUMPTION: Q-88 — Price-drop alerts fire when a seller lowers a price, so no scheduled job is needed.
 > ASSUMPTION: Q-107 — "Only 5 minutes" is one deadline that "Try again" does not extend, and a blocked buyer loses the reservation at once, because they could not use it any more.
+> ASSUMPTION: Q-109 — The owner's newer limits win over the older retry rule.
 > ASSUMPTION: Q-108 — Seller edits also close an abandoned payment page; otherwise a buyer could pay the old price or be refunded after an edit.
 > ASSUMPTION: Q-91 — The API cannot enforce the image at registration, because the file is uploaded just after the account exists; the form enforces it, so `profileImage` stays nullable in the database.
 
