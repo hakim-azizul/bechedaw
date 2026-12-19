@@ -2,6 +2,7 @@ import { Router } from "express";
 import { requireApprovedSeller, requireRole, requireUser } from "../../middleware/auth.js";
 import { rateLimit } from "../../middleware/rateLimit.js";
 import { parseId, validate } from "../../middleware/validate.js";
+import { getReceipt } from "../payments/history.service.js";
 import { checkout } from "./checkout.service.js";
 import * as service from "./orders.service.js";
 import {
@@ -43,6 +44,10 @@ ordersRoutes.get("/sales", requireUser, requireApprovedSeller, async (req, res) 
 // After /mine and /sales, because ":id" would match those words too.
 ordersRoutes.get("/:id", requireUser, async (req, res) => {
   res.json({ success: true, data: await service.getOrder(parseId(req.params.id), req.user!) });
+});
+
+ordersRoutes.get("/:id/receipt", requireUser, async (req, res) => {
+  res.json({ success: true, data: await getReceipt(parseId(req.params.id), req.user!) });
 });
 
 ordersRoutes.post("/:id/cancel", ...buyerOnly, async (req, res) => {

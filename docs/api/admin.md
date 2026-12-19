@@ -23,8 +23,8 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 | Item | Detail |
 |---|---|
 | Auth | Admin |
-| Request | `?status&method&from&to&page&limit` |
-| Success | `200` paginated payments with transactionId, orderId, buyer, seller, amount, method, status; revenue total |
+| Request | `?status&method&from&to&page&limit`; `from` and `to` as in API-ORDER-10 |
+| Success | `200` paginated payments, same fields as API-PAYMENT-05; `meta.revenue` is the total of the payments from these days that are `paid` (not refunded), whatever the other filters are |
 | Errors | `403` |
 | FR · BR | FR-ADMIN-07, FR-PAY-06 · BR-DATA-02 |
 

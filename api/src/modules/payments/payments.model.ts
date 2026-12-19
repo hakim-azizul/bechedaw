@@ -1,6 +1,9 @@
 import type { ObjectId } from "mongodb";
 import { db } from "../../config/mongo.js";
 
+// Values are defined in docs/domain/state-machines.md.
+export const ATTEMPT_STATUSES = ["pending", "paid", "failed", "refunded"] as const;
+
 // Fields are defined in docs/database/collections/payments.md. One document per payment attempt.
 export type Payment = {
   _id: ObjectId;
@@ -8,7 +11,7 @@ export type Payment = {
   transactionId: string; // the id of the Stripe Checkout Session
   amount: number;
   method: "stripe";
-  status: "pending" | "paid" | "failed" | "refunded";
+  status: (typeof ATTEMPT_STATUSES)[number];
   gatewayResponse: { paymentIntentId: string | null };
   refundError: string | null;
   refundAttempts: number;

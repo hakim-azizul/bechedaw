@@ -8,7 +8,8 @@ import { rateLimit } from "../../middleware/rateLimit.js";
 import { parseId, validate } from "../../middleware/validate.js";
 import { retryPayment } from "../orders/checkout.service.js";
 import { confirmSession, handleExpiredSession } from "./confirm.service.js";
-import { callbackSchema, retrySchema } from "./payments.validation.js";
+import { listHistory } from "./history.service.js";
+import { callbackSchema, historySchema, retrySchema } from "./payments.validation.js";
 import { handleRefundedCharge, retryRefund } from "./refund.service.js";
 
 export const paymentsRoutes = Router();
@@ -19,6 +20,11 @@ paymentsRoutes.post("/retry", requireUser, requireRole("user", "seller"), async 
   const { orderId } = validate(retrySchema, req.body);
   await rateLimit("checkout", String(req.user!._id));
   res.json({ success: true, data: await retryPayment(req.user!, orderId) });
+});
+
+paymentsRoutes.get("/history", requireUser, async (req, res) => {
+  const query = validate(historySchema, req.query);
+  res.json({ success: true, ...(await listHistory(req.user!, query)) });
 });
 
 paymentsRoutes.post("/:id/refund/retry", requireUser, requireRole("admin"), async (req, res) => {

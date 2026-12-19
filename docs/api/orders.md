@@ -95,8 +95,8 @@ Purpose: Define checkout, order listing, fulfillment, cancellation, refund reque
 |---|---|
 | Auth | Buyer owner or Admin |
 | Request | `:id`; `paymentStatus=paid` required |
-| Success | `200` receipt payload (PDF variant optional OPT-03) |
-| Errors | `409 ERR_NOT_PAID`, `403 ERR_ROLE_FORBIDDEN`, `404 ERR_NOT_FOUND` |
+| Success | `200 { "orderId", "transactionId", "method", "amount", "currency", "paidAt", "title", "sellerName", "buyerContact", "shippingAddress" }` (PDF variant optional OPT-03) |
+| Errors | `409 ERR_NOT_PAID` (also after a refund), `404 ERR_NOT_FOUND` (also for the seller) |
 | FR / BR | FR-ORDER-09 / BR-DATA-02, BR-SEC-04 |
 
 ## API-ORDER-12 - `POST /api/orders/:id/leave-payment`

@@ -16,11 +16,11 @@ const notFound = () => new HttpError(404, "ERR_NOT_FOUND", "This order does not 
 
 // A seller only sees orders that were really paid, so the address and phone number of someone who
 // never paid stay private (BR-ORDER-15).
-const salesOf = (seller: User) =>
+export const salesOf = (seller: User) =>
   ({ sellerId: seller._id, paymentStatus: { $in: ["paid", "refunded"] } }) satisfies Filter<Order>;
 
 // Which orders someone may open. Any other order is simply not found (BR-SEC-04).
-const visibleTo = (user: User): Filter<Order> =>
+export const visibleTo = (user: User): Filter<Order> =>
   user.role === "admin" ? {} : { $or: [{ buyerId: user._id }, salesOf(user)] };
 
 export function listPurchases(buyer: User, { status, ...page }: OrderListInput) {
@@ -33,14 +33,13 @@ export function listSales(seller: User, { status, ...page }: OrderListInput) {
 
 // For admins. `q` is an order id, or a part of the name or email of the buyer or seller.
 export async function searchOrders({ status, paymentStatus, from, to, sellerId, buyerId, q, ...page }: AdminOrdersInput) {
-  const createdAt = { ...(from && { $gte: startOfDay(from) }), ...(to && { $lt: startOfDay(to, 1) }) };
   return findPage(
     {
       ...(status && { status }),
       ...(paymentStatus && { paymentStatus }),
       ...(sellerId && { sellerId }),
       ...(buyerId && { buyerId }),
-      ...((from || to) && { createdAt }),
+      ...createdBetween(from, to),
       ...(q && (await matches(q))),
     },
     page,
@@ -56,19 +55,27 @@ async function matches(q: string): Promise<Filter<Order>> {
   return { $or: [{ buyerId: { $in: ids } }, { sellerId: { $in: ids } }] };
 }
 
+// Filter for a range of days such as 2026-12-21. Both days are included, and both are optional.
+export function createdBetween(from?: string, to?: string) {
+  if (!from && !to) return {};
+  return { createdAt: { ...(from && { $gte: startOfDay(from) }), ...(to && { $lt: startOfDay(to, 1) }) } };
+}
+
 // Midnight in Bangladesh, the time zone in which the website shows every date.
 function startOfDay(date: string, plusDays = 0) {
   const start = new Date(`${date}T00:00:00+06:00`);
   return new Date(start.getTime() + plusDays * 24 * 60 * 60_000);
 }
 
+// Pipeline steps that add the name of the user whose id is in `localField`.
+export const withPerson = (localField: string, as: string) => [
+  { $lookup: { from: "users", localField, foreignField: "_id", as, pipeline: [{ $project: { name: 1 } }] } },
+  { $set: { [as]: { $first: `$${as}` } } },
+];
+
 // One page of orders, newest first, with the names of both sides. The id of the Stripe session stays
 // on the server, and the timeline is only part of the order details.
 async function findPage(filter: Filter<Order>, { page, limit }: Page) {
-  const person = (localField: string, as: string) => [
-    { $lookup: { from: "users", localField, foreignField: "_id", as, pipeline: [{ $project: { name: 1 } }] } },
-    { $set: { [as]: { $first: `$${as}` } } },
-  ];
   const [data, total] = await Promise.all([
     orders
       .aggregate([
@@ -76,8 +83,8 @@ async function findPage(filter: Filter<Order>, { page, limit }: Page) {
         { $sort: { createdAt: -1, _id: -1 } },
         { $skip: (page - 1) * limit },
         { $limit: limit },
-        ...person("buyerId", "buyer"),
-        ...person("sellerId", "seller"),
+        ...withPerson("buyerId", "buyer"),
+        ...withPerson("sellerId", "seller"),
         { $unset: ["sessionId", "isPaying", "timeline", "buyerId", "sellerId", "refundRequest.refundError"] },
       ])
       .toArray(),

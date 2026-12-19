@@ -56,8 +56,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 36 | TASK-C-25 | Dec 21 | DONE | Payments tab, receipt, refund and cancel come with TASK-C-27, "Leave a Review" with TASK-C-28. Approved sellers see the list at `/dashboard/seller/purchases` from TASK-C-26 |
 | 37 | TASK-C-26 | Dec 21 | DONE | The payments tabs come with TASK-C-27 |
 | 38 | TASK-S-27 | Dec 21 | DONE | The buttons come with TASK-C-27. The ban cleanup comes with the ban itself (TASK-S-32) |
-| 39 | TASK-S-28 | Dec 21 | REVIEW | The buttons come with TASK-C-27, the needs-attention list on the admin page with the admin transactions page |
-| 40 | TASK-S-29 | Dec 21 | TODO | |
+| 39 | TASK-S-28 | Dec 21 | DONE | The buttons come with TASK-C-27, the needs-attention list on the admin page with the admin transactions page |
+| 40 | TASK-S-29 | Dec 21 | REVIEW | The payment tabs and the receipt button come with TASK-C-27 |
 | 41 | TASK-C-27 | Dec 21 | TODO | |
 | 42 | TASK-S-30 | Dec 21 | TODO | |
 | 43 | TASK-S-31 | Dec 21 | TODO | |
