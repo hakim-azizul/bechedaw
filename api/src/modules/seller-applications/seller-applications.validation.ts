@@ -23,7 +23,7 @@ export const applySchema = z.strictObject({
 export const attachDocumentSchema = z.strictObject({ publicId: z.string() });
 
 // Validates a rejection: the admin must give a reason, because the applicant or
-// seller reads it. Also used for listings.
+// seller reads it. Also used for listings, and for bans, where only admins read it.
 export const rejectSchema = z.strictObject({
   reason: z.string().trim().min(1, "Give a reason.").max(300, "Use at most 300 characters."),
 });

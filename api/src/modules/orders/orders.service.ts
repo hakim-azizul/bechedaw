@@ -168,26 +168,41 @@ export async function cancelMyOrder(_id: ObjectId, buyer: User) {
   return { status: "cancelled" };
 }
 
-// An admin took the listing offline, so its unpaid order cannot go on (Q-51). Returns how many orders were
-// cancelled. When Stripe fails, the order stays, and a payment for it would be refunded (BR-ORDER-07).
-export async function cancelOrdersOf(listingId: ObjectId, admin: User) {
-  const order = await orders.findOne({ listingId, status: "pending" });
-  if (!order) return 0;
-  const by: Actor = { byRole: "admin", byUserId: admin._id };
-  const isCancelled = await cancelUnpaid(order, "The listing was removed", by).catch((err) => {
-    console.error("Order of a removed listing not cancelled", String(order._id), err);
-    return false;
-  });
-  if (!isCancelled) return 0;
+// An admin took a listing offline or banned its seller, so the unpaid orders cannot go on (Q-51). The
+// buyers are told. Returns how many orders were cancelled.
+export async function cancelOrdersOf(filter: { listingId: ObjectId } | { sellerId: ObjectId }, admin: User) {
+  const cancelled = await cancelPending(filter, "The listing was removed", admin);
+  for (const order of cancelled) {
+    await notify({
+      userId: order.buyerId,
+      type: "order_status",
+      title: "Order cancelled",
+      message: `"${order.snapshot.title}" was removed from the site. You have not been charged.`,
+      relatedId: order._id,
+    });
+  }
+  return cancelled.length;
+}
 
-  await notify({
-    userId: order.buyerId,
-    type: "order_status",
-    title: "Order cancelled",
-    message: `"${order.snapshot.title}" was removed from the site. You have not been charged.`,
-    relatedId: order._id,
-  });
-  return 1;
+// The unpaid orders of a buyer who gets banned (Q-70).
+export function cancelPurchasesOf(buyerId: ObjectId, admin: User) {
+  return cancelPending({ buyerId }, "Cancelled by an admin", admin);
+}
+
+// Returns the orders that were cancelled. When Stripe fails, the order stays, and a payment for it would
+// be refunded (BR-ORDER-07).
+async function cancelPending(filter: Filter<Order>, note: string, admin: User) {
+  const pending = await orders.find({ ...filter, status: "pending" }).toArray();
+  const by: Actor = { byRole: "admin", byUserId: admin._id };
+  const results = await Promise.all(
+    pending.map((order) =>
+      cancelUnpaid(order, note, by).catch((err) => {
+        console.error("Order not cancelled by admin", String(order._id), err);
+        return false;
+      }),
+    ),
+  );
+  return pending.filter((_order, index) => results[index]);
 }
 
 // Returns false when the order was paid, or got a new payment page, at this very moment.

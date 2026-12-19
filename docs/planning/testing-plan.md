@@ -57,7 +57,10 @@ Call the API directly where the UI hides the action. Error codes: [../api/conven
 | 24 | Every private page is hard-refreshed in production, per role | Page reloads; never the login page | NFR-REL-02 |
 | 25 | Buyer cancels on Stripe's page 3 times for one listing within 30 minutes | Item is free for others; this buyer gets a clear message for 30 minutes | BR-ORDER-16 |
 
-The wishlist and notification endpoints also have a script for the local API: `api/tests/wishlist-notifications.mjs`. How to run it is explained at its top.
+Some endpoints also have a script for the local API. How to run it is explained at its top.
+
+- `api/tests/wishlist-notifications.mjs`: wishlist and notifications
+- `api/tests/user-management.mjs`: user list, ban and unban
 
 ## Final run (Dec 23)
 

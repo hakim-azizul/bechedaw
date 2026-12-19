@@ -31,7 +31,7 @@ Purpose: Define user profile, admin user management, ban/unban, and promotion en
 |---|---|
 | Auth | Bearer + DB user, `requireRole(admin)` |
 | Request | `?q=<name\|email>&page&limit` — escaped case-insensitive contains regex |
-| Success | `200` paginated user summaries |
+| Success | `200` paginated `role=user` accounts, newest first (sellers: API-ADMIN-02): `{ "_id", "name", "email", "profileImage", "phone", "address", "role", "sellerStatus", "isBanned", "banReason", "bannedAt", "createdAt" }` |
 | Errors | `403 ERR_ROLE_FORBIDDEN` |
 | FR · BR | FR-ADMIN-02 |
 
@@ -41,7 +41,7 @@ Purpose: Define user profile, admin user management, ban/unban, and promotion en
 |---|---|
 | Auth | Admin |
 | Request | `:id` (ObjectId) |
-| Success | `200 { "user", "orders": [...] }` |
+| Success | `200 { "user", "orders": [...] }`; any role, `user` as in API-USER-03; `orders` are the newest 50 that this user placed, same fields as API-ORDER-02 |
 | Errors | `404 ERR_NOT_FOUND`, `403` |
 | FR · BR | FR-ADMIN-02 |
 
@@ -50,10 +50,10 @@ Purpose: Define user profile, admin user management, ban/unban, and promotion en
 | Item | Detail |
 |---|---|
 | Auth | Admin |
-| Request | `{ "reason": string }` |
+| Request | `{ "reason": string }`, 1-300 characters, shown only to admins |
 | Validation | Target `role != admin` and not self (Q-48); seller's reserved listings get pending orders cancelled, sessions expired, holds released (Q-51) |
-| Success | `200 { "isBanned": true, "banReason", "bannedAt" }`; `sellerIsBanned` synced (Phase 2 req 1) |
-| Errors | `403 ERR_ADMIN_PROTECTED`, `404` |
+| Success | `200 { "isBanned": true, "banReason", "bannedAt" }`; `sellerIsBanned` synced (Phase 2 req 1). The buyers of a banned seller's cancelled orders get an `order_status` notification. The user is banned even when Stripe fails; banning again repeats the cleanup |
+| Errors | `403 ERR_ADMIN_PROTECTED`, `404`, `422` (no reason) |
 | FR · BR | FR-ADMIN-02, FR-ADMIN-03, FR-ADMIN-10, FR-ADMIN-11, FR-ADMIN-13, FR-SELLER-07 · BR-ADMIN-01, BR-ADMIN-03, BR-LIST-09 |
 
 ## API-USER-06 — `POST /api/users/:id/unban`
@@ -62,7 +62,7 @@ Purpose: Define user profile, admin user management, ban/unban, and promotion en
 |---|---|
 | Auth | Admin |
 | Request | none; `role != admin` |
-| Success | `200 { "isBanned": false }`; sync `sellerIsBanned` |
+| Success | `200 { "isBanned": false }`; sync `sellerIsBanned`; clears `banReason` and `bannedAt` |
 | Errors | `403 ERR_ADMIN_PROTECTED`, `404` |
 | FR · BR | FR-ADMIN-02, FR-ADMIN-03, FR-ADMIN-13 · BR-ADMIN-01 |
 

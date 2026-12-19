@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { pageFields } from "../../middleware/pagination.js";
 
 // Optional text: an empty value clears the field, so it is stored as null.
 const clearable = (max: number) =>
@@ -21,4 +22,11 @@ export const updateProfileSchema = z
   })
   .partial();
 
+// Validates the query of GET /api/users for admins: an optional part of a name or email, plus page and limit.
+export const usersSchema = z.strictObject({
+  q: z.string().trim().max(100).optional(),
+  ...pageFields,
+});
+
+export type UsersInput = z.infer<typeof usersSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;

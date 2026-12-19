@@ -62,8 +62,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 42 | TASK-S-30 | Dec 21 | DONE | Orders now also tell whether they are reviewed (`isReviewed`), for the review button of TASK-C-28. Extra commit: a removed review stays in the database, so the order cannot be reviewed again (Q-111) |
 | 43 | TASK-S-31 | Dec 21 | DONE | The details of a listing now also tell whether the viewer saved it (`isWishlisted`), for the wishlist button of TASK-C-29. Extra commit: deleted listings leave every wishlist, and the count equals what the page shows (Q-112) |
 | 44 | TASK-C-28 | Dec 21 | DONE | The listing page shows the newest 6 reviews of the seller, without pages: a new page load would count as a view |
-| 45 | TASK-C-29 | Dec 21 | REVIEW | The bell shows the newest 20 notifications. The unread number is loaded again on every page, not live |
-| 46 | TASK-S-32 | Dec 22 | TODO | |
+| 45 | TASK-C-29 | Dec 21 | DONE | The bell shows the newest 20 notifications. The unread number is loaded again on every page, not live |
+| 46 | TASK-S-32 | Dec 22 | REVIEW | The buttons come with TASK-C-30 |
 | 47 | TASK-C-30 | Dec 22 | TODO | |
 | 48 | TASK-C-31 | Dec 22 | TODO | |
 | 49 | TASK-S-33 | Dec 22 | TODO | |
@@ -85,7 +85,7 @@ Checklist: [testing-plan.md](testing-plan.md).
 | Dec 18 | Passed, one known exception | Home page logs eight 404s: preloaded links to pages not built yet. Fixed today: API stuck after a failed first database connection. Login and refresh were proven live earlier the same day; the API has not changed since |
 | Dec 19 | Passed, one known exception | Found and fixed: the live site had no colors, because Vercel's build cache brought back an old `globals.css`. That cache is now off in `web/next.config.ts`. Known: links to `/listings`, `/become-seller` and `/categories/[slug]` give 404 until tasks 25 and 29 |
 | Dec 20 | Passed | Run on Dec 19, ahead of plan. Guest pages by script; the owner checked that admin, buyer and seller stay logged in. Once, the cards of `/listings?page=3` were not there 2 seconds after a refresh; three more tries showed them in about 1 second, so probably a slow first load. A listing's details page was not opened by the script, because that counts a view |
-| Dec 21 | Not run | |
+| Dec 21 | Passed | Run on Dec 19, ahead of plan. Guest pages by script, each opened and refreshed: no errors, and private pages lead to login. The owner checked wishlist add and remove, the bell and its links, and that all three accounts stay logged in after a refresh. Payments, refunds and reviews were not repeated in this run. The script did not open a listing, because that counts a view |
 | Dec 22 | Not run | |
 | Dec 23 | Not run | |
 

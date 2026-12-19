@@ -287,7 +287,7 @@ export async function removeListing(_id: ObjectId, admin: User, reason: string) 
     reservedBy: null,
     reservedUntil: null,
   });
-  return { ...result, cancelledOrders: await cancelOrdersOf(_id, admin) };
+  return { ...result, cancelledOrders: await cancelOrdersOf({ listingId: _id }, admin) };
 }
 
 // Saves the decision of an admin and tells the seller, both or neither. Only works when the listing

@@ -12,6 +12,11 @@ Building, since 2026-12-18. Work through `docs/planning/task-breakdown.md` in co
 - Before giving any commit command: `npm run typecheck` in `api/` and `npm run build` in `web/` must both pass.
 - Read the docs linked to a task before coding it.
 
+## Live URLs
+- Website: https://bechedaw-kappa.vercel.app
+- API: https://bechedawserver.vercel.app
+- Never test against any other domain. `bechedaw.com` belongs to someone else.
+
 ## Read order
 1. `docs/README.md`
 2. `docs/planning/open-questions-and-assumptions.md` (every ACCEPTED Q-ID is binding)
