@@ -55,6 +55,7 @@ Call the API directly where the UI hides the action. Error codes: [../api/conven
 | 22 | Assistant is asked for a product that does not exist | Says none was found; invents nothing | FR-AI-04 |
 | 23 | Assistant is called repeatedly as a guest | `429` and a friendly message | NFR-SEC-10 |
 | 24 | Every private page is hard-refreshed in production, per role | Page reloads; never the login page | NFR-REL-02 |
+| 25 | Buyer cancels on Stripe's page 3 times for one listing within 30 minutes | Item is free for others; this buyer gets a clear message for 30 minutes | BR-ORDER-16 |
 
 ## Final run (Dec 23)
 

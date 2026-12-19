@@ -52,7 +52,7 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 32 | TASK-S-24 | Dec 21 | DONE | |
 | 33 | TASK-S-25 | Dec 21 | DONE | Live webhook checked with a signed event |
 | 34 | TASK-S-26 | Dec 21 | DONE | |
-| 35 | TASK-C-24 | Dec 21 | REVIEW | "Cancel order" on the cancel page comes with TASK-C-27; "View order" opens the page of TASK-C-25 |
+| 35 | TASK-C-24 | Dec 21 | DONE | Extra commit for Q-107 (shorter reservation and limit after cancelled payments). "Cancel order" on the cancel page comes with TASK-C-27; "View order" opens the page of TASK-C-25 |
 | 36 | TASK-C-25 | Dec 21 | TODO | |
 | 37 | TASK-C-26 | Dec 21 | TODO | |
 | 38 | TASK-S-27 | Dec 21 | TODO | |

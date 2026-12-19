@@ -18,7 +18,7 @@ Purpose: Define loading, empty, error, and success states for key pages.
 | Listing detail | Image/content skeleton | Not found page | Retry/return home | Listing renders |
 | Checkout | Form skeleton / button loading | Listing unavailable message | Show API error code-friendly message | Redirect to Stripe |
 | Payment callback/result | "Verifying payment..." spinner | - | Generic/login prompt for guest/non-owner; for owner show real fetched status (Q-82c) | Owner sees real status from order-detail API; if pending poll every 3s up to 30s then show "we will notify you when your payment is confirmed" |
-| Payment cancel page | - | - | - | "Payment cancelled" + Retry payment / Cancel order actions (Q-75) |
+| Payment cancel page | - | - | - | "Payment cancelled" + Retry payment / Cancel order actions (Q-75); after the third cancel only the minutes until the next order (Q-107) |
 | Orders tables | Table skeleton | "No orders yet" | Retry | Rows render |
 | Wishlist | Card/list skeleton | "Wishlist is empty" + browse CTA | Retry | Items render |
 | Seller listings | Table skeleton | "No listings yet" + create CTA | Retry | Rows render |

@@ -123,6 +123,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-104 | Lowest listing price | Build / Q-32 | ACCEPTED |
 | Q-105 | Payment cancel page: time left and Try again | Owner / Q-75 | ACCEPTED |
 | Q-106 | Stripe events of another server | Build / Q-72 | ACCEPTED |
+| Q-107 | Shorter reservation and a limit after cancelled payments | Owner / Q-75 / Q-105 | ACCEPTED |
 
 ## Detail
 
@@ -233,6 +234,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-104 | Build, BDT check | Listings may cost anything above 0, but Stripe refuses a payment below about 0.50 USD: 60 BDT failed and 65 BDT worked. | (a) Keep it; the checkout of such a listing fails; (b) a minimum listing price of 100 BDT, which leaves room for exchange rate changes. | (b) The API refuses a lower price with `422`. | ACCEPTED |
 | Q-105 | Owner | What does a buyer see after going back from Stripe's page? | (a) A message only; (b) the time left and a way back to the payment. | (b) `/payment/cancel` says that the payment was cancelled, shows how long the listing is still reserved, and offers "Try again", which calls API-ORDER-01 with the order's own address and contact, so the same Stripe page opens. The time shown ends when the payment page closes, 5 minutes before `orders.expiresAt`, because `checkout.session.expired` frees the listing then. The address comes from `CLIENT_ORIGIN`; no new variable. | ACCEPTED |
 | Q-106 | Build, TASK-S-25 | The local and the live server share one Stripe test account, so the live webhook also receives local payments. It has no record of them and would refund them as orphans (Q-72). | (a) A second Stripe account; (b) ignore sessions of another server. | (b) A session is handled only when its `success_url` starts with this server's `API_URL`. | ACCEPTED |
+| Q-107 | Owner | A buyer who cancels on Stripe's page still blocks the item for other buyers for up to 36 minutes, and can do so again and again. | (a) Keep it; (b) a shorter reservation and a limit. | (b) After a cancel the item stays reserved for at most 5 minutes; then the Stripe session is expired and the listing is free (lazily, Q-39; a payment that completes at that moment wins, Q-65). "Try again" reopens the same payment page and does not restart the 5 minutes. Reloading the cancel page does not count as another cancel. The third cancel of the same buyer on the same listing within 30 minutes frees the item at once, and that buyer cannot check it out for 30 minutes. The cancels are counted in `rateLimits`. Steps: `api/payment-flow.md`, section 5. Amends Q-75 and Q-105. | ACCEPTED |
 
 ## Assumption log
 
@@ -314,6 +316,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 > ASSUMPTION: Q-85 — Guest access lets visitors and graders try the assistant; rate limiting protects the quota.
 > ASSUMPTION: Q-86 — Vercel limits and Express support are to be verified against official docs at build time.
 > ASSUMPTION: Q-88 — Price-drop alerts fire when a seller lowers a price, so no scheduled job is needed.
+> ASSUMPTION: Q-107 — "Only 5 minutes" is one deadline that "Try again" does not extend, and a blocked buyer loses the reservation at once, because they could not use it any more.
 > ASSUMPTION: Q-91 — The API cannot enforce the image at registration, because the file is uploaded just after the account exists; the form enforces it, so `profileImage` stays nullable in the database.
 
 ## Phase 2 requirements

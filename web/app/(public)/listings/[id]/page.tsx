@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { formatDate, formatPrice } from "@/lib/format";
 import { getListing, type ListingDetails } from "@/lib/listing-details";
 import { CONDITIONS } from "@/lib/listings";
-import { getOpenOrder } from "@/lib/orders";
+import { blockedText, getOpenOrder } from "@/lib/orders";
 import { getSession } from "@/lib/session";
 
 type Props = PageProps<"/listings/[id]">;
@@ -90,6 +90,17 @@ async function BuyNow({ listing }: { listing: ListingDetails }) {
   if (session?.role === "admin") return null;
   if (session?.user.id === listing.seller._id) {
     return <p className="text-sm text-muted-foreground">This is your own listing.</p>;
+  }
+  if (listing.blockedUntil) {
+    return (
+      <div className="space-y-2">
+        <Button size="lg" className="w-full" disabled>
+          <ClockIcon />
+          Buy Now
+        </Button>
+        <p className="text-sm text-muted-foreground">{blockedText(listing.blockedUntil)}</p>
+      </div>
+    );
   }
   if (listing.isReserved) {
     // The buyer who reserved it can go on paying.

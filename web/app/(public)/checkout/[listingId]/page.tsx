@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatPrice } from "@/lib/format";
 import { getListing } from "@/lib/listing-details";
-import { getOpenOrder } from "@/lib/orders";
+import { blockedText, getOpenOrder } from "@/lib/orders";
 import { loginPath } from "@/lib/redirects";
 import { apiGet } from "@/lib/server-api";
 import { getSession } from "@/lib/session";
@@ -37,6 +37,15 @@ export default async function CheckoutPage({ params }: PageProps<"/checkout/[lis
         icon={<PackageXIcon aria-hidden />}
         title="No longer available"
         text={`"${listing.title}" has already been sold.`}
+      />
+    );
+  }
+  if (listing.blockedUntil) {
+    return (
+      <Unavailable
+        icon={<ClockIcon aria-hidden />}
+        title="You cannot order this yet"
+        text={blockedText(listing.blockedUntil)}
       />
     );
   }

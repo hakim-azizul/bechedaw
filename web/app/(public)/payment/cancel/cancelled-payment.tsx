@@ -18,7 +18,7 @@ export function CancelledPayment({ order, seconds }: { order: Order; seconds: nu
   useEffect(() => {
     const end = Date.now() + seconds * 1000;
     const timer = setInterval(() => {
-      const rest = Math.max(0, Math.round((end - Date.now()) / 1000));
+      const rest = Math.max(0, Math.ceil((end - Date.now()) / 1000));
       setLeft(rest);
       if (rest > 0) return;
       clearInterval(timer);

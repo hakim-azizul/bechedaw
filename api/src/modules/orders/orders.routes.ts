@@ -38,6 +38,10 @@ ordersRoutes.get("/:id", requireUser, async (req, res) => {
   res.json({ success: true, data: await service.getOrder(parseId(req.params.id), req.user!) });
 });
 
+ordersRoutes.post("/:id/leave-payment", ...buyerOnly, async (req, res) => {
+  res.json({ success: true, data: await service.leavePayment(parseId(req.params.id), req.user!) });
+});
+
 ordersRoutes.post("/:id/mark-shipped", requireUser, requireRole("seller"), async (req, res) => {
   res.json({ success: true, data: await service.markShipped(parseId(req.params.id), req.user!) });
 });

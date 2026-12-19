@@ -4,15 +4,16 @@ import Link from "next/link";
 import { MessagePage } from "@/components/layout/message-page";
 import { PaymentLogin } from "@/components/payment-login";
 import { Button } from "@/components/ui/button";
-import { getPaidOrder, secondsToPay } from "@/lib/orders";
+import { blockedText, getPaidOrder, secondsToPay } from "@/lib/orders";
 import { CancelledPayment } from "./cancelled-payment";
 
 export const metadata: Metadata = { title: "Payment cancelled" };
 
-// Where Stripe's back link leads. Opening it changes nothing: the order stays open (Q-105).
+// Where Stripe's back link leads. The item stays reserved for a short time, so the buyer can try again
+// (Q-105, Q-107).
 export default async function PaymentCancelPage({ searchParams }: PageProps<"/payment/cancel">) {
   const { orderId } = await searchParams;
-  const order = await getPaidOrder(orderId);
+  const order = await getPaidOrder(orderId, true);
   if (!order) {
     return <PaymentLogin title="Payment cancelled" path={`/payment/cancel?orderId=${encodeURIComponent(String(orderId))}`} />;
   }
@@ -38,7 +39,7 @@ export default async function PaymentCancelPage({ searchParams }: PageProps<"/pa
     <MessagePage
       icon={<CircleXIcon aria-hidden />}
       title="Payment cancelled"
-      text={`"${title}" is no longer reserved for you, and you have not been charged.`}
+      text={`"${title}" is no longer reserved for you, and you have not been charged.${order.blockedUntil ? ` ${blockedText(order.blockedUntil)}` : ""}`}
     >
       {order.isListingVisible && (
         <Button asChild variant="outline">

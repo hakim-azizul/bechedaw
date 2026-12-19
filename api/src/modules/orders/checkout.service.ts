@@ -10,6 +10,7 @@ import { payments } from "../payments/payments.model.js";
 import { users, type User } from "../users/users.model.js";
 import { cancelOrder, closeSession, failPayment, free } from "./cancel.service.js";
 import { orders, type Order } from "./orders.model.js";
+import { getBlockedUntil } from "./payment-block.js";
 import type { CheckoutInput } from "./orders.validation.js";
 
 type Delivery = Omit<CheckoutInput, "listingId">;
@@ -22,6 +23,13 @@ const busy = () =>
 // Reserves the listing, creates the order and opens the Stripe payment page for it. Every step is
 // explained in docs/api/payment-flow.md, section 1.
 export async function checkout(buyer: User, { listingId, ...delivery }: CheckoutInput) {
+  const blockedUntil = await getBlockedUntil(buyer._id, listingId);
+  if (blockedUntil) {
+    const minutes = Math.ceil((blockedUntil.getTime() - Date.now()) / 60_000);
+    const message = `You cancelled the payment for this item 3 times. You can order it again in ${minutes} min.`;
+    throw new HttpError(429, "ERR_CHECKOUT_BLOCKED", message);
+  }
+
   const open = await orders.findOne({ listingId, status: "pending" });
   if (open && open.expiresAt < new Date()) await cancelStale(open);
   else if (open?.buyerId.equals(buyer._id)) return resume(open, delivery);
@@ -117,7 +125,11 @@ async function resume(order: Order, delivery: Delivery) {
     throw new HttpError(409, "ERR_ORDER_NOT_PURCHASABLE", message);
   }
 
-  await orders.updateOne({ _id: order._id, status: "pending" }, { $set: { ...delivery, updatedAt: new Date() } });
+  const { matchedCount } = await orders.updateOne(
+    { _id: order._id, status: "pending" },
+    { $set: { ...delivery, isPaying: true, updatedAt: new Date() } },
+  );
+  if (!matchedCount) throw busy();
   if (session?.status === "open") {
     return { isNew: false, orderId: order._id, checkoutUrl: session.url, expiresAt: order.expiresAt };
   }
@@ -161,7 +173,7 @@ async function openSession(order: Order, email: string, sessionExpiry: Date, exp
       // Matches only while nobody else has opened a page for this order in the meantime.
       const { matchedCount } = await orders.updateOne(
         { _id: order._id, status: "pending", sessionId: order.sessionId ?? { $exists: false } },
-        { $set: { sessionId: session.id, expiresAt, updatedAt: new Date() } },
+        { $set: { sessionId: session.id, payUntil: sessionExpiry, isPaying: true, expiresAt, updatedAt: new Date() } },
         { session: dbSession },
       );
       if (!matchedCount) throw busy();
@@ -194,11 +206,11 @@ async function openSession(order: Order, email: string, sessionExpiry: Date, exp
 }
 
 // There is no timer: an abandoned order is cancelled when the next buyer comes (Q-39).
-export async function cancelStale(order: Order) {
+export async function cancelStale(order: Order, note = "Not paid in time") {
   // It was paid after all: then the order is confirmed, or refunded and cancelled.
   if (order.sessionId && (await closeSession(order.sessionId)) === "complete") {
     await confirmSession(order.sessionId);
   } else {
-    await cancelOrder(order, "Not paid in time");
+    await cancelOrder(order, note);
   }
 }

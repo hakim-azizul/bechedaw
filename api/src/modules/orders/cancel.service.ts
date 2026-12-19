@@ -1,6 +1,7 @@
 import type { ClientSession } from "mongodb";
 import { inTransaction } from "../../config/mongo.js";
 import { stripe } from "../../config/stripe.js";
+import { HttpError } from "../../middleware/errors.js";
 import { listings } from "../listings/listings.model.js";
 import { payments } from "../payments/payments.model.js";
 import { orders, type Order } from "./orders.model.js";
@@ -13,6 +14,8 @@ export async function closeSession(id: string) {
   let session = await sessions.retrieve(id);
   // expire() fails when the buyer pays at this very moment, so then the new status is read.
   if (session.status === "open") session = await sessions.expire(id).catch(() => sessions.retrieve(id));
+  // Still open means that Stripe failed. The item must not go to someone else while it can be paid.
+  if (session.status === "open") throw new HttpError(503, "ERR_PAY_UNAVAILABLE", "Please try again in a moment.");
   return session.status;
 }
 

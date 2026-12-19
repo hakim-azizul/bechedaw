@@ -48,6 +48,8 @@ Requests per fixed 15-minute window. Each bucket is added by the task that build
 | `ai-user` | user | 30 | API-AI-01, API-AI-02 |
 | `ai-guest` | client IP | 20 | API-AI-01, API-AI-02 |
 
+The same collection counts cancelled payments per buyer and listing (Q-107): `_id` (`payment-cancel:buyerId:listingId`), `cancelledAt` (dates of the last 30 minutes), `expiresAt` (30 minutes after the latest one). Three dates mean that the buyer is blocked until `expiresAt`.
+
 Counter document: `_id` (`bucket:key:windowStart`), `count`, `expiresAt` (TTL index, so MongoDB deletes old counters).
 
 ## PUBLIC ROUTES (skip required `verifyJwt`; may use `optionalAuth` per Q-82a)

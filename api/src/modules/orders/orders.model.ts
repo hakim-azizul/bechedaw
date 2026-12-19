@@ -21,6 +21,8 @@ export type Order = {
   snapshot: { title: string; price: number; image: string; sellerName: string };
   timeline: TimelineEntry[];
   sessionId?: string; // the current Stripe session; missing until there is one, never null
+  payUntil?: Date; // how long the buyer can pay; missing until there is a Stripe session
+  isPaying?: boolean; // true while the buyer is on Stripe's page; not returned by the API
   expiresAt: Date;
   deliveredBy: "buyer" | "seller" | null;
   deliveredAt: Date | null;

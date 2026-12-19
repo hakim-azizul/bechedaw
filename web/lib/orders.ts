@@ -13,7 +13,7 @@ export type Order = {
   shippingAddress: string;
   buyerContact: { name: string; phone: string };
   snapshot: { title: string; price: number; image: string; sellerName: string };
-  expiresAt: string;
+  payUntil?: string; // missing until there is a payment page
   createdAt: string;
   buyer: { _id: string; name: string };
   seller: { _id: string; name: string };
@@ -22,20 +22,23 @@ export type Order = {
 export type OrderDetails = Order & {
   timeline: { status: OrderStatus; at: string; byRole: "buyer" | "seller" | "admin" | "system"; note: string }[];
   isListingVisible: boolean;
+  blockedUntil?: string | null; // only after leaving the payment; see blockedText
 };
 
 // Server only: the order of a payment page. Anyone can open such a page, so it returns null for guests
-// and for everyone who is not the buyer.
-export async function getPaidOrder(id: unknown): Promise<OrderDetails | null> {
+// and for everyone who is not the buyer. With `hasLeft` it also tells the API that the buyer came back
+// from Stripe without paying, which shortens the reservation (Q-107). Reloading the page is harmless.
+export async function getPaidOrder(id: unknown, hasLeft = false): Promise<OrderDetails | null> {
   const session = await getSession();
   if (session?.isBanned) redirect("/banned");
   if (!session || typeof id !== "string") return null;
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/orders/${encodeURIComponent(id)}`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/orders/${encodeURIComponent(id)}${hasLeft ? "/leave-payment" : ""}`, {
+    method: hasLeft ? "POST" : "GET",
     headers: { Authorization: `Bearer ${await getToken()}` },
     cache: "no-store",
   });
-  if (res.status === 404) return null;
+  if (res.status === 404 || res.status === 403) return null; // 403: an admin, who cannot have an order
   if (!res.ok) throw new Error(`The order could not be loaded (${res.status}).`);
   const order: OrderDetails = (await res.json()).data;
   return order.buyer._id === session.user.id ? order : null;
@@ -47,9 +50,14 @@ export async function getOpenOrder(listingId: string) {
   return data.find((order) => order.listingId === listingId && secondsToPay(order) > 0);
 }
 
-// How long the buyer can still pay. The API keeps an order 5 minutes longer than its payment page, so
-// that a payment at the last moment still counts (Q-105).
-export function secondsToPay({ status, expiresAt }: Order) {
-  if (status !== "pending") return 0;
-  return Math.max(0, Math.floor((new Date(expiresAt).getTime() - Date.now()) / 1000) - 5 * 60);
+// How long the buyer can still pay.
+export function secondsToPay({ status, payUntil }: Order) {
+  if (status !== "pending" || !payUntil) return 0;
+  return Math.max(0, Math.ceil((new Date(payUntil).getTime() - Date.now()) / 1000));
+}
+
+// Explains why a buyer cannot order an item for a while (Q-107).
+export function blockedText(blockedUntil: string) {
+  const minutes = Math.max(1, Math.ceil((new Date(blockedUntil).getTime() - Date.now()) / 60_000));
+  return `You cancelled the payment for this item 3 times. You can order it again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;
 }

@@ -53,6 +53,7 @@ Purpose: Index every endpoint with a stable API-ID, method, path, auth, role, an
 | API-ORDER-09 | GET | `/api/orders/:id/receipt` | Bearer+DB | Buyer/Admin | Receipt for paid orders (Q-24) | [orders.md](orders.md) |
 | API-ORDER-10 | GET | `/api/orders` | Bearer+DB | Admin | All orders with filters | [admin.md](admin.md) |
 | API-ORDER-11 | POST | `/api/orders/:id/refund-decision` | Bearer+DB | Admin | Approve (and execute the Stripe refund) or reject (Q-42/Q-61) | [admin.md](admin.md) |
+| API-ORDER-12 | POST | `/api/orders/:id/leave-payment` | Bearer+DB | Buyer | Back from Stripe without paying: shorter reservation, cancel limit (Q-107) | [orders.md](orders.md) |
 | API-PAYMENT-01 | POST | `/api/payments/retry` | Bearer+DB | Buyer | New session first, DB write, then expire old (Q-72) | [payments.md](payments.md) |
 | API-PAYMENT-02 | GET | `/api/payments/callback` | Public (Stripe) | — | Primary verification + redirect (Q-21) | [payments.md](payments.md) |
 | API-PAYMENT-03 | POST | `/api/payments/webhook` | Public (signature) | — | Safety net + session expired (Q-42/Q-50) | [payments.md](payments.md) |

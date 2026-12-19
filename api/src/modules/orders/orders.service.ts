@@ -9,6 +9,7 @@ import { users, type User } from "../users/users.model.js";
 import { cancelStale } from "./checkout.service.js";
 import { orders, type Order } from "./orders.model.js";
 import type { AdminOrdersInput, OrderListInput } from "./orders.validation.js";
+import { countCancel, getBlockedUntil } from "./payment-block.js";
 
 const notFound = () => new HttpError(404, "ERR_NOT_FOUND", "This order does not exist.");
 
@@ -76,7 +77,7 @@ async function findPage(filter: Filter<Order>, { page, limit }: Page) {
         { $limit: limit },
         ...person("buyerId", "buyer"),
         ...person("sellerId", "seller"),
-        { $unset: ["sessionId", "timeline", "buyerId", "sellerId"] },
+        { $unset: ["sessionId", "isPaying", "timeline", "buyerId", "sellerId"] },
       ])
       .toArray(),
     orders.countDocuments(filter),
@@ -95,7 +96,7 @@ export async function getOrder(_id: ObjectId, user: User) {
   }
   if (!order) throw notFound();
 
-  const { sessionId: _sessionId, buyerId, sellerId, ...details } = order;
+  const { sessionId: _sessionId, isPaying: _isPaying, buyerId, sellerId, ...details } = order;
   // Only an admin needs the email addresses.
   const projection = { name: 1, ...(user.role === "admin" && { email: 1 }) };
   const [buyer, seller, listing] = await Promise.all([
@@ -109,6 +110,39 @@ export async function getOrder(_id: ObjectId, user: User) {
     }),
   ]);
   return { ...details, buyer, seller, isListingVisible: !!listing };
+}
+
+// The buyer came back from Stripe's page without paying. The item stays reserved for 5 more minutes, and
+// after the third time for this listing it is free at once (Q-107).
+export async function leavePayment(_id: ObjectId, buyer: User) {
+  const current = await orders.findOne({ _id, buyerId: buyer._id });
+  if (!current) throw notFound();
+
+  const now = new Date();
+  await inTransaction(async (session) => {
+    const until = { $min: ["$payUntil", new Date(now.getTime() + 5 * 60_000)] };
+    // isPaying makes a reload of the cancel page count only once. $min never makes the time longer.
+    const order = await orders.findOneAndUpdate(
+      { _id, status: "pending", isPaying: true },
+      [{ $set: { isPaying: false, payUntil: until, expiresAt: until, updatedAt: now } }],
+      { returnDocument: "after", session },
+    );
+    if (!order) return;
+    await listings.updateOne(
+      { _id: order.listingId, reservedBy: buyer._id },
+      { $set: { reservedUntil: order.expiresAt } },
+      { session },
+    );
+    await countCancel(buyer._id, order.listingId, session);
+  });
+
+  const blockedUntil = await getBlockedUntil(buyer._id, current.listingId);
+  if (blockedUntil && current.status === "pending") {
+    await cancelStale(current, "Payment cancelled 3 times").catch((err) =>
+      console.error("Order of a blocked buyer not cancelled", String(_id), err),
+    );
+  }
+  return { ...(await getOrder(_id, buyer)), blockedUntil };
 }
 
 export function markShipped(_id: ObjectId, seller: User) {

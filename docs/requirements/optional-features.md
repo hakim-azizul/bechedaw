@@ -12,6 +12,7 @@ Purpose: List the brief's optional "for distinction" extras, explicitly unmarked
 | OPT-03 | PDF invoice / receipt | "PDF Invoice / Receipt Generation: Downloadable PDF receipts for successful orders." | M | FR-ORDER-09, payments, PDF library | Yes — no marks; the receipt button itself is required (Q-24) |
 | OPT-04 | Seller-promoted listings | "Featured Listings: Sellers can promote a listing for higher visibility." | M | FR-LIST-06, `isFeatured`; admin approval flow; payment if paid promotion | Yes — no marks; v1 `isFeatured` is admin-only (Q-25) |
 | OPT-05 | Email notifications | "Email Notifications: Automated email notifications for order confirmations, payment success, listing approvals, and seller application decisions." | M | FR-NOTIF-02–05, mail provider env vars | Yes — no marks |
+| OPT-06 | Item quantity (candidate) | Not in the brief; suggested by the owner (Q-107) | L | Listing form, cards and details, checkout, reservation, refunds, analytics, seed | Yes — not in the brief |
 
 ## Selected extras (Q-88)
 
@@ -24,9 +25,18 @@ Built only if the work of 2026-12-22 finishes early. Dropped first if the schedu
 
 OPT-01, OPT-04 and OPT-05 are out of scope.
 
+## Candidate: item quantity (OPT-06)
+
+Not built. A seller could offer several identical items in one listing.
+
+- **Effort: L**, about as much as checkout, payment confirmation and refunds together. A reservation is now one buyer on the listing (`reservedBy`); it would have to become one per order. The index that allows one pending order per listing, the step to `sold`, the return to sale after a refund, the price freeze and the revenue figures all rely on one item per listing.
+- **Risk: high.** It changes the code that prevents selling an item twice, which is finished and tested, so every payment test must be repeated. A mistake there means overselling or wrong refunds.
+- **Benefit: low.** Pre-owned goods are mostly single items, and a seller can create a second listing.
+- **Recommendation:** not before the submission.
+
 ## Scope rules
 
-- The brief asks for "a minimum of 2-5 optional requirements"; all five are documented here, none are in the 100% marks checklist.
+- The brief asks for "a minimum of 2-5 optional requirements"; all five are documented here, plus one candidate of our own (OPT-06); none are in the 100% marks checklist.
 - No extra may replace a mandatory FR/NFR requirement.
 - `Google social login` is optional in the brief's Authentication section but is tracked as FR-AUTH-05, not as an unmarked extra.
 

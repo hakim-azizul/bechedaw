@@ -7,7 +7,7 @@ Purpose: Specify the database-level mechanisms that keep reservations, history, 
 ## Constants & money helper
 
 - `CHECKOUT_SESSION_TTL_MIN = 31` (Stripe requires at least 30 minutes after creation, Q-62).
-- `reservedUntil` and `orders.expiresAt` = Stripe session expiry + 5 min.
+- `reservedUntil` and `orders.expiresAt` = Stripe session expiry + 5 min. After a cancelled payment both become earlier (Q-107, [payment-flow.md](../api/payment-flow.md) section 5).
 - ONE shared money helper converts major units to minor units with `Math.round(amount * 10 ** exponent)` (JS `**`, not `^`); currency exponent comes from config (Q-32).
 
 ## Atomic reservation — Q-06/Q-39/Q-63

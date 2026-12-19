@@ -20,7 +20,7 @@ sequenceDiagram
     S-->>O: session id + url
     O->>D: ONE DB write: insert payment row (pending, transactionId=session.id) + set orders.sessionId
     O-->>B: 200/201 { checkoutUrl, orderId }
-    B->>S: Hosted Checkout (cancel_url -> frontend payment-cancel page, no state change)
+    B->>S: Hosted Checkout (cancel_url -> frontend payment-cancel page, section 5)
     S-->>P: GET /api/payments/callback?session_id=...
     P->>S: retrieve session (payment_status=paid)
     P->>D: locate payment by transactionId, then order by payment.orderId
@@ -47,7 +47,7 @@ sequenceDiagram
 | Reservation filter (atomic) | `{ _id: listingId, status:'approved', sellerIsBanned:false, deletedAt:null, sellerId:{ $ne: buyerId }, $or:[ { reservedBy:null }, { reservedUntil:{ $lt: now } }, { reservedBy: buyerId, reservedUntil:{ $gte: now } } ] }` |
 | Atomic update | `$set: { reservedBy: buyerId, reservedUntil: new Date(sessionExpiry + 5*60*1000) }` (sessionExpiry = `now + CHECKOUT_SESSION_TTL_MIN minutes`). `null` => re-read listing and return `ERR_OWN_LISTING` / `ERR_LISTING_RESERVED` / `ERR_LISTING_UNAVAILABLE` (Q-45/Q-71e). |
 | Order insert | `status=pending`, `paymentStatus=unpaid`, `amount = snapshot.price = listing.price` (BR-ORDER-01), snapshot, `expiresAt = sessionExpiry + 5min`, `currency` (Q-32), `buyerContact`, `timeline[0]` byRole=buyer. |
-| Stripe session | Create Stripe session with `expires_at = now + CHECKOUT_SESSION_TTL_MIN*60`, `allowed_payment_method_types:['card']` (Stripe's replacement for `payment_method_types`, Q-62), `client_reference_id=orderId`, `success_url=<backend callback>`, `cancel_url=<frontend payment-cancel page>` (cancel_url changes no state; Q-75). |
+| Stripe session | Create Stripe session with `expires_at = now + CHECKOUT_SESSION_TTL_MIN*60`, `allowed_payment_method_types:['card']` (Stripe's replacement for `payment_method_types`, Q-62), `client_reference_id=orderId`, `success_url=<backend callback>`, `cancel_url=<frontend payment-cancel page>` (section 5). |
 | DB write (one write) | Then ONE DB write inserts payment row (`orderId`, `amount`, `method='stripe'`, `status='pending'`, `transactionId=session.id`, `gatewayResponse.paymentIntentId` may be null at creation) and sets `orders.sessionId = session.id` (CURRENT live session). |
 | Compensation | If Stripe cannot create the session: `503 ERR_PAY_UNAVAILABLE`, release reservation, cancel order. If that DB write fails: expire the Stripe session, release reservation, cancel order (and mark any created pending payment row failed as applicable). No external Stripe calls inside DB tx (BR-EXT-01). |
 | Response | `201 { orderId, checkoutUrl, expiresAt }` (or `200` when reusing existing open session). |
@@ -86,7 +86,16 @@ sequenceDiagram
 - If reservation not still held by this buyer / unexpired: re-acquire atomically with checkout filter after stale-cancel. Competing holder => `409 ERR_LISTING_RESERVED` / `ERR_LISTING_UNAVAILABLE` / `ERR_OWN_LISTING` as applicable.
 - Old attempt remains terminal `failed`; `orders.paymentStatus` unchanged by retry (Q-55).
 
-## 5. Cancel - `POST /api/orders/:id/cancel` (API-ORDER-04)
+## 5. Leaving the payment and cancelling
+
+### Back from Stripe without paying - `POST /api/orders/:id/leave-payment` (API-ORDER-12, Q-107)
+
+1. One transaction, only when the order is `pending` and `isPaying=true`: set `isPaying=false`; set `payUntil`, `expiresAt` and `listings.reservedUntil` to the earlier of `payUntil` and `now + 5 min`; add the cancel to the buyer's counter for this listing in `rateLimits` ([middleware.md](middleware.md)).
+2. "Try again" is API-ORDER-01. It reopens the same session and sets `isPaying=true`, but never moves the deadline.
+3. The deadline is checked on access only (Q-39): when the buyer opens the order (the cancel page reloads itself at 0:00) or when anyone checks out the listing. Then `sessions.expire` runs first and the listing is freed after it. If the session is already complete, the confirmation handler runs instead (Q-65). If Stripe cannot expire it, nothing is freed and the caller gets `503 ERR_PAY_UNAVAILABLE`.
+4. Third cancel within 30 minutes: the order is cancelled and the listing is freed at once, in the same way as in step 3. For 30 minutes API-ORDER-01 answers this buyer with `429 ERR_CHECKOUT_BLOCKED`, and API-LISTING-03 returns `blockedUntil`.
+
+### Cancel the order - `POST /api/orders/:id/cancel` (API-ORDER-04)
 
 - Buyer owner; no paid payment.
 - Retrieve session status first; if already complete, run confirmation handler instead of cancelling (Q-65).

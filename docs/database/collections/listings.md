@@ -21,7 +21,7 @@ Purpose: Define the `listings` collection fields, types, constraints, and an exa
 | `createdAt` | Date | Yes | `now` | No | Server-set. |
 | `updatedAt` | Date | Yes | `now` | No | Server-set. |
 | `reservedBy` | ObjectId \| null | No | `null` | No | **Extension (Q-06/Q-39):** buyer holding the reservation. |
-| `reservedUntil` | Date \| null | No | `null` | No | **Extension (Q-06/Q-39):** Stripe session expiry + 5 min; lazily compared to `now`. |
+| `reservedUntil` | Date \| null | No | `null` | No | **Extension (Q-06/Q-39):** same time as `orders.expiresAt` of the pending order; lazily compared to `now`. |
 | `deletedAt` | Date \| null | No | `null` | No | **Extension (Q-46):** soft delete; public queries require `null`. |
 | `rejectionReason` | string \| null | No | `null` | No | **Extension (Q-47):** set on rejection, cleared on resubmit. |
 | `sellerIsBanned` | boolean | Yes | `false` | No | **Extension (Phase 2 requirement 1):** synced from `users.isBanned` on ban/unban; enables single-collection public search. |

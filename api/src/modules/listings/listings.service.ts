@@ -6,6 +6,7 @@ import { HttpError } from "../../middleware/errors.js";
 import { pageMeta, type Page } from "../../middleware/pagination.js";
 import { categories } from "../categories/categories.model.js";
 import { notify } from "../notifications/notifications.service.js";
+import { getBlockedUntil } from "../orders/payment-block.js";
 import { getTrustScore } from "../reviews/reviews.service.js";
 import { verifyImage } from "../uploads/uploads.service.js";
 import type { User } from "../users/users.model.js";
@@ -85,9 +86,10 @@ export async function getListing(_id: ObjectId, viewer?: User) {
   const isPublic = !isHidden && (listing.status === "approved" || listing.status === "sold");
   if (!isPublic && !isAdmin && (isHidden || !isOwner)) throw notFound();
 
-  const [[card], trustScore] = await Promise.all([
+  const [[card], trustScore, blockedUntil] = await Promise.all([
     findCards({ _id }, sortBy.newest, { page: 1, limit: 1 }),
     getTrustScore(listing.sellerId),
+    viewer && getBlockedUntil(viewer._id, _id),
   ]);
   if (!card) throw notFound();
 
@@ -99,6 +101,7 @@ export async function getListing(_id: ObjectId, viewer?: User) {
     ...card,
     seller: { ...card.seller, trustScore },
     ...(!isPublic && { preview: true }),
+    ...(blockedUntil && { blockedUntil }), // this buyer cancelled the payment too often (Q-107)
   };
 }
 
