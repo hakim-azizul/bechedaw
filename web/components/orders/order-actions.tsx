@@ -7,6 +7,7 @@ import {
   EyeIcon,
   PackageCheckIcon,
   ReceiptTextIcon,
+  StarIcon,
   TruckIcon,
   Undo2Icon,
 } from "lucide-react";
@@ -18,6 +19,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { CancelOrderDialog } from "@/components/orders/cancel-order-dialog";
 import { SaleDetails } from "@/components/orders/sale-details";
 import { ReasonDialog } from "@/components/reason-dialog";
+import { ReviewDialog } from "@/components/reviews/review-dialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -72,13 +74,13 @@ function canAskRefund({ status, paymentStatus, refundRequest, deliveredBy, deliv
 function useOrderActions(order: Order, side: Side) {
   const router = useRouter();
   const { pending, retry } = useCheckout();
-  const [dialog, setDialog] = useState<"step" | "cancel" | "refund" | null>(null);
+  const [dialog, setDialog] = useState<"step" | "cancel" | "refund" | "review" | null>(null);
   const control = (name: typeof dialog) => ({
     open: dialog === name,
     onOpenChange: (open: boolean) => setDialog(open ? name : null),
   });
 
-  const { _id, status, paymentStatus, snapshot } = order;
+  const { _id, status, paymentStatus, snapshot, isReviewed } = order;
   const step = nextStep(order, side);
   const isPending = status === "pending";
 
@@ -101,6 +103,8 @@ function useOrderActions(order: Order, side: Side) {
       ? [
           isPending && { label: "Continue payment", icon: CreditCardIcon, isMain: true, run: () => retry(_id) },
           isPending && { label: "Cancel order", icon: CircleXIcon, run: () => setDialog("cancel") },
+          status === "delivered" &&
+            !isReviewed && { label: "Leave a Review", icon: StarIcon, isMain: true, run: () => setDialog("review") },
           paymentStatus === "paid" &&
             status !== "cancelled" && {
               label: "Download receipt",
@@ -125,6 +129,7 @@ function useOrderActions(order: Order, side: Side) {
         />
       )}
       <CancelOrderDialog {...control("cancel")} order={order} />
+      <ReviewDialog {...control("review")} order={order} />
       <ReasonDialog
         {...control("refund")}
         title="Request a refund?"

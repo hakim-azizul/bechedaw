@@ -2,14 +2,19 @@ import { CalendarIcon, CircleCheckIcon, ClockIcon, EyeIcon, EyeOffIcon, MapPinIc
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ListingGallery } from "@/components/listings/listing-gallery";
+import { LoadError } from "@/components/load-error";
+import { ReviewCard } from "@/components/reviews/review-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate, formatPrice } from "@/lib/format";
 import { getListing, type ListingDetails } from "@/lib/listing-details";
 import { CONDITIONS } from "@/lib/listings";
 import { blockedText, getOpenOrder } from "@/lib/orders";
+import { getSellerReviews } from "@/lib/reviews";
 import { getSession } from "@/lib/session";
 
 type Props = PageProps<"/listings/[id]">;
@@ -78,6 +83,14 @@ export default async function ListingPage({ params }: Props) {
           </section>
         </div>
       </div>
+      {seller.trustScore.reviewCount > 0 && (
+        <section className="space-y-4">
+          <h2 className="text-xl">Seller reviews</h2>
+          <Suspense fallback={<Skeleton className="h-40 rounded-xl" />}>
+            <SellerReviews sellerId={seller._id} />
+          </Suspense>
+        </section>
+      )}
     </div>
   );
 }
@@ -127,6 +140,24 @@ async function BuyNow({ listing }: { listing: ListingDetails }) {
     <Button asChild size="lg" className="w-full">
       <Link href={`/checkout/${listing._id}`}>Buy Now</Link>
     </Button>
+  );
+}
+
+// Only the newest 6. Pages would need a reload of this page, and that counts as a view.
+async function SellerReviews({ sellerId }: { sellerId: string }) {
+  const reviews = await getSellerReviews(sellerId, 6).catch(() => null);
+  if (!reviews) return <LoadError text="The reviews could not be loaded." />;
+
+  return (
+    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {reviews.map(({ name, createdAt, ...review }, index) => (
+        <li key={index}>
+          <ReviewCard {...review}>
+            {name} · {formatDate(createdAt)}
+          </ReviewCard>
+        </li>
+      ))}
+    </ul>
   );
 }
 

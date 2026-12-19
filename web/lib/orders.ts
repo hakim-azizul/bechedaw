@@ -26,6 +26,7 @@ export type Order = {
   createdAt: string;
   buyer: { _id: string; name: string };
   seller: { _id: string; name: string };
+  isReviewed: boolean;
 };
 
 export type OrderDetails = Order & {

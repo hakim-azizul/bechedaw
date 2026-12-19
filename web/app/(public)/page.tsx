@@ -17,11 +17,14 @@ import { cardGrid, CategoryCard, CategoryCardSkeleton } from "@/components/categ
 import { FadeIn } from "@/components/fade-in";
 import { ListingCard, ListingCardSkeleton } from "@/components/listings/listing-card";
 import { LoadError } from "@/components/load-error";
+import { ReviewCard } from "@/components/reviews/review-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getCategories } from "@/lib/categories";
 import { getFeaturedListings } from "@/lib/listings";
 import { startSellingPath } from "@/lib/redirects";
+import { getTestimonials } from "@/lib/reviews";
 import { getSession } from "@/lib/session";
 
 const steps = [
@@ -41,7 +44,7 @@ const benefits = [
 
 const container = "mx-auto w-full max-w-7xl px-4 sm:px-6";
 const section = `${container} space-y-8 py-12 lg:py-16`;
-const categoryGrid = "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3";
+const threeColumns = "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3";
 
 export default function HomePage() {
   return (
@@ -96,7 +99,7 @@ export default function HomePage() {
 
       <FadeIn className={section}>
         <SectionTitle title="Popular Categories" link={{ href: "/categories", label: "All categories" }} />
-        <Suspense fallback={<Skeletons count={6} grid={categoryGrid} Card={CategoryCardSkeleton} />}>
+        <Suspense fallback={<Skeletons count={6} grid={threeColumns} Card={CategoryCardSkeleton} />}>
           <PopularCategories />
         </Suspense>
       </FadeIn>
@@ -109,6 +112,16 @@ export default function HomePage() {
           ))}
         </ul>
       </FadeIn>
+
+      <Suspense
+        fallback={
+          <TestimonialSection>
+            <Skeletons count={3} grid={threeColumns} Card={TestimonialSkeleton} />
+          </TestimonialSection>
+        }
+      >
+        <Testimonials />
+      </Suspense>
 
       <FadeIn className={section}>
         <div className="flex flex-col items-center gap-5 rounded-2xl bg-secondary px-6 py-12 text-center">
@@ -165,12 +178,47 @@ async function PopularCategories() {
   if (!categories) return <LoadError text="The categories could not be loaded." />;
 
   return (
-    <div className={categoryGrid}>
+    <div className={threeColumns}>
       {categories.slice(0, 6).map((category) => (
         <CategoryCard key={category._id} category={category} />
       ))}
     </div>
   );
+}
+
+// The whole section, title included, is hidden when there are no good reviews (Q-20).
+async function Testimonials() {
+  const testimonials = await getTestimonials().catch(() => null);
+  if (testimonials?.length === 0) return null;
+
+  return (
+    <TestimonialSection>
+      {testimonials ? (
+        <ul className={threeColumns}>
+          {testimonials.map(({ name, ...review }, index) => (
+            <li key={index}>
+              <ReviewCard {...review}>{name}</ReviewCard>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <LoadError text="The reviews could not be loaded." />
+      )}
+    </TestimonialSection>
+  );
+}
+
+function TestimonialSection({ children }: { children: ReactNode }) {
+  return (
+    <FadeIn className={section}>
+      <SectionTitle title="What Our Buyers Say" />
+      {children}
+    </FadeIn>
+  );
+}
+
+function TestimonialSkeleton() {
+  return <Skeleton className="h-40 rounded-xl" />;
 }
 
 function SectionTitle({ title, link }: { title: string; link?: { href: string; label: string } }) {
