@@ -22,7 +22,7 @@ Purpose: List every environment variable name and provide `.env.example` skeleto
 | `PAYMENT_SUCCESS_URL` | Frontend redirect target after backend callback |
 | `PAYMENT_CURRENCY` | Single currency config value, default `bdt` (Q-32) |
 | `PAYMENT_CURRENCY_EXPONENT` | Minor-unit exponent for `PAYMENT_CURRENCY`, default `2` (BDT and USD); used by `toMinorUnits` (Q-71b) |
-| `CHECKOUT_SESSION_TTL_MIN` | Checkout session TTL minutes (constant 31, Q-62) |
+| `CHECKOUT_SESSION_TTL_MIN` | Checkout session TTL minutes, default `31` (Q-62) |
 | `GEMINI_API_KEY` | Gemini API key |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud |
 | `CLOUDINARY_API_KEY` | Cloudinary key |

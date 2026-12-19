@@ -33,6 +33,30 @@ function createAll() {
       { key: { status: 1, createdAt: -1 } },
       { key: { sellerId: 1, createdAt: -1 } },
     ]),
+    db.collection("orders").createIndexes([
+      { key: { buyerId: 1, createdAt: -1 } },
+      { key: { sellerId: 1, createdAt: -1 } },
+      { key: { listingId: 1, status: 1 } },
+      { key: { status: 1, createdAt: -1 } },
+      { key: { status: 1, expiresAt: 1 } },
+      // at most one unpaid order per listing
+      { key: { listingId: 1 }, unique: true, partialFilterExpression: { status: "pending" } },
+      { key: { sessionId: 1 }, unique: true, partialFilterExpression: { sessionId: { $type: "string" } } },
+    ]),
+    db.collection("payments").createIndexes([
+      { key: { transactionId: 1 }, unique: true },
+      // at most one successful payment per order
+      { key: { orderId: 1 }, unique: true, partialFilterExpression: { status: "paid" } },
+      { key: { orderId: 1, createdAt: -1 } },
+      {
+        key: { refundError: 1, createdAt: -1 },
+        partialFilterExpression: { refundError: { $type: "string" } },
+      },
+      {
+        key: { "gatewayResponse.paymentIntentId": 1 },
+        partialFilterExpression: { "gatewayResponse.paymentIntentId": { $type: "string" } },
+      },
+    ]),
     db.collection("reviews").createIndex({ sellerId: 1, createdAt: -1 }),
     db.collection("sellerApplications").createIndexes([
       // at most one open application per user

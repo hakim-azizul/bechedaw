@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import type { z } from "zod";
+import { z } from "zod";
 import { HttpError } from "./errors.js";
 
 // Checks request data against a Zod schema and returns it with the right types, or answers 422.
@@ -15,6 +15,13 @@ export function validate<T extends z.ZodType>(schema: T, data: unknown): z.outpu
   }));
   throw new HttpError(422, "ERR_VALIDATION", "Please check the highlighted fields.", details);
 }
+
+// A schema for an id inside a body or query: checks 24 hex characters and turns them into an ObjectId.
+export const objectId = (message: string) =>
+  z
+    .string()
+    .regex(/^[a-f0-9]{24}$/i, message)
+    .transform((id) => new ObjectId(id));
 
 // Turns an id from the URL into an ObjectId. A malformed id cannot exist, so it is a 404.
 export function parseId(id: unknown): ObjectId {

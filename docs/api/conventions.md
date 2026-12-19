@@ -52,7 +52,7 @@ Machine-readable codes: ERR_AUTH_*, ERR_ROLE_*, ERR_SELLER_NOT_APPROVED, ERR_ACC
 | `422` | Schema validation failure (field-level details in `error.details`) |
 | `429` | Rate limit exceeded on auth, checkout, AI, or upload |
 | `500` | Unexpected error; generic message, no stack trace |
-| `503` | Database unreachable (health check only) |
+| `503` | Database unreachable, or Stripe cannot open a payment page (`ERR_PAY_UNAVAILABLE`) |
 
 ## Validation error shape
 

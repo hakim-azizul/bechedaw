@@ -4,7 +4,7 @@ import { HttpError } from "./errors.js";
 const WINDOW_MS = 15 * 60 * 1000;
 
 // Allowed requests per key in each 15-minute window (docs/api/middleware.md).
-const limits = { "auth-ip": 100, "login-email": 10, upload: 30 };
+const limits = { "auth-ip": 100, "login-email": 10, upload: 30, checkout: 20 };
 
 // The counters live in MongoDB, because serverless instances do not share memory.
 // Old ones are deleted by an index on expiresAt (db/indexes.ts).

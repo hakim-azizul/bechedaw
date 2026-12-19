@@ -8,6 +8,7 @@ const originSchema = z.url().transform((url) => new URL(url).origin);
 // - API_URL: the public address of this API, where the public token keys are downloaded from
 // - BETTER_AUTH_SECRET: at least 32 characters, because it signs cookies and encrypts the JWT key
 // - STRIPE_SECRET_KEY: only a test key is accepted, because this project must never take real money
+// - CHECKOUT_SESSION_TTL_MIN: how long a buyer has to pay. Stripe allows 30 minutes to 24 hours
 // - PAYMENT_CURRENCY, PAYMENT_CURRENCY_EXPONENT: optional; the default is BDT, which has 2 decimals
 const envSchema = z.object({
   MONGODB_URI: z.string().trim().min(1),
@@ -23,6 +24,7 @@ const envSchema = z.object({
   STRIPE_SECRET_KEY: z.string().trim().startsWith("sk_test_", "Use a Stripe test key (sk_test_...)."),
   PAYMENT_CURRENCY: z.string().trim().toLowerCase().length(3).default("bdt"),
   PAYMENT_CURRENCY_EXPONENT: z.coerce.number().int().min(0).max(3).default(2),
+  CHECKOUT_SESSION_TTL_MIN: z.coerce.number().int().min(31).max(1439).default(31),
 });
 
 const result = envSchema.safeParse(process.env);

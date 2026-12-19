@@ -1,14 +1,8 @@
-import { ObjectId } from "mongodb";
 import { z } from "zod";
 import { pageFields } from "../../middleware/pagination.js";
+import { objectId } from "../../middleware/validate.js";
 import { CONDITIONS, LISTING_STATUSES } from "./listings.model.js";
 
-// Checks an id of 24 hex characters and turns it into an ObjectId.
-const objectId = (message: string) =>
-  z
-    .string()
-    .regex(/^[a-f0-9]{24}$/i, message)
-    .transform((id) => new ObjectId(id));
 const categoryId = objectId("Choose a category.");
 
 // Validates POST /api/listings. Every field is required. `status` and `sellerId` are not in the

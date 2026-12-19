@@ -49,7 +49,7 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 29 | TASK-C-22 | Dec 20 | DONE | |
 | 30 | TASK-C-23 | Dec 20 | DONE | Full path proven on the live site. Production seed done: 35 approved listings, 3 pages. The ban action comes with TASK-C-30 |
 | 31 | TASK-S-23 | Dec 20 | DONE | Live; `STRIPE_SECRET_KEY` is set on Vercel |
-| 32 | TASK-S-24 | Dec 21 | TODO | |
+| 32 | TASK-S-24 | Dec 21 | REVIEW | An order whose page was already paid is confirmed by TASK-S-25; until then checkout answers 409 |
 | 33 | TASK-S-25 | Dec 21 | TODO | |
 | 34 | TASK-S-26 | Dec 21 | TODO | |
 | 35 | TASK-C-24 | Dec 21 | TODO | |
