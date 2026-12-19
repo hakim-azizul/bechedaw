@@ -21,7 +21,7 @@ Purpose: Define checkout, order listing, fulfillment, cancellation, refund reque
 |---|---|
 | Auth | Bearer + DB user (buyer view, including Seller-as-buyer) |
 | Request | `?status&page&limit` |
-| Success | `200` paginated orders where `buyerId` = caller with id, listing title (snapshot), amount, payment status, order status |
+| Success | `200` paginated orders where `buyerId` = caller with id, listing title (snapshot), amount, payment status, order status, buyer and seller name; newest first. Lists never contain the timeline or the Stripe session id |
 | Errors | `401` |
 | FR / BR | FR-ORDER-03 / BR-AUTH-06 |
 
@@ -29,9 +29,9 @@ Purpose: Define checkout, order listing, fulfillment, cancellation, refund reque
 
 | Item | Detail |
 |---|---|
-| Auth | Owner (`buyerId`/`sellerId`) or Admin (ownership in query/filter) |
+| Auth | Owner (`buyerId`/`sellerId`) or Admin (ownership in query/filter). A seller can only open orders that API-ORDER-08 lists |
 | Request | `:id` |
-| Success | `200 { "order", "timeline": [{ status, at, byRole, byUserId }], "sellerInfo", "snapshot" }`; triggers lazy stale cancel (Q-39) before returning |
+| Success | `200` the order with `snapshot`, `timeline`, `buyer` and `seller` (`_id`, `name`; admins also get `email`) and `isListingVisible` (whether the listing page can be linked); never the Stripe session id. Triggers lazy stale cancel (Q-39) before returning; if Stripe cannot be reached the order is returned unchanged |
 | Errors | `404 ERR_NOT_FOUND` (non-owner, BR-SEC-04) |
 | FR / BR | FR-ORDER-04, FR-ORDER-11 / BR-ORDER-05, BR-ORDER-07, BR-ORDER-13, BR-ORDER-14 |
 
@@ -52,7 +52,7 @@ Purpose: Define checkout, order listing, fulfillment, cancellation, refund reque
 |---|---|
 | Auth | Seller owner of the listing |
 | Request | none |
-| Validation | `status=confirmed`; refund request `pending` OR `approved` but not executed => `409` (Q-53) |
+| Validation | `status=confirmed`; notifies the buyer (`order_status`); refund request `pending` OR `approved` but not executed => `409` (Q-53) |
 | Success | `200 { "status": "shipped" }`; timeline entry with `byRole=seller` |
 | Errors | `409 ERR_REFUND_PENDING`, `409 ERR_INVALID_STATUS`, `403 ERR_ROLE_FORBIDDEN`, `404 ERR_NOT_FOUND` |
 | FR / BR | FR-ORDER-05, FR-ORDER-14 / BR-ORDER-05, BR-ORDER-08 |
@@ -63,8 +63,8 @@ Purpose: Define checkout, order listing, fulfillment, cancellation, refund reque
 |---|---|
 | Auth | Buyer owner or Seller owner |
 | Request | none |
-| Validation | `status=shipped`; refund request `pending` OR `approved` but not executed => `409` (Q-53); sets `deliveredBy`, `deliveredAt` (Q-16) |
-| Success | `200 { "status": "delivered", "deliveredBy" }` |
+| Validation | `status=shipped`; refund request `pending` OR `approved` but not executed => `409` (Q-53); sets `deliveredBy`, `deliveredAt` (Q-16); notifies the other side (`order_status`) |
+| Success | `200 { "status": "delivered", "deliveredBy", "deliveredAt" }` |
 | Errors | `409 ERR_REFUND_PENDING`, `409 ERR_INVALID_STATUS`, `403 ERR_ROLE_FORBIDDEN`, `404 ERR_NOT_FOUND` |
 | FR / BR | FR-ORDER-06, FR-ORDER-14 / BR-ORDER-05, BR-ORDER-08 |
 
@@ -85,7 +85,7 @@ Purpose: Define checkout, order listing, fulfillment, cancellation, refund reque
 |---|---|
 | Auth | `requireApprovedSeller` |
 | Request | `?status&page&limit` |
-| Success | `200` paginated orders where `sellerId` = caller, excluding `pending` (unpaid) orders (Q-71g, BR-ORDER-15); buyer contact visible only here |
+| Success | `200` paginated orders where `sellerId` = caller, excluding every order that was never paid: `pending` ones (Q-71g, BR-ORDER-15) and those cancelled without a payment, so the contact of someone who did not pay stays private; buyer contact visible only here |
 | Errors | `403 ERR_SELLER_NOT_APPROVED` |
 | FR / BR | FR-ORDER-03, FR-ANALYTICS-01 / BR-AUTH-06, BR-ORDER-15 |
 

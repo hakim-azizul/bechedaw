@@ -3,6 +3,7 @@ import { db } from "../../config/mongo.js";
 
 // Values are defined in docs/domain/state-machines.md.
 export const ORDER_STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancelled", "refunded"] as const;
+export const PAYMENT_STATUSES = ["unpaid", "paid", "failed", "refunded"] as const; // of the order
 type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 // Fields are defined in docs/database/collections/orders.md.
@@ -14,7 +15,7 @@ export type Order = {
   amount: number;
   currency: string;
   status: OrderStatus;
-  paymentStatus: "unpaid" | "paid" | "failed" | "refunded";
+  paymentStatus: (typeof PAYMENT_STATUSES)[number];
   shippingAddress: string;
   buyerContact: { name: string; phone: string };
   snapshot: { title: string; price: number; image: string; sellerName: string };
@@ -23,8 +24,19 @@ export type Order = {
   expiresAt: Date;
   deliveredBy: "buyer" | "seller" | null;
   deliveredAt: Date | null;
+  refundRequest?: RefundRequest; // missing until the buyer asks for a refund
   createdAt: Date;
   updatedAt: Date;
+};
+
+export type RefundRequest = {
+  status: "pending" | "approved" | "rejected";
+  reason: string;
+  requestedAt: Date;
+  decidedAt: Date | null;
+  decidedBy: ObjectId | null;
+  adminNote: string | null;
+  refundError: string | null;
 };
 
 export type TimelineEntry = {

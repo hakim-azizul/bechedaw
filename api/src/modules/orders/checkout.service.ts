@@ -194,7 +194,7 @@ async function openSession(order: Order, email: string, sessionExpiry: Date, exp
 }
 
 // There is no timer: an abandoned order is cancelled when the next buyer comes (Q-39).
-async function cancelStale(order: Order) {
+export async function cancelStale(order: Order) {
   // It was paid after all: then the order is confirmed, or refunded and cancelled.
   if (order.sessionId && (await closeSession(order.sessionId)) === "complete") {
     await confirmSession(order.sessionId);

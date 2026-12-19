@@ -96,7 +96,8 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 |---|---|
 | Auth | Admin |
 | Request | `?status&paymentStatus&from&to&sellerId&buyerId&q=<orderId\|user>&page&limit` |
-| Success | `200` paginated all-platform orders |
+| Validation | `from` and `to` are days (`YYYY-MM-DD`, both included) in Bangladesh time; `q` is a full order id, or a part of the name or email of the buyer or seller |
+| Success | `200` paginated all-platform orders, same fields as API-ORDER-02 |
 | Errors | `403` |
 | FR · BR | FR-ADMIN-06, FR-ORDER-03 |
 
