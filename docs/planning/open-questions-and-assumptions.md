@@ -126,6 +126,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-107 | Shorter reservation and a limit after cancelled payments | Owner / Q-75 / Q-105 | ACCEPTED |
 | Q-108 | Reservation of at most 10 minutes (amends Q-39/Q-56/Q-62) | Owner / Q-39 / Q-107 | ACCEPTED |
 | Q-109 | Retry does not restart the reservation (amends Q-56/Q-72) | Build / Q-107 / Q-108 | ACCEPTED |
+| Q-110 | Refund made in Stripe's dashboard while a request is open | Build / Q-42 / Q-61 | ACCEPTED |
 
 ## Detail
 
@@ -239,6 +240,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-107 | Owner | A buyer who cancels on Stripe's page still blocks the item for other buyers for up to 36 minutes, and can do so again and again. | (a) Keep it; (b) a shorter reservation and a limit. | (b) After a cancel the item stays reserved for at most 5 minutes; then the Stripe session is expired and the listing is free (lazily, Q-39; a payment that completes at that moment wins, Q-65). "Try again" reopens the same payment page and does not restart the 5 minutes. Reloading the cancel page does not count as another cancel. The third cancel of the same buyer on the same listing within 30 minutes frees the item at once, and that buyer cannot check it out for 30 minutes. The cancels are counted in `rateLimits`. Steps: `api/payment-flow.md`, section 5. Amends Q-75 and Q-105. | ACCEPTED |
 | Q-108 | Owner | A buyer who closes Stripe's page never cancels, so the item stays reserved for 36 minutes. | (a) Keep it; (b) reserve for at most 10 minutes. | (b) `reservedUntil` and `orders.expiresAt` are 10 minutes after the payment page was opened, and "Continue payment" does not restart them. Stripe's page itself stays open for `CHECKOUT_SESSION_TTL_MIN`, because Stripe allows no less than 30 minutes. A payment after the 10 minutes still counts while nobody closed the page. It is closed lazily, as in Q-107: when someone checks out the listing, when the buyer opens the order, or when the seller edits the price or content or deletes the listing, so nobody pays for an old version. The field `orders.payUntil` of Q-107 is removed. Amends Q-39, Q-56, Q-62 and Q-105. | ACCEPTED |
 | Q-109 | Build, TASK-S-27 | Q-56 and Q-72 let a retry extend the reservation, which would undo the limits of Q-107 and Q-108. | (a) Extend; (b) keep the deadline. | (b) A retry opens a new payment page with the same deadline, and a blocked buyer cannot retry. An order whose time is up is cancelled (Q-39), so a retry answers `409` and the buyer orders again. Amends Q-56 and Q-72. | ACCEPTED |
+| Q-110 | Build, TASK-S-28 | An admin can also refund a payment in Stripe's own dashboard while the buyer's refund request is still open; the request would then stay `pending` forever. | (a) Leave it; (b) grant the request. | (b) When Stripe reports the refund, the open request becomes `approved` together with the order's `refunded` status; `decidedBy` stays `null`. | ACCEPTED |
 
 ## Assumption log
 

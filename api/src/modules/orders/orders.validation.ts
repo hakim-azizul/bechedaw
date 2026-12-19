@@ -35,6 +35,18 @@ export const adminOrdersSchema = orderListSchema.extend({
   q: z.string().trim().max(100).optional(),
 });
 
+// Validates POST /api/orders/:id/refund-request: the buyer must say why.
+export const refundRequestSchema = z.strictObject({
+  reason: z.string().trim().min(1, "Give a reason.").max(500, "Use at most 500 characters."),
+});
+
+// Validates POST /api/orders/:id/refund-decision: yes or no, and a note that the buyer will read.
+export const refundDecisionSchema = z.strictObject({
+  decision: z.enum(["approved", "rejected"]),
+  adminNote: z.string().trim().min(1, "Write a note.").max(300, "Use at most 300 characters."),
+});
+
+export type RefundDecisionInput = z.infer<typeof refundDecisionSchema>;
 export type OrderListInput = z.infer<typeof orderListSchema>;
 export type AdminOrdersInput = z.infer<typeof adminOrdersSchema>;
 export type CheckoutInput = z.infer<typeof checkoutSchema>;

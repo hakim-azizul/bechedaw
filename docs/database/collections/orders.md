@@ -27,9 +27,9 @@ Purpose: Define the `orders` collection fields, types, constraints, and an examp
 | `refundRequest.reason` | string \| null | No | `null` | No | **Extension (Q-08).** |
 | `refundRequest.requestedAt` | Date \| null | No | `null` | No | **Extension (Q-08).** |
 | `refundRequest.decidedAt` | Date \| null | No | `null` | No | **Extension (Q-08).** |
-| `refundRequest.decidedBy` | ObjectId \| null | No | `null` | No | **Extension (Q-58/B):** admin who decided. |
+| `refundRequest.decidedBy` | ObjectId \| null | No | `null` | No | **Extension (Q-58/B):** admin who decided; `null` when the refund was made in Stripe's dashboard (Q-110). |
 | `refundRequest.adminNote` | string \| null | No | `null` | No | **Extension (Q-58/B):** decision explanation. |
-| `refundRequest.refundError` | string \| null | No | `null` | No | **Extension (Q-61):** last Stripe refund failure; request stays `approved` and retryable. |
+| `refundRequest.refundError` | string \| null | No | `null` | No | **Extension (Q-61):** last Stripe refund failure; request stays `approved` and retryable. Only returned to admins. |
 | `isPaying` | boolean | No | *(omitted until set)* | No | **Extension (Q-107):** `true` from opening Stripe's page until the buyer comes back without paying; internal, never returned. |
 | `sessionId` | string | No | *(omitted until set)* | No | **Extension (Q-59/Q-60/Q-68):** CURRENT live Stripe Checkout Session id; never stored as `null`; lookup for callback/webhook uses `payments.transactionId` then `payments.orderId` (Q-68). |
 | `expiresAt` | Date \| null | No | `null` | No | **Extension (Q-39/B):** order-level reservation expiry = 10 minutes after the payment page was opened (Q-108), or earlier after a cancelled payment (Q-107); used with `status=pending` for lazy stale sweep. |

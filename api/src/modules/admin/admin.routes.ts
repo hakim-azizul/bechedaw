@@ -1,8 +1,10 @@
 import { Router } from "express";
 import { requireRole, requireUser } from "../../middleware/auth.js";
+import { pageSchema } from "../../middleware/pagination.js";
 import { validate } from "../../middleware/validate.js";
 import { searchAllListings } from "../listings/listings.service.js";
 import { adminListingsSchema } from "../listings/listings.validation.js";
+import { listFailedRefunds } from "../payments/refund.service.js";
 import { listByStatusSchema } from "../seller-applications/seller-applications.validation.js";
 import * as service from "./admin.service.js";
 
@@ -18,4 +20,9 @@ adminRoutes.get("/sellers", async (req, res) => {
 adminRoutes.get("/listings", async (req, res) => {
   const query = validate(adminListingsSchema, req.query);
   res.json({ success: true, ...(await searchAllListings(query)) });
+});
+
+adminRoutes.get("/refunds/needs-attention", async (req, res) => {
+  const query = validate(pageSchema, req.query);
+  res.json({ success: true, ...(await listFailedRefunds(query)) });
 });

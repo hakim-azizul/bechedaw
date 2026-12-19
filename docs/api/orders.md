@@ -74,7 +74,7 @@ Purpose: Define checkout, order listing, fulfillment, cancellation, refund reque
 |---|---|
 | Auth | Buyer owner |
 | Request | `{ "reason": string }` |
-| Validation | Paid order; no existing request; before `delivered` or `deliveredBy=seller` within 3 days; `status=pending` |
+| Validation | `reason` 1-500 characters. Paid order; no existing request; before `delivered` or `deliveredBy=seller` within 3 days. An order that is not paid or is cancelled answers `ERR_REFUND_WINDOW_CLOSED` |
 | Success | `201 { "refundRequest": { "status": "pending", ... } }` |
 | Errors | `409 ERR_REFUND_EXISTS`, `409 ERR_REFUND_WINDOW_CLOSED`, `403 ERR_ROLE_FORBIDDEN`, `404 ERR_NOT_FOUND` |
 | FR / BR | FR-ORDER-08, FR-ORDER-12 / BR-PAY-06, BR-ORDER-08 |

@@ -78,7 +78,7 @@ async function findPage(filter: Filter<Order>, { page, limit }: Page) {
         { $limit: limit },
         ...person("buyerId", "buyer"),
         ...person("sellerId", "seller"),
-        { $unset: ["sessionId", "isPaying", "timeline", "buyerId", "sellerId"] },
+        { $unset: ["sessionId", "isPaying", "timeline", "buyerId", "sellerId", "refundRequest.refundError"] },
       ])
       .toArray(),
     orders.countDocuments(filter),
@@ -98,7 +98,8 @@ export async function getOrder(_id: ObjectId, user: User) {
   if (!order) throw notFound();
 
   const { sessionId: _sessionId, isPaying: _isPaying, buyerId, sellerId, ...details } = order;
-  // Only an admin needs the email addresses.
+  // Only an admin needs the email addresses and the reason why Stripe refused a refund.
+  if (details.refundRequest && user.role !== "admin") details.refundRequest.refundError = null;
   const projection = { name: 1, ...(user.role === "admin" && { email: 1 }) };
   const [buyer, seller, listing] = await Promise.all([
     users.findOne({ _id: buyerId }, { projection }),

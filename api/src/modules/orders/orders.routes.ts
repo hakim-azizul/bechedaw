@@ -4,7 +4,14 @@ import { rateLimit } from "../../middleware/rateLimit.js";
 import { parseId, validate } from "../../middleware/validate.js";
 import { checkout } from "./checkout.service.js";
 import * as service from "./orders.service.js";
-import { adminOrdersSchema, checkoutSchema, orderListSchema } from "./orders.validation.js";
+import {
+  adminOrdersSchema,
+  checkoutSchema,
+  orderListSchema,
+  refundDecisionSchema,
+  refundRequestSchema,
+} from "./orders.validation.js";
+import { decideRefund, requestRefund } from "./refund-request.service.js";
 
 export const ordersRoutes = Router();
 
@@ -52,4 +59,14 @@ ordersRoutes.post("/:id/mark-shipped", requireUser, requireRole("seller"), async
 
 ordersRoutes.post("/:id/mark-delivered", ...buyerOnly, async (req, res) => {
   res.json({ success: true, data: await service.markDelivered(parseId(req.params.id), req.user!) });
+});
+
+ordersRoutes.post("/:id/refund-request", ...buyerOnly, async (req, res) => {
+  const { reason } = validate(refundRequestSchema, req.body);
+  res.status(201).json({ success: true, data: await requestRefund(parseId(req.params.id), req.user!, reason) });
+});
+
+ordersRoutes.post("/:id/refund-decision", requireUser, requireRole("admin"), async (req, res) => {
+  const input = validate(refundDecisionSchema, req.body);
+  res.json({ success: true, data: await decideRefund(parseId(req.params.id), req.user!, input) });
 });

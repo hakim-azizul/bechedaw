@@ -34,7 +34,7 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 |---|---|
 | Auth | Admin |
 | Request | `?page&limit` |
-| Success | `200` paginated rows matching BR-PAY-16: `{ "paymentId", "orderId", "amount", "refundError", "refundReason", "source": "auto-refund" \| "duplicate-payment" \| "refund-request", "createdAt" }`. Each row is retried with API-PAYMENT-07. |
+| Success | `200` paginated rows matching BR-PAY-16: `{ "paymentId", "orderId", "amount", "refundError", "refundReason", "source": "auto-refund" \| "duplicate-payment" \| "refund-request", "createdAt" }`. Newest first. The error of an approved request is always saved on its payment too, so the list reads `payments` only. Each row is retried with API-PAYMENT-07. |
 | Errors | `403` |
 | FR · BR | FR-ADMIN-12 · BR-PAY-13, BR-PAY-16 |
 
@@ -107,9 +107,9 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 |---|---|
 | Auth | Admin |
 | Request | `{ "decision": "approved" \| "rejected", "adminNote": string }` |
-| Validation | `refundRequest.status=pending`; sets `decidedBy`, `decidedAt`; `order_status` notification (Q-58); freeze guard (Q-53). **Approve also executes the Stripe refund in the same request** (Q-61) using the rule in [payment-flow.md](payment-flow.md) section 6. |
+| Validation | `adminNote` 1–300 characters, shown to the buyer. `refundRequest.status=pending`; sets `decidedBy`, `decidedAt`; `order_status` notification (Q-58); freeze guard (Q-53). **Approve also executes the Stripe refund in the same request** (Q-61) using the rule in [payment-flow.md](payment-flow.md) section 6. |
 | Success | `200 { "refundRequest": { "status", "decidedBy", "decidedAt", "adminNote" }, "paymentStatus" }` |
-| Errors | `409 ERR_REFUND_DECIDED`; `409 ERR_PAY_REFUND_FAILED` (request stays `approved` with `refundError`; retry with API-PAYMENT-07); `403` |
+| Errors | `409 ERR_REFUND_DECIDED`; `409 ERR_PAY_REFUND_FAILED` (request stays `approved` with `refundError`; retry with API-PAYMENT-07); `404 ERR_NOT_FOUND` (no such order, or no request on it); `403` |
 | FR · BR | FR-ORDER-08, FR-ORDER-13, FR-PAY-07, FR-PAY-10, FR-NOTIF-08 · BR-PAY-06, BR-PAY-09, BR-PAY-13, BR-ORDER-08 |
 
 ## API-REVIEW-04 — `GET /api/reviews`

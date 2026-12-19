@@ -9,6 +9,9 @@ export const pageFields = {
   limit: z.coerce.number().int().min(1).max(50).default(12),
 };
 
+// Validates the query of a list without filters: only page and limit.
+export const pageSchema = z.strictObject(pageFields);
+
 // The `meta` part of a paginated answer (docs/api/conventions.md).
 export function pageMeta({ page, limit }: Page, total: number) {
   const totalPages = Math.ceil(total / limit);

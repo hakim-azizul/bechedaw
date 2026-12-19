@@ -5,11 +5,11 @@ import { stripe } from "../../config/stripe.js";
 import { requireRole, requireUser } from "../../middleware/auth.js";
 import { HttpError } from "../../middleware/errors.js";
 import { rateLimit } from "../../middleware/rateLimit.js";
-import { validate } from "../../middleware/validate.js";
+import { parseId, validate } from "../../middleware/validate.js";
 import { retryPayment } from "../orders/checkout.service.js";
 import { confirmSession, handleExpiredSession } from "./confirm.service.js";
 import { callbackSchema, retrySchema } from "./payments.validation.js";
-import { handleRefundedCharge } from "./refund.service.js";
+import { handleRefundedCharge, retryRefund } from "./refund.service.js";
 
 export const paymentsRoutes = Router();
 
@@ -19,6 +19,10 @@ paymentsRoutes.post("/retry", requireUser, requireRole("user", "seller"), async 
   const { orderId } = validate(retrySchema, req.body);
   await rateLimit("checkout", String(req.user!._id));
   res.json({ success: true, data: await retryPayment(req.user!, orderId) });
+});
+
+paymentsRoutes.post("/:id/refund/retry", requireUser, requireRole("admin"), async (req, res) => {
+  res.json({ success: true, data: await retryRefund(parseId(req.params.id)) });
 });
 
 // Stripe sends the buyer's browser here after paying. Public, because nothing in the address is trusted:

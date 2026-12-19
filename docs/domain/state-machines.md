@@ -136,7 +136,7 @@ stateDiagram-v2
 | From | To | Trigger | Actor | Guard | FR | BR |
 |---|---|---|---|---|---|---|
 | — | `pending` | Request refund | Buyer | Order paid; no existing refund request; not delivered, **or** `deliveredBy=seller` within 3 days | FR-ORDER-08, FR-ORDER-12 | BR-PAY-06, BR-ORDER-08 |
-| `pending` | `approved` | Admin approves refund request | Admin | `decidedBy`, `decidedAt`, `adminNote` recorded; executes Stripe refund with idempotency key `refund-<paymentId>-<attemptN>` in same request | FR-ORDER-08 | BR-PAY-06 |
+| `pending` | `approved` | Admin approves refund request | Admin | `decidedBy`, `decidedAt`, `adminNote` recorded; executes Stripe refund with idempotency key `refund-<paymentId>-<attemptN>` in same request. A refund made in Stripe's dashboard also approves an open request (Q-110) | FR-ORDER-08 | BR-PAY-06 |
 | `pending` | `rejected` | Reject request | Admin | Decision recorded; final, order/payment unchanged | FR-ORDER-08 | BR-PAY-06, BR-ORDER-08 |
 | `approved` | `refunded` | Stripe refund succeeds (`charge.refunded` webhook safety net) | System | Idempotency key `refund-<paymentId>-<attemptN>`; order/payment `refunded`; listing → `approved` only if order was `confirmed` | FR-PAY-10, FR-ORDER-13 | BR-PAY-06, BR-PAY-09 |
 | `approved` | `approved` | Stripe refund fails | System | `refundError` recorded; `status` stays `approved`; listed in admin "needs attention"; retryable via endpoint | FR-PAY-10 | BR-PAY-06, BR-PAY-09 |
