@@ -21,6 +21,7 @@ export const orderStatuses = {
 } as const;
 
 const paymentStatuses = {
+  pending: { label: "Pending", variant: "warning", icon: ClockIcon }, // only a payment attempt, never an order
   unpaid: { label: "Unpaid", variant: "warning", icon: ClockIcon },
   paid: { label: "Paid", variant: "success", icon: BanknoteIcon },
   failed: { label: "Not paid", variant: "destructive", icon: BanknoteXIcon },
@@ -31,11 +32,26 @@ export function OrderBadge({ status }: Pick<Order, "status">) {
   return <StatusBadge {...orderStatuses[status]} />;
 }
 
-export function PaymentBadge({ paymentStatus }: Pick<Order, "paymentStatus">) {
+const refundStatuses = {
+  pending: { label: "Refund requested", variant: "warning", icon: Undo2Icon },
+  approved: { label: "Refund approved", variant: "success", icon: Undo2Icon },
+  rejected: { label: "Refund rejected", variant: "destructive", icon: Undo2Icon },
+} as const;
+
+export function PaymentBadge({ paymentStatus }: { paymentStatus: keyof typeof paymentStatuses }) {
   return <StatusBadge {...paymentStatuses[paymentStatus]} />;
 }
 
-type Look = (typeof orderStatuses)[Order["status"]] | (typeof paymentStatuses)[Order["paymentStatus"]];
+// Shows nothing without a request, and nothing after the refund, because the order then says "Refunded".
+export function RefundBadge({ status, refundRequest }: Order) {
+  if (!refundRequest || status === "refunded") return null;
+  return <StatusBadge {...refundStatuses[refundRequest.status]} />;
+}
+
+type Look =
+  | (typeof orderStatuses)[keyof typeof orderStatuses]
+  | (typeof paymentStatuses)[keyof typeof paymentStatuses]
+  | (typeof refundStatuses)[keyof typeof refundStatuses];
 
 function StatusBadge({ label, variant, icon: Icon }: Look) {
   return (

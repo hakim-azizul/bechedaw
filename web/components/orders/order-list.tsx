@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { LinkTabs } from "@/components/link-tabs";
 import { OrderMenu, type Side } from "@/components/orders/order-actions";
-import { OrderBadge, orderStatuses, PaymentBadge } from "@/components/orders/order-badges";
+import { OrderBadge, orderStatuses, PaymentBadge, RefundBadge } from "@/components/orders/order-badges";
+import { PaymentList } from "@/components/orders/payment-list";
 import { Pages, readPage } from "@/components/pages";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -29,9 +30,30 @@ export async function OrderList({
   const statuses = ORDER_STATUSES.filter((value) => side === "buyer" || value !== "pending");
   const status = statuses.find((value) => value === query.status);
   const page = readPage(query.page);
+  const isPayments = query.tab === "payments";
+  const views = (
+    <LinkTabs
+      label="View"
+      tabs={[
+        { href: path, label: "Orders", active: !isPayments },
+        { href: `${path}?tab=payments`, label: "Payments", active: isPayments },
+      ]}
+    />
+  );
+  if (isPayments) {
+    return (
+      <>
+        {views}
+        <Suspense key={page} fallback={<Skeleton className="h-96 rounded-xl" />}>
+          <PaymentList side={side} path={path} page={page} />
+        </Suspense>
+      </>
+    );
+  }
 
   return (
     <>
+      {views}
       <LinkTabs
         label="Filter by order status"
         tabs={[
@@ -147,6 +169,7 @@ function OrderRow({ order, side }: { order: Order; side: Side }) {
             <div className="flex flex-wrap gap-1.5 pt-1 sm:hidden">
               <OrderBadge status={status} />
               <PaymentBadge paymentStatus={paymentStatus} />
+              <RefundBadge {...order} />
             </div>
           </div>
         </div>
@@ -162,7 +185,10 @@ function OrderRow({ order, side }: { order: Order; side: Side }) {
         <PaymentBadge paymentStatus={paymentStatus} />
       </TableCell>
       <TableCell className="hidden sm:table-cell">
-        <OrderBadge status={status} />
+        <div className="flex flex-col items-start gap-1.5">
+          <OrderBadge status={status} />
+          <RefundBadge {...order} />
+        </div>
       </TableCell>
       <TableCell className="hidden lg:table-cell">{formatDate(createdAt)}</TableCell>
       <TableCell className="pr-4">

@@ -1,0 +1,72 @@
+import Link from "next/link";
+import type { Side } from "@/components/orders/order-actions";
+import { PaymentBadge } from "@/components/orders/order-badges";
+import { SaleLink } from "@/components/orders/sale-link";
+import { Pages } from "@/components/pages";
+import { Card } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatDateTime, formatPrice } from "@/lib/format";
+import type { Payment } from "@/lib/orders";
+import { apiGetPage } from "@/lib/server-api";
+
+// Every attempt to pay for what the logged-in user bought or sold, newest first.
+export async function PaymentList({ side, path, page }: { side: Side; path: string; page: number }) {
+  const scope = side === "buyer" ? "mine" : "sales";
+  const { data, meta } = await apiGetPage<Payment>(`/payments/history?scope=${scope}&page=${page}`);
+
+  if (!data.length) {
+    return (
+      <Card className="items-center py-16 text-center">
+        <p className="text-muted-foreground">No payments {page > 1 ? "found here." : "yet"}</p>
+      </Card>
+    );
+  }
+
+  return (
+    <>
+      <Card className="py-0">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="pl-4">Transaction</TableHead>
+              <TableHead className="hidden lg:table-cell">Amount</TableHead>
+              <TableHead className="hidden lg:table-cell">Method</TableHead>
+              <TableHead className="pr-4 lg:pr-2">Status</TableHead>
+              <TableHead className="hidden pr-4 lg:table-cell">Date</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.map(({ _id, orderId, transactionId, title, amount, status, createdAt }) => (
+              <TableRow key={_id}>
+                <TableCell className="space-y-0.5 pl-4 whitespace-normal">
+                  {side === "buyer" ? (
+                    <Link
+                      href={`/dashboard/user/orders/${orderId}`}
+                      className="font-medium wrap-anywhere underline-offset-4 hover:underline"
+                    >
+                      {title}
+                    </Link>
+                  ) : (
+                    <SaleLink orderId={orderId} title={title} />
+                  )}
+                  <p className="text-sm text-muted-foreground wrap-anywhere">ID {transactionId}</p>
+                  {/* On small screens the other columns are hidden, so their values are here. */}
+                  <p className="text-sm text-muted-foreground lg:hidden">
+                    {formatPrice(amount)} · Stripe · {formatDateTime(createdAt)}
+                  </p>
+                </TableCell>
+                <TableCell className="hidden lg:table-cell">{formatPrice(amount)}</TableCell>
+                <TableCell className="hidden lg:table-cell">Stripe</TableCell>
+                <TableCell className="pr-4 lg:pr-2">
+                  <PaymentBadge paymentStatus={status} />
+                </TableCell>
+                <TableCell className="hidden pr-4 lg:table-cell">{formatDateTime(createdAt)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </Card>
+      <Pages {...meta} url={(number) => `${path}?tab=payments&page=${number}`} />
+    </>
+  );
+}

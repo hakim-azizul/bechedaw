@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { OrderBadge, PaymentBadge } from "@/components/orders/order-badges";
+import { RefundInfo } from "@/components/orders/refund-info";
 import { OrderTimeline } from "@/components/orders/order-timeline";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -34,6 +35,15 @@ export function SaleDetails({ order, onClose }: { order: Order; onClose: () => v
             <PaymentBadge paymentStatus={paymentStatus} />
             <OrderBadge status={status} />
           </div>
+          {order.refundRequest && (
+            <section className="space-y-2">
+              <h3 className="font-semibold">Refund request</h3>
+              <RefundInfo order={order} />
+              {order.refundRequest.status === "pending" && (
+                <p className="text-muted-foreground">Please wait for the decision of an admin before you continue.</p>
+              )}
+            </section>
+          )}
           <section className="space-y-1">
             <h3 className="font-semibold">Send to</h3>
             <address className="not-italic wrap-anywhere">

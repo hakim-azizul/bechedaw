@@ -1,12 +1,23 @@
 "use client";
 
-import { EllipsisVerticalIcon, EyeIcon, PackageCheckIcon, TruckIcon } from "lucide-react";
+import {
+  CircleXIcon,
+  CreditCardIcon,
+  DownloadIcon,
+  EllipsisVerticalIcon,
+  EyeIcon,
+  PackageCheckIcon,
+  TruckIcon,
+  Undo2Icon,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { CancelOrderDialog } from "@/components/orders/cancel-order-dialog";
 import { SaleDetails } from "@/components/orders/sale-details";
+import { ReasonDialog } from "@/components/reason-dialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -14,13 +25,17 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { api } from "@/lib/api";
+import { useCheckout } from "@/hooks/use-checkout";
+import { api, errorMessage } from "@/lib/api";
 import type { Order } from "@/lib/orders";
+import { downloadReceipt } from "@/lib/receipt";
 
 export type Side = "buyer" | "seller";
 
 // The next step that this side can take, or nothing (docs/domain/state-machines.md, Order).
-function nextStep({ status, snapshot: { title } }: Order, side: Side) {
+function nextStep({ status, snapshot: { title }, refundRequest }: Order, side: Side) {
+  // An open refund request freezes the order (Q-53).
+  if (refundRequest && refundRequest.status !== "rejected") return null;
   if (side === "seller" && status === "confirmed") {
     return {
       action: "mark-shipped",
@@ -45,17 +60,99 @@ function nextStep({ status, snapshot: { title } }: Order, side: Side) {
   };
 }
 
+// Once per paid order: before the delivery, or within 3 days after the seller marked it as delivered
+// (Q-41). The API checks this again.
+function canAskRefund({ status, paymentStatus, refundRequest, deliveredBy, deliveredAt }: Order) {
+  if (paymentStatus !== "paid" || refundRequest) return false;
+  if (status === "confirmed" || status === "shipped") return true;
+  const days = (Date.now() - new Date(deliveredAt ?? 0).getTime()) / (24 * 60 * 60_000);
+  return status === "delivered" && deliveredBy === "seller" && days < 3;
+}
+
+// Everything that this side can do with the order now, and the dialogs that ask first.
+function useOrderActions(order: Order, side: Side) {
+  const router = useRouter();
+  const { pending, retry } = useCheckout();
+  const [dialog, setDialog] = useState<"step" | "cancel" | "refund" | null>(null);
+  const control = (name: typeof dialog) => ({
+    open: dialog === name,
+    onOpenChange: (open: boolean) => setDialog(open ? name : null),
+  });
+
+  const { _id, status, paymentStatus, snapshot } = order;
+  const step = nextStep(order, side);
+  const isPending = status === "pending";
+
+  async function handleStep() {
+    if (!step) return;
+    await api(`/orders/${_id}/${step.action}`, "POST");
+    toast.success(step.done);
+    router.refresh();
+  }
+
+  async function handleRefund(reason: string) {
+    await api(`/orders/${_id}/refund-request`, "POST", { reason });
+    toast.success("Refund requested. An admin will decide.");
+    router.refresh();
+  }
+
+  async function handleReceipt() {
+    try {
+      await downloadReceipt(_id);
+      toast.success("Receipt downloaded.");
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  }
+
+  const actions = [
+    step && { label: step.label, icon: step.icon, isMain: true, run: () => setDialog("step") },
+    ...(side === "buyer"
+      ? [
+          isPending && { label: "Continue payment", icon: CreditCardIcon, isMain: true, run: () => retry(_id) },
+          isPending && { label: "Cancel order", icon: CircleXIcon, run: () => setDialog("cancel") },
+          paymentStatus === "paid" &&
+            status !== "cancelled" && { label: "Download receipt", icon: DownloadIcon, run: handleReceipt },
+          canAskRefund(order) && { label: "Request refund", icon: Undo2Icon, run: () => setDialog("refund") },
+        ]
+      : []),
+  ].filter((action) => !!action);
+
+  const dialogs = (
+    <>
+      {step && (
+        <ConfirmDialog
+          {...control("step")}
+          title={step.question}
+          text={step.text}
+          action={step.label}
+          variant="default"
+          onConfirm={handleStep}
+        />
+      )}
+      <CancelOrderDialog {...control("cancel")} order={order} />
+      <ReasonDialog
+        {...control("refund")}
+        title="Request a refund?"
+        text={`Tell us what is wrong with “${snapshot.title}”. An admin reads this and decides. You can ask only once.`}
+        action="Request refund"
+        onConfirm={handleRefund}
+      />
+    </>
+  );
+  return { actions, dialogs, pending };
+}
+
 // The menu at the end of a table row. A buyer's order has its own page; a sale opens in a drawer (Q-78).
 export function OrderMenu({ order, side }: { order: Order; side: Side }) {
-  const [isConfirming, setIsConfirming] = useState(false);
   const [isViewing, setIsViewing] = useState(false);
-  const step = nextStep(order, side);
+  const { actions, dialogs, pending } = useOrderActions(order, side);
 
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" aria-label={`Actions for ${order.snapshot.title}`}>
+          <Button variant="ghost" size="icon" disabled={pending} aria-label={`Actions for ${order.snapshot.title}`}>
             <EllipsisVerticalIcon aria-hidden />
           </Button>
         </DropdownMenuTrigger>
@@ -73,67 +170,33 @@ export function OrderMenu({ order, side }: { order: Order; side: Side }) {
               View details
             </DropdownMenuItem>
           )}
-          {step && (
-            <DropdownMenuItem onSelect={() => setIsConfirming(true)}>
-              <step.icon aria-hidden />
-              {step.label}
+          {actions.map(({ label, icon: Icon, run }) => (
+            <DropdownMenuItem key={label} onSelect={run}>
+              <Icon aria-hidden />
+              {label}
             </DropdownMenuItem>
-          )}
+          ))}
         </DropdownMenuContent>
       </DropdownMenu>
       {isViewing && <SaleDetails order={order} onClose={() => setIsViewing(false)} />}
-      <StepDialog order={order} side={side} open={isConfirming} onOpenChange={setIsConfirming} />
+      {dialogs}
     </>
   );
 }
 
-// The same next step as a button. Shows nothing when there is none.
-export function StepButton({ order, side }: { order: Order; side: Side }) {
-  const [open, setOpen] = useState(false);
-  const step = nextStep(order, side);
+// The same actions as buttons, for the page of one order.
+export function OrderButtons({ order, side }: { order: Order; side: Side }) {
+  const { actions, dialogs, pending } = useOrderActions(order, side);
 
   return (
-    <>
-      {step && (
-        <Button onClick={() => setOpen(true)}>
-          <step.icon aria-hidden />
-          {step.label}
+    <div className="flex flex-wrap gap-3">
+      {actions.map(({ label, icon: Icon, run, isMain }) => (
+        <Button key={label} variant={isMain ? "default" : "outline"} disabled={pending} onClick={run}>
+          <Icon aria-hidden />
+          {label}
         </Button>
-      )}
-      <StepDialog order={order} side={side} open={open} onOpenChange={setOpen} />
-    </>
-  );
-}
-
-function StepDialog({
-  order,
-  side,
-  ...dialog
-}: {
-  order: Order;
-  side: Side;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const router = useRouter();
-  const step = nextStep(order, side);
-  if (!step) return null;
-  const { action, label, question, text, done } = step;
-
-  async function handleConfirm() {
-    await api(`/orders/${order._id}/${action}`, "POST");
-    toast.success(done);
-    router.refresh();
-  }
-
-  return (
-    <ConfirmDialog
-      {...dialog}
-      title={question}
-      text={text}
-      action={label}
-      variant="default"
-      onConfirm={handleConfirm}
-    />
+      ))}
+      {dialogs}
+    </div>
   );
 }

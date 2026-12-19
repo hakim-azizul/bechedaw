@@ -9,9 +9,9 @@ Purpose: Specify dashboard pages, widgets, tables, actions, and data endpoints.
 | Page | Widget/Table | Data (API) | Actions | Confirmation |
 |---|---|---|---|---|
 | Overview | Total Orders, Amount Spent, Wishlist Count, Recent Orders, Recent Reviews | `API-ANALYTICS-01`, `API-WISHLIST-01` | Click-through to detail pages | None |
-| My Orders | Orders table (id, title, amount, payment status, order status) | `API-ORDER-02` | View detail, download receipt (paid), mark delivered (shipped), leave review (delivered, `API-REVIEW-01`), cancel (`API-ORDER-04`), retry payment (`API-PAYMENT-01`) | Cancel order dialog; mark delivered dialog |
+| My Orders | Orders table (id, title, amount, payment status, order status) | `API-ORDER-02` | View detail, download receipt (paid), mark delivered (shipped), leave review (delivered, `API-REVIEW-01`), cancel (`API-ORDER-04`), retry payment (`API-PAYMENT-01`), request refund (`API-ORDER-07`) | Cancel order dialog; mark delivered dialog; refund request dialog |
 | My Orders: Payments tab | Payment history (transaction id, amount, method, status, date) | `API-PAYMENT-05` (`scope=mine`) | Open order | None |
-| Order detail | Listing details, seller info, amount, payment status, timeline, receipt | `API-ORDER-03`, `API-ORDER-09` | Mark as Delivered (`API-ORDER-06`, after shipping), Leave a Review (`API-REVIEW-01`, after delivery), request refund (`API-ORDER-07`), download receipt, retry/cancel per state | Mark delivered, refund request and cancel dialogs |
+| Order detail | Listing details, seller info, amount, payment status, timeline, receipt | `API-ORDER-03`, `API-ORDER-09` | Mark as Delivered (`API-ORDER-06`, after shipping), Leave a Review (`API-REVIEW-01`, after delivery), request refund (`API-ORDER-07`), download receipt (a web page that can be printed), retry/cancel per state | Mark delivered, refund request and cancel dialogs |
 | My Reviews | Reviews list | `API-REVIEW-02` | View | None |
 | Wishlist | Wishlist items | `API-WISHLIST-01` | Remove, open listing | Remove confirm optional |
 | Become a Seller | Application status/form | `API-SELLERAPP-02`, `API-SELLERAPP-01`, `API-SELLERAPP-03`, `API-SELLERAPP-07` | Submit/re-apply/upload doc | Submit confirm |
@@ -25,7 +25,7 @@ Purpose: Specify dashboard pages, widgets, tables, actions, and data endpoints.
 | My Listings | Listings table | `API-LISTING-07` | Create, edit, delete (`API-LISTING-06`) | Delete listing dialog |
 | Create Listing | Form | `API-LISTING-04`, `API-CATEGORY-01`, `API-UPLOAD-01` | Submit | None |
 | Edit Listing | Form | `API-LISTING-03`, `API-LISTING-05`, `API-CATEGORY-01` | Save | None |
-| My Sales | Orders table with buyer info, amount, payment status, order status (excludes pending, Q-71g) | `API-ORDER-08` | Mark shipped (`API-ORDER-05`), mark delivered (`API-ORDER-06`) | Ship/deliver confirm |
+| My Sales | Orders table with refund requests and buyer info, amount, payment status, order status (excludes pending, Q-71g) | `API-ORDER-08` | Mark shipped (`API-ORDER-05`), mark delivered (`API-ORDER-06`) | Ship/deliver confirm |
 | My Sales: Payments tab | Payment history for own sales | `API-PAYMENT-05` (`scope=sales`) | Open order | None |
 | My Purchases | Same table, tabs and actions as the user's My Orders | `API-ORDER-02`, `API-PAYMENT-05` (`scope=mine`) | Same as My Orders | Same as My Orders |
 | Profile | Profile/business info | `API-USER-01`, `API-USER-02` | Save | None |

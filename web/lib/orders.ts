@@ -15,6 +15,14 @@ export type Order = {
   buyerContact: { name: string; phone: string };
   snapshot: { title: string; price: number; image: string; sellerName: string };
   expiresAt: string;
+  deliveredBy: "buyer" | "seller" | null;
+  deliveredAt: string | null;
+  refundRequest?: {
+    status: "pending" | "approved" | "rejected";
+    reason: string;
+    requestedAt: string;
+    adminNote: string | null;
+  };
   createdAt: string;
   buyer: { _id: string; name: string };
   seller: { _id: string; name: string };
@@ -24,6 +32,18 @@ export type OrderDetails = Order & {
   timeline: { status: OrderStatus; at: string; byRole: "buyer" | "seller" | "admin" | "system"; note: string }[];
   isListingVisible: boolean;
   blockedUntil?: string | null; // only after leaving the payment; see blockedText
+};
+
+// One attempt to pay for an order.
+export type Payment = {
+  _id: string;
+  orderId: string;
+  transactionId: string;
+  title: string;
+  amount: number;
+  method: "stripe";
+  status: "pending" | "paid" | "failed" | "refunded";
+  createdAt: string;
 };
 
 // Server only: one order of the logged-in buyer. Returns null for guests, who can open the payment pages,

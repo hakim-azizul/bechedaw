@@ -4,6 +4,7 @@ import { CircleXIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MessagePage } from "@/components/layout/message-page";
+import { CancelOrderDialog } from "@/components/orders/cancel-order-dialog";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useCheckout } from "@/hooks/use-checkout";
@@ -14,6 +15,7 @@ export function CancelledPayment({ order, seconds }: { order: Order; seconds: nu
   const router = useRouter();
   const { pending, pay } = useCheckout();
   const [left, setLeft] = useState(seconds);
+  const [isCancelling, setIsCancelling] = useState(false);
 
   useEffect(() => {
     const end = Date.now() + seconds * 1000;
@@ -51,6 +53,10 @@ export function CancelledPayment({ order, seconds }: { order: Order; seconds: nu
         {pending && <Spinner />}
         {pending ? "Redirecting to secure checkout..." : "Try again"}
       </Button>
+      <Button variant="outline" disabled={pending} onClick={() => setIsCancelling(true)}>
+        Cancel order
+      </Button>
+      <CancelOrderDialog order={order} open={isCancelling} onOpenChange={setIsCancelling} />
     </MessagePage>
   );
 }

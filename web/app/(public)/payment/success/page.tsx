@@ -27,7 +27,7 @@ export default async function PaymentResultPage({ searchParams }: PageProps<"/pa
       ? {
           icon: <Undo2Icon aria-hidden />,
           title: "Payment refunded",
-          text: `Your order for "${title}" could not go on, so we sent ${amount} back to your card.`,
+          text: `We sent ${amount} for "${title}" back to your card.`,
         }
       : order.status === "cancelled" && order.paymentStatus === "paid"
         ? {

@@ -23,6 +23,7 @@ export function ConfirmDialog({
   title,
   text,
   action,
+  dismiss = "Cancel",
   variant = "destructive",
   onConfirm,
 }: {
@@ -31,6 +32,7 @@ export function ConfirmDialog({
   title: string;
   text: string;
   action: string;
+  dismiss?: string; // the label of the other button
   variant?: "default" | "destructive";
   onConfirm: () => Promise<void>;
 }) {
@@ -64,7 +66,7 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         <FieldError>{error}</FieldError>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>{dismiss}</AlertDialogCancel>
           <Button variant={variant} disabled={pending} onClick={handleConfirm}>
             {pending && <Spinner />}
             {action}

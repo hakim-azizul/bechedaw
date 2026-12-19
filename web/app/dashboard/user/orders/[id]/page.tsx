@@ -4,8 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { PageTitle } from "@/components/dashboard/page-title";
-import { StepButton } from "@/components/orders/order-actions";
+import { OrderButtons } from "@/components/orders/order-actions";
 import { OrderBadge, PaymentBadge } from "@/components/orders/order-badges";
+import { RefundInfo } from "@/components/orders/refund-info";
 import { OrderTimeline } from "@/components/orders/order-timeline";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -62,6 +63,11 @@ export default async function OrderPage({ params }: PageProps<"/dashboard/user/o
               </Row>
             </dl>
           </Section>
+          {order.refundRequest && (
+            <Section title="Refund request">
+              <RefundInfo order={order} />
+            </Section>
+          )}
           <Section title="Delivery">
             <address className="not-italic wrap-anywhere">
               {buyerContact.name}
@@ -80,22 +86,28 @@ export default async function OrderPage({ params }: PageProps<"/dashboard/user/o
   );
 }
 
-// What the buyer can do now.
+// What the buyer can do now. Nothing is left to do for a cancelled or refunded order.
 function NextStep({ order }: { order: OrderDetails }) {
-  if (order.status !== "pending" && order.status !== "shipped") return null;
-  const isPending = order.status === "pending";
+  const { status, refundRequest, deliveredBy } = order;
+  if (status === "cancelled" || status === "refunded") return null;
+
+  const text =
+    refundRequest?.status === "pending"
+      ? "You asked for a refund. An admin will decide soon."
+      : refundRequest?.status === "approved"
+        ? "Your refund is approved. The money is on its way."
+        : {
+            pending: "This order is not paid yet.",
+            confirmed: "The seller will send your item soon.",
+            shipped: "The item is on its way. Tell us when you have received it.",
+            delivered: deliveredBy === "seller" ? "The seller marked this item as delivered." : "You have received this item.",
+          }[status];
 
   return (
     <Card>
       <CardContent className="flex flex-wrap items-center justify-between gap-4">
-        <p>{isPending ? "This order is not paid yet." : "The item is on its way. Tell us when you have received it."}</p>
-        {isPending ? (
-          <Button asChild>
-            <Link href={`/checkout/${order.listingId}`}>Continue payment</Link>
-          </Button>
-        ) : (
-          <StepButton order={order} side="buyer" />
-        )}
+        <p>{text}</p>
+        <OrderButtons order={order} side="buyer" />
       </CardContent>
     </Card>
   );
