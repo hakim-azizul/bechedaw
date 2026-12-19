@@ -9,12 +9,14 @@ import { adminRoutes } from "./modules/admin/admin.routes.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { categoriesRoutes } from "./modules/categories/categories.routes.js";
 import { listingsRoutes } from "./modules/listings/listings.routes.js";
+import { notificationsRoutes } from "./modules/notifications/notifications.routes.js";
 import { ordersRoutes } from "./modules/orders/orders.routes.js";
 import { paymentsRoutes } from "./modules/payments/payments.routes.js";
 import { reviewsRoutes } from "./modules/reviews/reviews.routes.js";
 import { sellerApplicationsRoutes } from "./modules/seller-applications/seller-applications.routes.js";
 import { uploadsRoutes } from "./modules/uploads/uploads.routes.js";
 import { usersRoutes } from "./modules/users/users.routes.js";
+import { wishlistRoutes } from "./modules/wishlist/wishlist.routes.js";
 
 // Vercel detects this file as the entry point and serves the default export.
 const app = express();
@@ -65,6 +67,8 @@ app.use("/api/listings", listingsRoutes);
 app.use("/api/orders", ordersRoutes);
 app.use("/api/payments", paymentsRoutes);
 app.use("/api/reviews", reviewsRoutes);
+app.use("/api/wishlist", wishlistRoutes);
+app.use("/api/notifications", notificationsRoutes);
 app.use("/api/seller-applications", sellerApplicationsRoutes);
 app.use("/api/admin", adminRoutes);
 

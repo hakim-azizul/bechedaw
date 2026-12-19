@@ -1,0 +1,39 @@
+import type { ObjectId } from "mongodb";
+import { HttpError } from "../../middleware/errors.js";
+import type { Page } from "../../middleware/pagination.js";
+import { listings } from "../listings/listings.model.js";
+import { findPage, sortBy, visible } from "../listings/listings.service.js";
+import { users, type User } from "../users/users.model.js";
+
+// Saved listings, newest listing first. One that is waiting for approval or was rejected is not public,
+// so only its id and status are sent; the page shows it as no longer available (Q-80).
+export async function listWishlist(user: User, page: Page) {
+  const saved = { _id: { $in: user.wishlist }, sellerIsBanned: false, deletedAt: null };
+  const { data, meta } = await findPage(saved, sortBy.newest, page);
+  return {
+    data: data.map((card) =>
+      card.status === "approved" || card.status === "sold" ? card : { _id: card._id, status: card.status },
+    ),
+    meta,
+  };
+}
+
+export async function addToWishlist(user: User, listingId: ObjectId) {
+  if (!(await listings.findOne({ _id: listingId, ...visible }, { projection: { _id: 1 } }))) {
+    throw new HttpError(404, "ERR_NOT_FOUND", "This listing does not exist.");
+  }
+  // $addToSet does nothing when the id is already there.
+  const wishlist = await save(user, { $addToSet: { wishlist: listingId } });
+  return { wishlist, count: wishlist.length };
+}
+
+// Also works for a listing that is gone by now, or that was never saved.
+export async function removeFromWishlist(user: User, listingId: ObjectId) {
+  const wishlist = await save(user, { $pull: { wishlist: listingId } });
+  return { removed: true, count: wishlist.length };
+}
+
+async function save(user: User, change: { $addToSet: { wishlist: ObjectId } } | { $pull: { wishlist: ObjectId } }) {
+  const updated = await users.findOneAndUpdate({ _id: user._id }, change, { returnDocument: "after" });
+  return updated?.wishlist ?? [];
+}

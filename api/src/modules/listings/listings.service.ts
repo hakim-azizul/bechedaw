@@ -28,13 +28,13 @@ const inUse = () =>
   new HttpError(409, "ERR_LISTING_IN_USE", "A buyer is ordering this listing, so it cannot be deleted.");
 
 // What everyone may find. Every public list starts from this filter.
-const visible = { status: "approved", sellerIsBanned: false, deletedAt: null } as const;
+export const visible = { status: "approved", sellerIsBanned: false, deletedAt: null } as const;
 
 // True for a listing that no buyer is paying for right now. An expired reservation does not count.
 const notReserved = (): Filter<Listing> => ({ reservedUntil: { $not: { $gt: new Date() } } });
 const isReserved = (listing: Pick<Listing, "reservedUntil">) => !!listing.reservedUntil && listing.reservedUntil > new Date();
 
-const sortBy = {
+export const sortBy = {
   newest: { createdAt: -1 },
   price_asc: { price: 1 },
   price_desc: { price: -1 },
@@ -103,6 +103,7 @@ export async function getListing(_id: ObjectId, viewer?: User) {
     ...card,
     seller: { ...card.seller, trustScore },
     ...(!isPublic && { preview: true }),
+    ...(viewer && { isWishlisted: viewer.wishlist.some((id) => id.equals(_id)) }),
     ...(blockedUntil && { blockedUntil }), // this buyer cancelled the payment too often (Q-107)
   };
 }
@@ -165,7 +166,7 @@ function findCards(filter: Filter<Listing>, sort: Record<string, 1 | -1>, { page
     .toArray();
 }
 
-async function findPage(filter: Filter<Listing>, sort: Record<string, 1 | -1>, page: Page) {
+export async function findPage(filter: Filter<Listing>, sort: Record<string, 1 | -1>, page: Page) {
   const [data, total] = await Promise.all([
     findCards(filter, sort, page),
     listings.countDocuments(filter),

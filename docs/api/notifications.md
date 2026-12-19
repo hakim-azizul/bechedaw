@@ -9,8 +9,8 @@ Purpose: Define notification inbox and unread-count endpoints.
 | Item | Detail |
 |---|---|
 | Auth | Bearer + DB user |
-| Request | `?isRead=false&page&limit` |
-| Success | `200 { "data": [{ "_id", "type", "title", "message", "isRead", "relatedId", "createdAt" }], "meta": {...} }` |
+| Request | `?isRead=true\|false&page&limit`; without `isRead` all notifications |
+| Success | `200 { "data": [{ "_id", "type", "title", "message", "isRead", "relatedId", "createdAt" }], "meta": {...} }`, newest first |
 | Errors | `401` |
 | FR · BR | FR-NOTIF-02, FR-NOTIF-03, FR-NOTIF-04, FR-NOTIF-05, FR-NOTIF-06, FR-NOTIF-07, FR-NOTIF-08 · BR-NOTIF-01, BR-NOTIF-02, BR-NOTIF-03 |
 
@@ -31,7 +31,7 @@ Purpose: Define notification inbox and unread-count endpoints.
 | Auth | Bearer + DB user, owner of notification |
 | Request | `:id` |
 | Success | `200 { "isRead": true }` |
-| Errors | `404 ERR_NOT_FOUND` (non-owner, BR-SEC-04), `404` |
+| Errors | `404 ERR_NOT_FOUND` (unknown, or of another user, also for an admin, BR-SEC-04), `401` |
 | FR · BR | FR-NOTIF-07 |
 
 ## API-NOTIF-04 — `POST /api/notifications/read-all`
