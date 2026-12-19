@@ -17,11 +17,11 @@ Purpose: List every environment variable name and provide `.env.example` skeleto
 | `BETTER_AUTH_SECRET` | BetterAuth signing secret |
 | `BETTER_AUTH_URL` | BetterAuth base URL and JWT issuer. Must be the **web** origin, because auth is proxied (Q-83) |
 | `BETTER_AUTH_AUDIENCE` | JWT audience expected by Express verification |
-| `STRIPE_SECRET_KEY` | Stripe secret key (test mode) |
+| `STRIPE_SECRET_KEY` | Stripe secret key. The API only starts with a test key (`sk_test_...`) |
 | `STRIPE_WEBHOOK_SECRET` | Webhook signature secret |
 | `PAYMENT_SUCCESS_URL` | Frontend redirect target after backend callback |
-| `PAYMENT_CURRENCY` | Single currency config value: `bdt` (Q-32) |
-| `PAYMENT_CURRENCY_EXPONENT` | Minor-unit exponent for `PAYMENT_CURRENCY` (e.g. 2 for USD/BDT); used by money helper (Q-71b) |
+| `PAYMENT_CURRENCY` | Single currency config value, default `bdt` (Q-32) |
+| `PAYMENT_CURRENCY_EXPONENT` | Minor-unit exponent for `PAYMENT_CURRENCY`, default `2` (BDT and USD); used by `toMinorUnits` (Q-71b) |
 | `CHECKOUT_SESSION_TTL_MIN` | Checkout session TTL minutes (constant 31, Q-62) |
 | `GEMINI_API_KEY` | Gemini API key |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud |
@@ -51,8 +51,8 @@ BETTER_AUTH_AUDIENCE=
 STRIPE_SECRET_KEY=
 STRIPE_WEBHOOK_SECRET=
 PAYMENT_SUCCESS_URL=
-PAYMENT_CURRENCY=
-PAYMENT_CURRENCY_EXPONENT=
+PAYMENT_CURRENCY=bdt
+PAYMENT_CURRENCY_EXPONENT=2
 CHECKOUT_SESSION_TTL_MIN=31
 GEMINI_API_KEY=
 CLOUDINARY_CLOUD_NAME=
