@@ -10,7 +10,7 @@ Purpose: Define dashboard statistics endpoints backed by MongoDB aggregation pip
 |---|---|
 | Auth | Buyer (User or Seller-as-buyer) |
 | Request | none |
-| Success | `200 { "totalOrders", "amountSpent", "wishlistCount", "recentOrders": [...], "recentReviews": [...] }` — recent = latest 5 (Q-23) |
+| Success | `200 { "totalOrders", "amountSpent", "wishlistCount", "recentOrders": [...], "recentReviews": [...] }` — recent = latest 5 (Q-23); `wishlistCount` as in API-USER-01 (Q-112) |
 | Errors | `401` |
 | FR · BR | FR-ANALYTICS-08 · BR-LIST-01 |
 

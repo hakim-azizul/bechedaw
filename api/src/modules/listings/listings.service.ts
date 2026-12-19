@@ -11,7 +11,7 @@ import { cancelOrdersOf } from "../orders/orders.service.js";
 import { getBlockedUntil } from "../orders/payment-block.js";
 import { getTrustScore } from "../reviews/reviews.service.js";
 import { verifyImage } from "../uploads/uploads.service.js";
-import type { User } from "../users/users.model.js";
+import { users, type User } from "../users/users.model.js";
 import { listings, type Listing } from "./listings.model.js";
 import type {
   AdminListingsInput,
@@ -261,6 +261,7 @@ export async function deleteListing(_id: ObjectId, user: User) {
     { $set: { deletedAt, updatedAt: deletedAt } },
   );
   if (!modifiedCount) throw inUse();
+  await users.updateMany({ wishlist: _id }, { $pull: { wishlist: _id } });
   return { deletedAt };
 }
 

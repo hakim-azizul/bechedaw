@@ -135,7 +135,7 @@ Hidden on the home page when the result is empty (Q-20).
   { "$project": { "totalOrders": 1, "amountSpent": 1 } }
 ]
 ```
-Wishlist count uses `$size` on `users.wishlist` in the same response; recent orders/reviews use `$sort` + `$limit: 5` (Q-23); removed reviews are left out (Q-111).
+Wishlist count is the number of listings in `users.wishlist` that are not deleted and whose seller is not banned (Q-112), in the same response; recent orders/reviews use `$sort` + `$limit: 5` (Q-23); removed reviews are left out (Q-111).
 
 ## Stage coverage
 

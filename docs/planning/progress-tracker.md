@@ -60,7 +60,7 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 40 | TASK-S-29 | Dec 21 | DONE | The payment tabs and the receipt button come with TASK-C-27 |
 | 41 | TASK-C-27 | Dec 21 | DONE | Extra commit: the receipt is a printable page instead of an .html download; OPT-03 (real PDF) stays optional. The admin decides refund requests in Manage Orders (TASK-C-30) and retries failed refunds in Transactions (TASK-C-31) |
 | 42 | TASK-S-30 | Dec 21 | DONE | Orders now also tell whether they are reviewed (`isReviewed`), for the review button of TASK-C-28. Extra commit: a removed review stays in the database, so the order cannot be reviewed again (Q-111) |
-| 43 | TASK-S-31 | Dec 21 | REVIEW | The details of a listing now also tell whether the viewer saved it (`isWishlisted`), for the wishlist button of TASK-C-29 |
+| 43 | TASK-S-31 | Dec 21 | REVIEW | The details of a listing now also tell whether the viewer saved it (`isWishlisted`), for the wishlist button of TASK-C-29. Extra commit: deleted listings leave every wishlist, and the count equals what the page shows (Q-112) |
 | 44 | TASK-C-28 | Dec 21 | TODO | |
 | 45 | TASK-C-29 | Dec 21 | TODO | |
 | 46 | TASK-S-32 | Dec 22 | TODO | |

@@ -1,10 +1,11 @@
 import { HttpError } from "../../middleware/errors.js";
 import { verifyImage } from "../uploads/uploads.service.js";
+import { countWishlist } from "../wishlist/wishlist.service.js";
 import { users, type User } from "./users.model.js";
 import type { UpdateProfileInput } from "./users.validation.js";
 
 // Lists every returned field by name, so a new database field is never exposed by accident.
-export function toProfile(user: User) {
+export async function toProfile(user: User) {
   return {
     _id: user._id,
     name: user.name,
@@ -16,7 +17,7 @@ export function toProfile(user: User) {
     sellerStatus: user.sellerStatus,
     businessName: user.businessName,
     businessDescription: user.businessDescription,
-    wishlistCount: user.wishlist.length,
+    wishlistCount: await countWishlist(user.wishlist),
   };
 }
 

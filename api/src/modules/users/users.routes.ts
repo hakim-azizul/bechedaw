@@ -7,8 +7,8 @@ import { updateProfileSchema } from "./users.validation.js";
 
 export const usersRoutes = Router();
 
-usersRoutes.get("/me", requireUser, (req, res) => {
-  res.json({ success: true, data: toProfile(req.user!) });
+usersRoutes.get("/me", requireUser, async (req, res) => {
+  res.json({ success: true, data: await toProfile(req.user!) });
 });
 
 usersRoutes.patch("/me", requireUser, async (req, res) => {

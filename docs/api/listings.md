@@ -82,7 +82,7 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 |---|---|
 | Auth | Owner seller or Admin |
 | Request | `:id` |
-| Validation | Blocked while reservation active or order in `pending \| confirmed \| shipped`; soft delete sets `deletedAt` (Q-46) |
+| Validation | Blocked while reservation active or order in `pending \| confirmed \| shipped`; soft delete sets `deletedAt` (Q-46) and removes the listing from every `users.wishlist` (Q-112) |
 | Success | `200 { "deletedAt": "<ISO>" }`; order snapshots and reviews unchanged |
 | Errors | `409 ERR_LISTING_IN_USE`, `409 ERR_LISTING_SOLD` (read-only), `403 ERR_ROLE_FORBIDDEN` (buyer), `404 ERR_NOT_FOUND` (another seller, BR-SEC-04) |
 | FR · BR | FR-LIST-04, FR-LIST-11 · BR-LIST-05, BR-LIST-07 |

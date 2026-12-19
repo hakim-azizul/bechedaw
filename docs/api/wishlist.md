@@ -2,7 +2,7 @@ Purpose: Define wishlist endpoints backed by `users.wishlist`.
 
 # Wishlist endpoints
 
-> No wishlist collection: listing ids are embedded in `users.wishlist` (Q-01).
+> No wishlist collection: listing ids are embedded in `users.wishlist` (Q-01). Every `count` here is the number of items that API-WISHLIST-01 shows (Q-112).
 
 ## API-WISHLIST-01 — `GET /api/wishlist`
 

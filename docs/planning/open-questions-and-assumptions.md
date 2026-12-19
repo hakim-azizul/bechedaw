@@ -128,6 +128,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-109 | Retry does not restart the reservation (amends Q-56/Q-72) | Build / Q-107 / Q-108 | ACCEPTED |
 | Q-110 | Refund made in Stripe's dashboard while a request is open | Build / Q-42 / Q-61 | ACCEPTED |
 | Q-111 | Removed review still counts as the order's one review | Owner / TASK-S-30 | ACCEPTED |
+| Q-112 | Deleted and hidden listings in wishlists | Owner / TASK-S-31 | ACCEPTED |
 
 ## Detail
 
@@ -243,6 +244,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-109 | Build, TASK-S-27 | Q-56 and Q-72 let a retry extend the reservation, which would undo the limits of Q-107 and Q-108. | (a) Extend; (b) keep the deadline. | (b) A retry opens a new payment page with the same deadline, and a blocked buyer cannot retry. An order whose time is up is cancelled (Q-39), so a retry answers `409` and the buyer orders again. Amends Q-56 and Q-72. | ACCEPTED |
 | Q-110 | Build, TASK-S-28 | An admin can also refund a payment in Stripe's own dashboard while the buyer's refund request is still open; the request would then stay `pending` forever. | (a) Leave it; (b) grant the request. | (b) When Stripe reports the refund, the open request becomes `approved` together with the order's `refunded` status; `decidedBy` stays `null`. | ACCEPTED |
 | Q-111 | Owner | When an admin removes a review, may the buyer review that order again? | (a) Yes, delete the review; (b) no, keep it hidden. | (b) Removing sets `reviews.deletedAt`. The review disappears everywhere, but it keeps its unique `orderId`, so a second review gets `409 ERR_REVIEW_EXISTS`. | ACCEPTED |
+| Q-112 | Owner | `wishlistCount` counts saved listings that the wishlist page hides, because they are deleted or their seller is banned. | (a) Keep it; (b) count only what the page shows. | (b) Deleting a listing removes it from every wishlist. A listing of a banned seller stays saved but is not counted until the seller is unbanned. | ACCEPTED |
 
 ## Assumption log
 
