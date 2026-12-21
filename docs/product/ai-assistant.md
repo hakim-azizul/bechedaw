@@ -19,7 +19,7 @@ Help users find listings, understand categories/conditions, and get marketplace 
 - Timeout/failure: friendly fallback message and retry.
 
 ## States
-- Loading: typing indicator.
+- Loading: typing indicator, with "Still thinking…" after 8 seconds.
 - Empty: starter prompts.
 - Error: "Assistant is unavailable, try again."
 - No results: says so honestly and shows the closest real listings, labelled as alternatives (Q-115); if nothing is similar, suggests broadening the query.

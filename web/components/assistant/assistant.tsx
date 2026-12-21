@@ -23,7 +23,7 @@ type Suggestion = Pick<Listing, "title" | "price" | "condition" | "location"> & 
   listingId: string;
   isAlternative: boolean;
 };
-type Answer = { reply: string; listings: Suggestion[]; conversationId: string };
+type Answer = { reply: string; listings: Suggestion[] };
 // An answer is missing while the assistant is thinking, or when it failed.
 type Turn = { question: string; answer?: Answer };
 
@@ -33,6 +33,19 @@ const STARTERS = [
   "How do refunds work?",
   "How can I sell on Bechedaw?",
 ];
+
+// The last 6 messages, so that the assistant understands a follow-up question. An answer also names the
+// listings that were shown with it. The API accepts at most 500 characters per message.
+function getHistory(turns: Turn[]) {
+  return turns
+    .flatMap(({ question, answer }) => {
+      if (!answer) return [];
+      const shown = answer.listings.map(({ title }) => title).join("; ");
+      const text = answer.reply + (shown && `\nListings shown: ${shown}`);
+      return [{ role: "user", text: question }, { role: "assistant", text: text.slice(0, 500) }];
+    })
+    .slice(-6);
+}
 
 // As a ref: scrolls to an element when it appears, so it is never hidden below a long chat.
 const showNow = (element: HTMLElement | null) => {
@@ -52,8 +65,8 @@ export function Assistant({ isLoggedIn }: { isLoggedIn: boolean }) {
     setError(null);
     setIsLoading(true);
     try {
-      const conversationId = earlier.findLast(({ answer }) => answer)?.answer?.conversationId;
-      const answer = await publicApi<Answer>("/ai/chat", isLoggedIn, "POST", { message: question, conversationId });
+      const body = { message: question, history: getHistory(earlier) };
+      const answer = await publicApi<Answer>("/ai/chat", isLoggedIn, "POST", body);
       setTurns([...earlier, { question, answer }]);
     } catch (err) {
       setError(err);
@@ -199,9 +212,16 @@ function SuggestionLink({ listing }: { listing: Suggestion }) {
 }
 
 function TypingIndicator() {
+  const [isSlow, setIsSlow] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsSlow(true), 8000);
+    return () => clearTimeout(timer);
+  }, []);
+
   return (
-    <div ref={showNow} role="status" className="flex w-fit scroll-mb-4 gap-1 rounded-lg bg-muted px-3 py-3">
-      <span className="sr-only">The assistant is typing</span>
+    <div ref={showNow} role="status" className="flex w-fit scroll-mb-4 items-center gap-1 rounded-lg bg-muted px-3 py-3">
+      {isSlow ? <span className="mr-1">Still thinking…</span> : <span className="sr-only">The assistant is typing</span>}
       {[0, 150, 300].map((delay) => (
         <span
           key={delay}
