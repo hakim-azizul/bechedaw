@@ -24,12 +24,14 @@ Footer
 
 ## Browse listings (`/listings`)
 ```text
-[Search + filters bar]
-[Active filters chips]
-[Result count + sort]
-[Listing card grid]
-[Pagination]
+[Filters sidebar, sticky]  [Search box]
+  Category                 [Result count ........ Sort by]
+  Condition (radio)        [Active filters chips]
+  Price range (BDT)        [Listing card grid: 3 a row]
+  Location                 [Pagination]
+  [Apply] [Clear all]
 ```
+Below 1024 px the sidebar is hidden and a Filters button beside the search box opens the same filters in a drawer from the left; the grid shows 2 cards a row from 640 px and 1 below. Category pages (`/categories/[slug]`) use the same layout without the Category filter (Q-118).
 
 ## Listing detail (`/listings/[id]`)
 ```text

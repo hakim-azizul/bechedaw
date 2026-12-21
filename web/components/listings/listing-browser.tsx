@@ -1,9 +1,8 @@
 import { SearchXIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
-import { cardGrid } from "@/components/category-card";
 import { ListingCard, ListingCardSkeleton } from "@/components/listings/listing-card";
-import { FilterChips, ListingFilters, SortSelect } from "@/components/listings/listing-filters";
+import { FilterChips, FilterPanel, FiltersSheet, SearchBox, SortSelect } from "@/components/listings/listing-filters";
 import { StaggerItem } from "@/components/motion";
 import { Pages } from "@/components/pages";
 import { Button } from "@/components/ui/button";
@@ -27,23 +26,36 @@ export function ListingBrowser({
   const key = JSON.stringify(search); // shows the skeleton again for every new search
 
   return (
-    <div className="space-y-6">
-      <ListingFilters path={path} filters={filters} categories={categories} />
-      <ActiveFilters path={path} filters={filters} categories={categories} />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div role="status" className="text-sm text-muted-foreground">
-          <Suspense key={key} fallback={<Skeleton className="inline-block h-4 w-24 align-middle" />}>
-            <ResultCount results={results} />
-          </Suspense>
+    // From 1024 px the filters are a sticky sidebar of 260 px; below, the Filters button opens them.
+    <div className="grid items-start gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <aside aria-label="Filters" className="sticky top-24 hidden rounded-xl border bg-card p-4 lg:block">
+        <h2 className="mb-4 text-lg">Filters</h2>
+        <FilterPanel path={path} filters={filters} categories={categories} />
+      </aside>
+      <div className="min-w-0 space-y-6">
+        <div className="flex gap-2">
+          <FiltersSheet path={path} filters={filters} categories={categories} />
+          <SearchBox path={path} filters={filters} />
         </div>
-        <SortSelect path={path} filters={filters} />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div role="status" className="text-sm text-muted-foreground">
+            <Suspense key={key} fallback={<Skeleton className="inline-block h-4 w-24 align-middle" />}>
+              <ResultCount results={results} />
+            </Suspense>
+          </div>
+          <SortSelect path={path} filters={filters} />
+        </div>
+        <ActiveFilters path={path} filters={filters} categories={categories} />
+        <Suspense key={key} fallback={<LoadingGrid />}>
+          <Results results={results} path={path} filters={filters} />
+        </Suspense>
       </div>
-      <Suspense key={key} fallback={<LoadingGrid />}>
-        <Results results={results} path={path} filters={filters} />
-      </Suspense>
     </div>
   );
 }
+
+// Next to the sidebar: 3 cards a row from 1024 px, 2 from 640 px, 1 below.
+const resultsGrid = "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3";
 
 type SearchResults = { results: ReturnType<typeof searchListings> };
 
@@ -69,7 +81,7 @@ async function Results({ results, path, filters }: SearchResults & Props) {
 
   return (
     <>
-      <div className={cardGrid}>
+      <div className={resultsGrid}>
         {data.map((listing, index) => (
           <StaggerItem key={listing._id} index={index}>
             <ListingCard listing={listing} />
@@ -106,8 +118,8 @@ function ActiveFilters({ path, filters, categories }: Props & { categories?: Cat
 
 function LoadingGrid() {
   return (
-    <div className={cardGrid}>
-      {Array.from({ length: 8 }, (_, index) => (
+    <div className={resultsGrid}>
+      {Array.from({ length: 6 }, (_, index) => (
         <ListingCardSkeleton key={index} />
       ))}
     </div>
