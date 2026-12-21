@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/dashboard/page-title";
+import { LinkTabs } from "@/components/link-tabs";
 import { orderStatuses, paymentStatuses } from "@/components/orders/order-badges";
 import { OrderTable } from "@/components/orders/order-list";
 import { Pages } from "@/components/pages";
@@ -23,7 +24,7 @@ export const metadata: Metadata = { title: "Manage Orders" };
 
 const PATH = "/dashboard/admin/orders";
 // sellerId and buyerId have no field: Manage Sellers and Manage Users link here with them.
-const FILTERS = ["q", "status", "paymentStatus", "from", "to", "sellerId", "buyerId", "page"] as const;
+const FILTERS = ["q", "status", "paymentStatus", "refundStatus", "from", "to", "sellerId", "buyerId", "page"] as const;
 type Filters = Partial<Record<(typeof FILTERS)[number], string>>;
 
 export default async function ManageOrdersPage({ searchParams }: PageProps<"/dashboard/admin/orders">) {
@@ -32,11 +33,18 @@ export default async function ManageOrdersPage({ searchParams }: PageProps<"/das
   const filters: Filters = Object.fromEntries(
     FILTERS.map((name) => [name, [params[name]].flat()[0]?.trim()]).filter(([, value]) => value),
   );
-  const { q, status, paymentStatus, from, to, sellerId, buyerId } = filters;
+  const { q, status, paymentStatus, refundStatus, from, to, sellerId, buyerId } = filters;
 
   return (
     <>
       <PageTitle title="Manage Orders" text="Every order on the site. Decide about refund requests here." />
+      <LinkTabs
+        label="Filter by refund request"
+        tabs={[
+          { href: PATH, label: "All orders", active: !refundStatus },
+          { href: `${PATH}?refundStatus=pending`, label: "Refund requested", active: refundStatus === "pending" },
+        ]}
+      />
       {/* The key fills the form again when the URL changes, for example with the back button. */}
       <Form
         key={JSON.stringify(filters)}
@@ -73,6 +81,7 @@ export default async function ManageOrdersPage({ searchParams }: PageProps<"/das
         </SelectField>
         <TextField name="from" label="From" type="date" defaultValue={from} />
         <TextField name="to" label="To" type="date" defaultValue={to} />
+        {refundStatus && <input type="hidden" name="refundStatus" value={refundStatus} />}
         {sellerId && <input type="hidden" name="sellerId" value={sellerId} />}
         {buyerId && <input type="hidden" name="buyerId" value={buyerId} />}
         <div className="col-span-2 flex gap-4 lg:col-span-4">

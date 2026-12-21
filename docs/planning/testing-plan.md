@@ -61,6 +61,7 @@ Some endpoints also have a script for the local API. How to run it is explained 
 
 - `api/tests/wishlist-notifications.mjs`: wishlist and notifications
 - `api/tests/user-management.mjs`: user list, ban and unban
+- `api/tests/admin-moderation.mjs`: refund request filter, transactions, retry of failed refunds, removing reviews
 
 ## Final run (Dec 23)
 

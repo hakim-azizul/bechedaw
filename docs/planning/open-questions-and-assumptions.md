@@ -129,6 +129,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-110 | Refund made in Stripe's dashboard while a request is open | Build / Q-42 / Q-61 | ACCEPTED |
 | Q-111 | Removed review still counts as the order's one review | Owner / TASK-S-30 | ACCEPTED |
 | Q-112 | Deleted and hidden listings in wishlists | Owner / TASK-S-31 | ACCEPTED |
+| Q-113 | Finding open refund requests | Owner / TASK-C-31 | ACCEPTED |
 
 ## Detail
 
@@ -245,6 +246,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-110 | Build, TASK-S-28 | An admin can also refund a payment in Stripe's own dashboard while the buyer's refund request is still open; the request would then stay `pending` forever. | (a) Leave it; (b) grant the request. | (b) When Stripe reports the refund, the open request becomes `approved` together with the order's `refunded` status; `decidedBy` stays `null`. | ACCEPTED |
 | Q-111 | Owner | When an admin removes a review, may the buyer review that order again? | (a) Yes, delete the review; (b) no, keep it hidden. | (b) Removing sets `reviews.deletedAt`. The review disappears everywhere, but it keeps its unique `orderId`, so a second review gets `409 ERR_REVIEW_EXISTS`. | ACCEPTED |
 | Q-112 | Owner | `wishlistCount` counts saved listings that the wishlist page hides, because they are deleted or their seller is banned. | (a) Keep it; (b) count only what the page shows. | (b) Deleting a listing removes it from every wishlist. A listing of a banned seller stays saved but is not counted until the seller is unbanned. | ACCEPTED |
+| Q-113 | Owner | An admin has to look through all orders to find the open refund requests. | (a) Keep it; (b) a filter in Manage Orders. | (b) "Refund requested" shows the orders whose `refundRequest.status` is `pending`, in one click. It works together with the other filters. | ACCEPTED |
 
 ## Assumption log
 

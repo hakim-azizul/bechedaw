@@ -49,6 +49,18 @@ export type Payment = {
   method: "stripe";
   status: "pending" | "paid" | "failed" | "refunded";
   createdAt: string;
+  buyer: Person;
+  seller: Person;
+};
+
+// A refund that Stripe did not accept. An admin can try it again.
+export type FailedRefund = {
+  paymentId: string;
+  orderId: string;
+  amount: number;
+  refundError: string;
+  source: "auto-refund" | "duplicate-payment" | "refund-request";
+  createdAt: string;
 };
 
 export type Receipt = {

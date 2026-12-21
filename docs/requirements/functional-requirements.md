@@ -136,7 +136,7 @@ Purpose: Define every functional requirement by module, with a stable FR-ID, own
 | FR-ADMIN-03 | Manage Sellers: filter by `sellerStatus`, review applications, approve/reject, suspend/ban, view listings and sales. | Admin | BR-ADMIN-01, BR-ADMIN-02, BR-AUTH-06, BR-EXT-01, BR-SEC-05 | One queue; banned sellers' listings hidden; in-flight orders visible. |
 | FR-ADMIN-04 | Manage Listings: search, filter, sort, approve/reject, feature/unfeature, remove. | Admin | BR-LIST-01, BR-ADMIN-02 | Uses Challenge 2 backend query contract. |
 | FR-ADMIN-05 | Manage Categories CRUD. | Admin | BR-LIST-06 | Delete with attached listing → `409` and a meaningful message. |
-| FR-ADMIN-06 | Manage Orders: search by id/user, filter by status/payment status/date, view details, handle refund requests. | Admin | BR-PAY-06 | Refund decision enforces Q-08 guard. |
+| FR-ADMIN-06 | Manage Orders: search by id/user, filter by status/payment status/date/open refund request (Q-113), view details, handle refund requests. | Admin | BR-PAY-06 | Refund decision enforces Q-08 guard. |
 | FR-ADMIN-07 | Manage Transactions: transaction id, order id, buyer, seller, amount, method, status; revenue monitoring. | Admin | BR-DATA-02 | Reads from `payments` with lookup to orders/users. |
 | FR-ADMIN-08 | Manage Reviews: view all, remove abusive/fraudulent. | Admin | — | Removal confirmation dialog required. |
 | FR-ADMIN-09 | Platform-wide analytics and monthly listing/order trends via aggregation. | Admin | — | All statistics computed backend; no frontend aggregation. |

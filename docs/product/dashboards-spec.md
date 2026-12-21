@@ -39,7 +39,7 @@ Purpose: Specify dashboard pages, widgets, tables, actions, and data endpoints.
 | Manage Sellers | Accounts tab filtered by `sellerStatus`; Applications tab with Incomplete badge | `API-ADMIN-02`, `API-SELLERAPP-04` | Approve/reject (`API-SELLERAPP-05/06`), view document (`API-UPLOAD-02`), suspend/ban and unban (`API-USER-05/06`), view listings (`API-ADMIN-05`) and sales (`API-ORDER-10`) by `sellerId` | Approve/reject/ban confirm |
 | Manage Listings | Listings table in any status; search, filter, sort | `API-ADMIN-05` | Approve (`API-LISTING-08`), reject (`API-LISTING-09`), feature (`API-LISTING-10`), remove (`API-LISTING-11`) | Reject/remove confirm |
 | Manage Categories | Categories table | `API-CATEGORY-01/03/04/05` | Create/edit/delete | Delete confirm |
-| Manage Orders | Orders table; search by id or user; filter by status, payment status, date | `API-ORDER-10` | View, approve/reject refund (`API-ORDER-11`) | Refund decision confirm |
+| Manage Orders | Orders table; search by id or user; filter by status, payment status, date; "Refund requested" shows the open refund requests in one click (Q-113) | `API-ORDER-10` | View, approve/reject refund (`API-ORDER-11`) | Refund decision confirm |
 | Transactions | Payments table (transaction id, order id, buyer, seller, amount, method, status), revenue total, needs-attention list | `API-ADMIN-03`, `API-ADMIN-04` | Retry refund (`API-PAYMENT-07`) | Retry confirm |
 | Manage Reviews | Reviews table | `API-REVIEW-04`, `API-REVIEW-05` | Remove review | Remove review dialog |
 | Profile | Same form as the user profile (Q-77) | `API-USER-01`, `API-USER-02` | Save profile | None |

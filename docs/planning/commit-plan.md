@@ -68,7 +68,7 @@ git push
 | 45 | Dec 21 | TASK-C-29 | `web docs` | `feat(web): add wishlist and notification bell` |
 | 46 | Dec 22 | TASK-S-32 | `api docs` | `feat(api): add user management and ban propagation` |
 | 47 | Dec 22 | TASK-C-30 | `web docs` | `feat(web): add admin user and order management` |
-| 48 | Dec 22 | TASK-C-31 | `web docs` | `feat(web): add admin transactions and review moderation` |
+| 48 | Dec 22 | TASK-C-31 | `api web docs` | `feat(web): add admin transactions and review moderation` |
 | 49 | Dec 22 | TASK-S-33 | `api docs` | `feat(api): add dashboard analytics pipelines` |
 | 50 | Dec 22 | TASK-C-32 | `web docs` | `feat(web): add dashboard statistics and charts` |
 | 51 | Dec 22 | TASK-S-34 | `api docs` | `feat(api): add bechedaw assistant endpoints` |

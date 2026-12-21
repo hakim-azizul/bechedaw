@@ -33,11 +33,13 @@ export function listSales(seller: User, { status, ...page }: OrderListInput) {
 }
 
 // For admins. `q` is an order id, or a part of the name or email of the buyer or seller.
-export async function searchOrders({ status, paymentStatus, from, to, sellerId, buyerId, q, ...page }: AdminOrdersInput) {
+export async function searchOrders(input: AdminOrdersInput) {
+  const { status, paymentStatus, refundStatus, from, to, sellerId, buyerId, q, ...page } = input;
   return findPage(
     {
       ...(status && { status }),
       ...(paymentStatus && { paymentStatus }),
+      ...(refundStatus && { "refundRequest.status": refundStatus }),
       ...(sellerId && { sellerId }),
       ...(buyerId && { buyerId }),
       ...createdBetween(from, to),

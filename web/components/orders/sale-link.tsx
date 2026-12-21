@@ -7,7 +7,7 @@ import { api, errorMessage } from "@/lib/api";
 import type { OrderDetails } from "@/lib/orders";
 
 // The title of a sale. A click loads the order and opens it in the drawer (Q-78).
-export function SaleLink({ orderId, title }: { orderId: string; title: string }) {
+export function SaleLink({ orderId, title, isAdmin }: { orderId: string; title: string; isAdmin?: boolean }) {
   const [order, setOrder] = useState<OrderDetails>();
 
   async function handleClick() {
@@ -27,7 +27,7 @@ export function SaleLink({ orderId, title }: { orderId: string; title: string })
       >
         {title}
       </button>
-      {order && <SaleDetails order={order} onClose={() => setOrder(undefined)} />}
+      {order && <SaleDetails order={order} isAdmin={isAdmin} onClose={() => setOrder(undefined)} />}
     </>
   );
 }

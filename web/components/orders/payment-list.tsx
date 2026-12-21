@@ -24,49 +24,69 @@ export async function PaymentList({ side, path, page }: { side: Side; path: stri
 
   return (
     <>
-      <Card className="py-0">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="pl-4">Transaction</TableHead>
-              <TableHead className="hidden lg:table-cell">Amount</TableHead>
-              <TableHead className="hidden lg:table-cell">Method</TableHead>
-              <TableHead className="pr-4 lg:pr-2">Status</TableHead>
-              <TableHead className="hidden pr-4 lg:table-cell">Date</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.map(({ _id, orderId, transactionId, title, amount, status, createdAt }) => (
-              <TableRow key={_id}>
-                <TableCell className="space-y-0.5 pl-4 whitespace-normal">
-                  {side === "buyer" ? (
-                    <Link
-                      href={`/dashboard/user/orders/${orderId}`}
-                      className="font-medium wrap-anywhere underline-offset-4 hover:underline"
-                    >
-                      {title}
-                    </Link>
-                  ) : (
-                    <SaleLink orderId={orderId} title={title} />
-                  )}
-                  <p className="text-sm text-muted-foreground wrap-anywhere">ID {transactionId}</p>
-                  {/* On small screens the other columns are hidden, so their values are here. */}
-                  <p className="text-sm text-muted-foreground lg:hidden">
-                    {formatPrice(amount)} · Stripe · {formatDateTime(createdAt)}
-                  </p>
-                </TableCell>
-                <TableCell className="hidden lg:table-cell">{formatPrice(amount)}</TableCell>
-                <TableCell className="hidden lg:table-cell">Stripe</TableCell>
-                <TableCell className="pr-4 lg:pr-2">
-                  <PaymentBadge paymentStatus={status} />
-                </TableCell>
-                <TableCell className="hidden pr-4 lg:table-cell">{formatDateTime(createdAt)}</TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </Card>
+      <PaymentTable payments={data} side={side} />
       <Pages {...meta} url={(number) => `${path}?tab=payments&page=${number}`} />
     </>
+  );
+}
+
+// Transactions shows the same table, with the order id and both the buyer and the seller.
+export function PaymentTable({ payments, side }: { payments: Payment[]; side: Side | "admin" }) {
+  return (
+    <Card className="py-0">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="pl-4">Transaction</TableHead>
+            {side === "admin" && <TableHead className="hidden lg:table-cell">Buyer and seller</TableHead>}
+            <TableHead className="hidden lg:table-cell">Amount</TableHead>
+            <TableHead className="hidden lg:table-cell">Method</TableHead>
+            <TableHead className="pr-4 lg:pr-2">Status</TableHead>
+            <TableHead className="hidden pr-4 lg:table-cell">Date</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {payments.map(({ _id, orderId, transactionId, title, amount, status, createdAt, buyer, seller }) => (
+            <TableRow key={_id}>
+              <TableCell className="space-y-0.5 pl-4 whitespace-normal">
+                {side === "buyer" ? (
+                  <Link
+                    href={`/dashboard/user/orders/${orderId}`}
+                    className="font-medium wrap-anywhere underline-offset-4 hover:underline"
+                  >
+                    {title}
+                  </Link>
+                ) : (
+                  <SaleLink orderId={orderId} title={title} isAdmin={side === "admin"} />
+                )}
+                <p className="text-sm text-muted-foreground wrap-anywhere">ID {transactionId}</p>
+                {side === "admin" && <p className="text-sm text-muted-foreground wrap-anywhere">Order {orderId}</p>}
+                {/* On small screens the other columns are hidden, so their values are here. */}
+                <p className="text-sm text-muted-foreground lg:hidden">
+                  {formatPrice(amount)} · Stripe · {formatDateTime(createdAt)}
+                </p>
+                {side === "admin" && (
+                  <p className="text-sm text-muted-foreground wrap-anywhere lg:hidden">
+                    Buyer: {buyer.name}, Seller: {seller.name}
+                  </p>
+                )}
+              </TableCell>
+              {side === "admin" && (
+                <TableCell className="hidden whitespace-normal lg:table-cell">
+                  <p className="wrap-anywhere">Buyer: {buyer.name}</p>
+                  <p className="wrap-anywhere text-muted-foreground">Seller: {seller.name}</p>
+                </TableCell>
+              )}
+              <TableCell className="hidden lg:table-cell">{formatPrice(amount)}</TableCell>
+              <TableCell className="hidden lg:table-cell">Stripe</TableCell>
+              <TableCell className="pr-4 lg:pr-2">
+                <PaymentBadge paymentStatus={status} />
+              </TableCell>
+              <TableCell className="hidden pr-4 lg:table-cell">{formatDateTime(createdAt)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Card>
   );
 }

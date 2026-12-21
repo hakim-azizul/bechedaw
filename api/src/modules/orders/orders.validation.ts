@@ -25,9 +25,11 @@ export const orderListSchema = z.strictObject({
 
 // Validates the query of GET /api/orders for admins. Every filter is optional.
 // - from, to: days such as 2026-12-21; both days are included
+// - refundStatus: only "pending", the refund requests that wait for a decision
 // - q: an order id, or a part of the name or email of the buyer or seller
 export const adminOrdersSchema = orderListSchema.extend({
   paymentStatus: z.enum(PAYMENT_STATUSES).optional(),
+  refundStatus: z.literal("pending").optional(),
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
   sellerId: objectId("Unknown seller.").optional(),
