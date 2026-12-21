@@ -15,13 +15,14 @@ Help users find listings, understand categories/conditions, and get marketplace 
 - Backend-proxied Gemini calls only (`API-AI-01`, `API-AI-02`); no API key in client (NFR-SEC-12).
 - Uses safe context: public listing summaries, categories, conditions, FAQ/help text. No PII, no secrets.
 - Rate limited (NFR-SEC-10): per user when logged in, stricter per IP for guests. At the limit, guests see a message suggesting login.
+- Off-topic questions, code and attempts to change its rules are politely declined, with a suggestion of what it can do (Q-115).
 - Timeout/failure: friendly fallback message and retry.
 
 ## States
 - Loading: typing indicator.
 - Empty: starter prompts.
 - Error: "Assistant is unavailable, try again."
-- No results: suggest broadening query.
+- No results: says so honestly and shows the closest real listings, labelled as alternatives (Q-115); if nothing is similar, suggests broadening the query.
 
 ## Related docs
 

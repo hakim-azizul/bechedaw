@@ -6,6 +6,7 @@ import { client, db } from "./config/mongo.js";
 import { ensureIndexes } from "./db/indexes.js";
 import { errorHandler, HttpError, notFound } from "./middleware/errors.js";
 import { adminRoutes } from "./modules/admin/admin.routes.js";
+import { aiAssistantRoutes } from "./modules/ai-assistant/ai-assistant.routes.js";
 import { analyticsRoutes } from "./modules/analytics/analytics.routes.js";
 import { authRoutes } from "./modules/auth/auth.routes.js";
 import { categoriesRoutes } from "./modules/categories/categories.routes.js";
@@ -73,6 +74,7 @@ app.use("/api/notifications", notificationsRoutes);
 app.use("/api/seller-applications", sellerApplicationsRoutes);
 app.use("/api/admin", adminRoutes);
 app.use("/api/analytics", analyticsRoutes);
+app.use("/api/ai", aiAssistantRoutes);
 
 // These two stay last: unknown routes first, then every error.
 app.use(notFound);

@@ -9,13 +9,13 @@ Purpose: Define the Bechedaw Assistant endpoints, including the backend-only Gem
 | Item | Detail |
 |---|---|
 | Auth | Public with `optionalAuth` (Q-85). Rate limited (`429`): per user when logged in, stricter per IP for guests |
-| Request | `{ "message": string, "conversationId?" }` |
-| Validation | `message` 1–1000 chars; no direct provider key from client; prompt injection treated as untrusted text |
-| Success | `200 { "reply": string, "listings": [{ "listingId", "title", "price", "condition", "location" }], "loading": false }` — every `listingId` must resolve to a real approved, non-banned, non-deleted listing |
-| Errors | `400 ERR_EMPTY_MESSAGE`, `429 ERR_RATE_LIMIT`, `502 ERR_AI_PROVIDER` with friendly retry message |
+| Request | `{ "message": string, "conversationId?" }`; `conversationId` comes from the previous answer and continues that chat (Q-114) |
+| Validation | `message` 1–500 chars; no direct provider key from client; prompt injection treated as untrusted text |
+| Success | `200 { "reply": string, "listings": [{ "listingId", "title", "price", "condition", "location", "isAlternative": boolean }], "conversationId": string }`. At most 6 exact matches, or at most 3 alternatives (`isAlternative: true`) when nothing matches exactly (Q-115). `reply` is plain text: show it as text, never as HTML. All their fields are read from the database after the model has answered; ids that were not sent to the model, or are not available any more, are dropped, and then `reply` is replaced by a fixed English sentence (Q-114) |
+| Errors | `400 ERR_EMPTY_MESSAGE`, `422 ERR_VALIDATION` (too long or unknown field), `429 ERR_RATE_LIMIT`, `502 ERR_AI_PROVIDER` with friendly retry message |
 | FR · BR | FR-AI-01, FR-AI-02, FR-AI-03, FR-AI-04, FR-AI-05, FR-AI-06, FR-AI-07 · NFR-SEC-12 |
 
-Safe context sent to Gemini: `title`, `price`, `condition`, `location`, `categoryName`, `listingId`, `images`, review ratings only from `{ status:'approved', sellerIsBanned:false, deletedAt:null }`. Never sent: password hashes, documents, payment responses, private user data.
+Safe context sent to Gemini: `title`, `price`, `condition`, `location`, `categoryName`, `listingId` only from `{ status:'approved', sellerIsBanned:false, deletedAt:null }` and not reserved, plus active categories and fixed help text. `images` and review ratings are safe too, but are not sent because nothing needs them. Never sent: password hashes, documents, payment responses, private user data.
 
 ## API-AI-02 — `GET /api/ai/categories`
 
@@ -29,7 +29,7 @@ Safe context sent to Gemini: `title`, `price`, `condition`, `location`, `categor
 
 ## Error handling
 
-Provider timeout or error → friendly message plus retry action, no blank screen; frontend shows a typing indicator while pending (FR-AI-06).
+Provider timeout or error, or a missing or invalid key → friendly message plus retry action, no blank screen; frontend shows a typing indicator while pending (FR-AI-06).
 
 ## Related docs
 

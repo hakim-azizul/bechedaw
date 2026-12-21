@@ -10,6 +10,7 @@ const originSchema = z.url().transform((url) => new URL(url).origin);
 // - STRIPE_SECRET_KEY: only a test key is accepted, because this project must never take real money
 // - STRIPE_WEBHOOK_SECRET: proves that a webhook call really comes from Stripe
 // - PAYMENT_SUCCESS_URL: the web page that shows the result of a payment
+// - GEMINI_API_KEY: optional; without it only the AI assistant is unavailable (Q-114)
 // - CHECKOUT_SESSION_TTL_MIN: how long Stripe's payment page stays open. Stripe allows 30 minutes to 24 hours
 // - PAYMENT_CURRENCY, PAYMENT_CURRENCY_EXPONENT: optional; the default is BDT, which has 2 decimals
 const envSchema = z.object({
@@ -26,6 +27,7 @@ const envSchema = z.object({
   STRIPE_SECRET_KEY: z.string().trim().startsWith("sk_test_", "Use a Stripe test key (sk_test_...)."),
   STRIPE_WEBHOOK_SECRET: z.string().trim().startsWith("whsec_"),
   PAYMENT_SUCCESS_URL: z.url(),
+  GEMINI_API_KEY: z.string().trim().optional(),
   PAYMENT_CURRENCY: z.string().trim().toLowerCase().length(3).default("bdt"),
   PAYMENT_CURRENCY_EXPONENT: z.coerce.number().int().min(0).max(3).default(2),
   CHECKOUT_SESSION_TTL_MIN: z.coerce.number().int().min(31).max(1439).default(31),

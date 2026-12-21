@@ -31,7 +31,7 @@ const inUse = () =>
 export const visible = { status: "approved", sellerIsBanned: false, deletedAt: null } as const;
 
 // True for a listing that no buyer is paying for right now. An expired reservation does not count.
-const notReserved = (): Filter<Listing> => ({ reservedUntil: { $not: { $gt: new Date() } } });
+export const notReserved = (): Filter<Listing> => ({ reservedUntil: { $not: { $gt: new Date() } } });
 const isReserved = (listing: Pick<Listing, "reservedUntil">) => !!listing.reservedUntil && listing.reservedUntil > new Date();
 
 export const sortBy = {

@@ -20,7 +20,10 @@ flowchart LR
 | Key backend-only | `GEMINI_API_KEY` in server env; no `NEXT_PUBLIC_*` AI key |
 | All calls proxied | Browser never calls Google directly |
 | Safe data only | Send `title`, `price`, `condition`, `location`, `categoryName`, `listingId`, `images`, review ratings; never password hashes, documents, payment responses, or private user data |
-| Never invent | System prompt requires citations to real `listingId`s from context; if none match, answer that no matching listing exists |
+| Never invent | The model returns only `listingId`s from the context. The API accepts only ids it sent, reads those listings from the database again and drops every other id, so the shown title, price and availability are always real. If none match, the answer says so |
+| Model | `gemini-3.5-flash-lite` through the Interactions API, and `gemini-helium` once when the first answers `429` or `503`; one call per message with the newest 200 available listings (Q-114) |
+| Prompt injection | User text and listing titles are data. The prompt holds only public data and no secrets, and the model has no tools, so a successful trick reveals and changes nothing (Q-115) |
+| Timeout | 25 seconds per model, then `502 ERR_AI_PROVIDER` |
 | Categories/FAQ | Answer from a fixed platform-data allowlist derived from brief processes |
 | Loading/errors | Frontend shows typing indicator; provider failure → friendly message + retry |
 | Access | Guests and logged-in users; guests have a stricter per-IP limit (Q-85) |

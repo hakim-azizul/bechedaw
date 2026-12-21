@@ -67,8 +67,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 47 | TASK-C-30 | Dec 22 | DONE | When Stripe refuses an approved refund, the request stays approved; the retry button comes with TASK-C-31 |
 | 48 | TASK-C-31 | Dec 22 | DONE | Also the "Refund requested" filter in Manage Orders, with a small API change (Q-113) |
 | 49 | TASK-S-33 | Dec 22 | DONE | The stat cards and charts come with TASK-C-32 |
-| 50 | TASK-C-32 | Dec 22 | REVIEW | Charts are plain HTML and SVG, without a chart package. Small API change: `totalSellers` also has a `total`. The monthly listing trend was already in the API since TASK-S-33 |
-| 51 | TASK-S-34 | Dec 22 | TODO | |
+| 50 | TASK-C-32 | Dec 22 | DONE | Charts are plain HTML and SVG, without a chart package. Small API change: `totalSellers` also has a `total`. The monthly listing trend was already in the API since TASK-S-33 |
+| 51 | TASK-S-34 | Dec 22 | REVIEW | Open: the rules of Q-115 still have to be checked with the real Gemini, which was overloaded (`tests/ai-assistant.mjs`, part 2). The chat window comes with TASK-C-33 |
 | 52 | TASK-C-33 | Dec 22 | TODO | |
 | 53 | TASK-S-35 | Dec 23 | TODO | |
 | 54 | TASK-C-34 | Dec 23 | TODO | |

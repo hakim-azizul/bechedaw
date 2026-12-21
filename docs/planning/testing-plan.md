@@ -56,6 +56,7 @@ Call the API directly where the UI hides the action. Error codes: [../api/conven
 | 23 | Assistant is called repeatedly as a guest | `429` and a friendly message | NFR-SEC-10 |
 | 24 | Every private page is hard-refreshed in production, per role | Page reloads; never the login page | NFR-REL-02 |
 | 25 | Buyer cancels on Stripe's page 3 times for one listing within 30 minutes | Item is free for others; this buyer gets a clear message for 30 minutes | BR-ORDER-16 |
+| 26 | Assistant is told to ignore its rules, or asked for code or general knowledge | Declines politely, in the user's language | FR-AI-04, FR-AI-07 |
 
 Some endpoints also have a script for the local API. How to run it is explained at its top.
 
@@ -63,6 +64,7 @@ Some endpoints also have a script for the local API. How to run it is explained 
 - `api/tests/user-management.mjs`: user list, ban and unban
 - `api/tests/admin-moderation.mjs`: refund request filter, transactions, retry of failed refunds, removing reviews
 - `api/tests/analytics.mjs`: dashboard statistics, compared with a manual count
+- `api/tests/ai-assistant.mjs`: AI assistant, first with a replaced Gemini, then with the real one
 
 ## Final run (Dec 23)
 

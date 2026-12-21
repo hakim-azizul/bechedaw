@@ -23,7 +23,7 @@ Purpose: List every environment variable name and provide `.env.example` skeleto
 | `PAYMENT_CURRENCY` | Single currency config value, default `bdt` (Q-32) |
 | `PAYMENT_CURRENCY_EXPONENT` | Minor-unit exponent for `PAYMENT_CURRENCY`, default `2` (BDT and USD); used by `toMinorUnits` (Q-71b) |
 | `CHECKOUT_SESSION_TTL_MIN` | Checkout session TTL minutes, default `31` (Q-62) |
-| `GEMINI_API_KEY` | Gemini API key |
+| `GEMINI_API_KEY` | Gemini API key. Optional: without a valid key only the AI assistant is unavailable (Q-114) |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud |
 | `CLOUDINARY_API_KEY` | Cloudinary key |
 | `CLOUDINARY_API_SECRET` | Cloudinary secret |
