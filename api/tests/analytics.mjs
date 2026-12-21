@@ -187,9 +187,10 @@ try {
   const count = (rows, field, value) => rows.filter((row) => row[field] === value).length;
   const kept = allListings.filter(({ deletedAt }) => !deletedAt);
   const paid = allOrders.filter(({ paymentStatus }) => paymentStatus === "paid");
+  const [pendingSellers, approvedSellers] = ["pending", "approved"].map((status) => count(allUsers, "sellerStatus", status));
   same("admin overview", await get("/admin/overview", admin), {
     totalUsers: allUsers.length,
-    totalSellers: { pending: count(allUsers, "sellerStatus", "pending"), approved: count(allUsers, "sellerStatus", "approved") },
+    totalSellers: { total: pendingSellers + approvedSellers, pending: pendingSellers, approved: approvedSellers },
     totalListings: {
       total: kept.length, active: count(kept, "status", "approved"), pending: count(kept, "status", "pending"), sold: count(kept, "status", "sold"),
     },

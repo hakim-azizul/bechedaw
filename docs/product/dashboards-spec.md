@@ -8,7 +8,7 @@ Purpose: Specify dashboard pages, widgets, tables, actions, and data endpoints.
 
 | Page | Widget/Table | Data (API) | Actions | Confirmation |
 |---|---|---|---|---|
-| Overview | Total Orders, Amount Spent, Wishlist Count, Recent Orders, Recent Reviews | `API-ANALYTICS-01`, `API-WISHLIST-01` | Click-through to detail pages | None |
+| Overview | Total Orders, Amount Spent, Wishlist Count, Recent Orders, Recent Reviews | `API-ANALYTICS-01` | Click-through to detail pages | None |
 | My Orders | Orders table (id, title, amount, payment status, order status) | `API-ORDER-02` | View detail, download receipt (paid), mark delivered (shipped), leave review (delivered, `API-REVIEW-01`), cancel (`API-ORDER-04`), retry payment (`API-PAYMENT-01`), request refund (`API-ORDER-07`) | Cancel order dialog; mark delivered dialog; refund request dialog |
 | My Orders: Payments tab | Payment history (transaction id, amount, method, status, date) | `API-PAYMENT-05` (`scope=mine`) | Open order | None |
 | Order detail | Listing details, seller info, amount, payment status, timeline, receipt | `API-ORDER-03`, `API-ORDER-09` | Mark as Delivered (`API-ORDER-06`, after shipping), Leave a Review (`API-REVIEW-01`, after delivery), request refund (`API-ORDER-07`), download receipt (opens `/dashboard/receipts/[orderId]`, a page to print or save as PDF), retry/cancel per state | Mark delivered, refund request and cancel dialogs |
@@ -34,7 +34,7 @@ Purpose: Specify dashboard pages, widgets, tables, actions, and data endpoints.
 
 | Page | Widget/Table | Data (API) | Actions | Confirmation |
 |---|---|---|---|---|
-| Overview | Total users, sellers (pending + approved), listings (active/pending/sold), orders, revenue, pending seller applications. Charts: monthly listings and orders (line), monthly revenue (line), listing status (donut), popular categories (bar), application approvals (bar) | `API-ANALYTICS-03`, `API-ANALYTICS-06`, `API-ANALYTICS-07` | Click-through | None |
+| Overview | Total users, sellers (pending + approved), listings (active/pending/sold), orders, revenue, pending seller applications. Charts: monthly listings (line) next to monthly orders (line), monthly revenue (line), listing status (donut), popular categories (bar), application approvals (bar) | `API-ANALYTICS-03`, `API-ANALYTICS-06`, `API-ANALYTICS-07` | Click-through | None |
 | Manage Users | Users table, search by name or email | `API-USER-03` | View details with orders (`API-USER-04`), ban/unban (`API-USER-05/06`), promote (`API-USER-07`) | Ban/unban/promote confirm |
 | Manage Sellers | Accounts tab filtered by `sellerStatus`; Applications tab with Incomplete badge | `API-ADMIN-02`, `API-SELLERAPP-04` | Approve/reject (`API-SELLERAPP-05/06`), view document (`API-UPLOAD-02`), suspend/ban and unban (`API-USER-05/06`), view listings (`API-ADMIN-05`) and sales (`API-ORDER-10`) by `sellerId` | Approve/reject/ban confirm |
 | Manage Listings | Listings table in any status; search, filter, sort | `API-ADMIN-05` | Approve (`API-LISTING-08`), reject (`API-LISTING-09`), feature (`API-LISTING-10`), remove (`API-LISTING-11`) | Reject/remove confirm |

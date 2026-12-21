@@ -76,9 +76,14 @@ On `users` (gives `totalUsers` and `totalSellers` by status):
 [
   { "$group": {
       "_id": null,
-      "total": { "$sum": 1 },
+      "totalUsers": { "$sum": 1 },
       "pending": { "$sum": { "$cond": [{ "$eq": ["$sellerStatus", "pending"] }, 1, 0] } },
       "approved": { "$sum": { "$cond": [{ "$eq": ["$sellerStatus", "approved"] }, 1, 0] } }
+  } },
+  { "$project": {
+      "_id": 0,
+      "totalUsers": 1,
+      "totalSellers": { "total": { "$add": ["$pending", "$approved"] }, "pending": "$pending", "approved": "$approved" }
   } }
 ]
 ```
@@ -152,7 +157,7 @@ Hidden on the home page when the result is empty (Q-20).
 |---|---|
 | `$match` | 1, 2, 3, 4, 5, 6, 7 (trend), 8, 9, 10 |
 | `$group` | 1, 2, 3, 4, 5, 6, 7, 8, 10 |
-| `$project` | 1, 2, 3, 4, 5, 7, 8, 9, 10 |
+| `$project` | 1, 2, 3, 4, 5, 6 (users), 7, 8, 9, 10 |
 | `$lookup` | 1 (orders branch), 5, 9 |
 | `$sort` | 1, 2, 3, 5, 7, 9, 10 |
 

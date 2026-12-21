@@ -65,13 +65,20 @@ export async function getAdminOverview() {
   const [[accounts], totalListings, sales, monthlyListingTrend, monthlyOrderTrend, monthlyRevenueTrend] =
     await Promise.all([
       users
-        .aggregate<{ total: number; pending: number; approved: number }>([
+        .aggregate<{ totalUsers: number; totalSellers: { total: number; pending: number; approved: number } }>([
           {
             $group: {
               _id: null,
-              total: { $sum: 1 },
+              totalUsers: { $sum: 1 },
               pending: countIf("sellerStatus", "pending"),
               approved: countIf("sellerStatus", "approved"),
+            },
+          },
+          {
+            $project: {
+              _id: 0,
+              totalUsers: 1,
+              totalSellers: { total: { $add: ["$pending", "$approved"] }, pending: "$pending", approved: "$approved" },
             },
           },
         ])
@@ -82,10 +89,8 @@ export async function getAdminOverview() {
       monthlyTrend(orders, "orders", 1, { match: paid }),
       monthlyTrend(orders, "revenue", "$amount", { match: paid }),
     ]);
-  const { total, pending, approved } = accounts!; // never empty: the admin who asks has an account
   return {
-    totalUsers: total,
-    totalSellers: { pending, approved },
+    ...accounts!, // never empty: the admin who asks has an account
     totalListings,
     totalOrders: sales.count,
     totalRevenue: sales.revenue,

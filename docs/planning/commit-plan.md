@@ -70,7 +70,7 @@ git push
 | 47 | Dec 22 | TASK-C-30 | `web docs` | `feat(web): add admin user and order management` |
 | 48 | Dec 22 | TASK-C-31 | `api web docs` | `feat(web): add admin transactions and review moderation` |
 | 49 | Dec 22 | TASK-S-33 | `api docs` | `feat(api): add dashboard analytics pipelines` |
-| 50 | Dec 22 | TASK-C-32 | `web docs` | `feat(web): add dashboard statistics and charts` |
+| 50 | Dec 22 | TASK-C-32 | `api web docs` | `feat(web): add dashboard statistics and charts` |
 | 51 | Dec 22 | TASK-S-34 | `api docs` | `feat(api): add bechedaw assistant endpoints` |
 | 52 | Dec 22 | TASK-C-33 | `web docs` | `feat(web): add bechedaw assistant chat` |
 | 53 | Dec 23 | TASK-S-35 | `docs` | `docs: record the production demo data check` |
