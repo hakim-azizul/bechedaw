@@ -41,12 +41,14 @@ Real demo passwords are written only in the root README, at submission (NFR-OPS-
 
 ## Verification checklist
 
-- [ ] The admin, user and seller accounts log in and reach their dashboards.
-- [ ] Pending seller's seller-only API calls return `403`.
-- [ ] Browse page shows at least two pages of approved listings.
-- [ ] Banned-seller and soft-deleted listings are absent from public results.
-- [ ] Admin dashboard aggregates return non-zero values.
-- [ ] Duplicate review and duplicate paid-payment attempts fail with `409`.
+Passed on the production database on 2026-12-21 (TASK-S-35).
+
+- [x] The admin, user and seller accounts log in and reach their dashboards.
+- [x] Pending seller's seller-only API calls return `403`.
+- [x] Browse page shows at least two pages of approved listings.
+- [x] Banned-seller and soft-deleted listings are absent from public results.
+- [x] Admin dashboard aggregates return non-zero values.
+- [x] Duplicate review and duplicate paid-payment attempts fail with `409`.
 
 ## Related docs
 
