@@ -69,7 +69,7 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 49 | TASK-S-33 | Dec 22 | DONE | The stat cards and charts come with TASK-C-32 |
 | 50 | TASK-C-32 | Dec 22 | DONE | Charts are plain HTML and SVG, without a chart package. Small API change: `totalSellers` also has a `total`. The monthly listing trend was already in the API since TASK-S-33 |
 | 51 | TASK-S-34 | Dec 22 | DONE | Open: four of the five checks with the real Gemini (`tests/ai-assistant.mjs`, part 2), see task 52 |
-| 52 | TASK-C-33 | Dec 22 | REVIEW | The chat is kept while changing pages, not after a reload. Real Gemini test run once, 5 calls: the injection attempt was declined. Still open, because the first model was overloaded (503) and the daily limit of the backup model was used up (429): the iPhone X example, alternatives, the code request and the off-topic question in Bangla |
+| 52 | TASK-C-33 | Dec 22 | DONE | The chat is kept while changing pages, not after a reload. Real Gemini test run once, 5 calls: the injection attempt was declined. Still open, because the first model was overloaded (503) and the daily limit of the backup model was used up (429): the iPhone X example, alternatives, the code request and the off-topic question in Bangla. The owner checks these on the live site. Extra commit: an overloaded model is asked again twice, and the backup model is now `gemini-3.1-flash-lite` (Q-114) |
 | 53 | TASK-S-35 | Dec 23 | TODO | |
 | 54 | TASK-C-34 | Dec 23 | TODO | |
 | 55 | TASK-C-35 | Dec 23 | TODO | |

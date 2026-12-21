@@ -121,15 +121,31 @@ try {
   res = await ask("phone");
   check("an id that was not sent is refused", res.data.listings.length === 0, res);
 
-  const busy = (status) => () => (models.length === 1 ? new Response("busy", { status }) : says("Backup.", [])());
-  for (const status of [429, 503]) {
-    mockGemini(busy(status));
+  const MAIN = "gemini-3.5-flash-lite";
+  const BACKUP = "gemini-3.1-flash-lite";
+  // Answers with this status for the first `times` requests.
+  const busy = (status, times) => () => (models.length <= times ? new Response("busy", { status }) : says("Answer.", [])());
+  const cases = [
+    ["503 once: the same model answers after 1 s", 503, 1, [MAIN, MAIN], 1000],
+    ["503 twice: the same model answers after 3 s", 503, 2, [MAIN, MAIN, MAIN], 3000],
+    ["503 three times: the backup model answers", 503, 3, [MAIN, MAIN, MAIN, BACKUP], 3000],
+    ["429: the backup model answers at once", 429, 1, [MAIN, BACKUP], 0],
+  ];
+  for (const [name, status, times, expected, delay] of cases) {
+    mockGemini(busy(status, times));
+    const start = Date.now();
     res = await ask("phone");
-    check(`${status}: the backup model answers`, res.data?.reply === "Backup." && models.join() === "gemini-3.5-flash-lite,gemini-helium", { res, models });
+    const ms = Date.now() - start;
+    check(name, res.data?.reply === "Answer." && models.join() === expected.join() && ms >= delay - 50 && ms < delay + 1000, { res, models, ms });
+    const level = sent.body.generation_config?.thinking_level;
+    check("  thinking level only for the main model", level === (sent.body.model === MAIN ? "low" : undefined), sent.body.generation_config);
   }
+  mockGemini(() => (models.length === 1 ? new Response("busy", { status: 503 }) : new Response("limit", { status: models.length === 2 ? 429 : 503 })));
+  res = await ask("phone");
+  check("503, then 429: goes to the backup without another retry", res.status === 502 && models.join() === [MAIN, MAIN, BACKUP].join(), { res, models });
   mockGemini(() => new Response("busy", { status: 503 }));
   res = await ask("phone");
-  check("both busy: 502 after 2 tries", res.status === 502 && models.length === 2, { res, models });
+  check("both busy: 502 after 4 tries", res.status === 502 && models.length === 4, { res, models });
 
   console.error = () => {}; // these failures are logged by the API on purpose
   const failures = {
