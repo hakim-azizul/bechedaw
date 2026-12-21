@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/dashboard/page-title";
+import { EmptyState } from "@/components/empty-state";
 import { SaleLink } from "@/components/orders/sale-link";
 import { Pages } from "@/components/pages";
 import { Stars } from "@/components/reviews/review-card";
@@ -86,7 +87,7 @@ async function Reviews({ filters }: { filters: Filters }) {
   if (!data.length && meta.total) redirect(pageUrl(meta.totalPages));
 
   if (!data.length) {
-    return <Card className="items-center py-16 text-muted-foreground">No reviews found</Card>;
+    return <EmptyState text="No reviews found" />;
   }
 
   return (

@@ -4,6 +4,7 @@ import Form from "next/form";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/dashboard/page-title";
+import { EmptyState } from "@/components/empty-state";
 import { Pages, readPage } from "@/components/pages";
 import { TextField } from "@/components/text-field";
 import { Badge } from "@/components/ui/badge";
@@ -65,7 +66,7 @@ async function Users({ q, page }: { q?: string; page: number }) {
   if (!data.length && meta.total) redirect(pageUrl(meta.totalPages));
 
   if (!data.length) {
-    return <Card className="items-center py-16 text-muted-foreground">No users found</Card>;
+    return <EmptyState text="No users found" />;
   }
 
   return (

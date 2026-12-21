@@ -1,4 +1,6 @@
+import { CreditCardIcon } from "lucide-react";
 import Link from "next/link";
+import { EmptyState } from "@/components/empty-state";
 import type { Side } from "@/components/orders/order-actions";
 import { PaymentBadge } from "@/components/orders/order-badges";
 import { SaleLink } from "@/components/orders/sale-link";
@@ -15,11 +17,7 @@ export async function PaymentList({ side, path, page }: { side: Side; path: stri
   const { data, meta } = await apiGetPage<Payment>(`/payments/history?scope=${scope}&page=${page}`);
 
   if (!data.length) {
-    return (
-      <Card className="items-center py-16 text-center">
-        <p className="text-muted-foreground">No payments {page > 1 ? "found here." : "yet"}</p>
-      </Card>
-    );
+    return <EmptyState icon={CreditCardIcon} text={`No payments ${page > 1 ? "found here." : "yet"}`} />;
   }
 
   return (

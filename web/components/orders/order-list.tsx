@@ -1,13 +1,14 @@
+import { PackageIcon, SearchXIcon, TruckIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { EmptyState } from "@/components/empty-state";
 import { LinkTabs } from "@/components/link-tabs";
 import { AdminOrderMenu } from "@/components/orders/admin-order-menu";
 import { OrderMenu, type Side } from "@/components/orders/order-actions";
 import { OrderBadge, orderStatuses, PaymentBadge, RefundBadge } from "@/components/orders/order-badges";
 import { PaymentList } from "@/components/orders/payment-list";
 import { Pages, readPage } from "@/components/pages";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -90,18 +91,11 @@ async function Orders({
   if (!data.length) {
     const empty =
       status || page > 1
-        ? { text: "No orders found here.", href: path, label: "Show all orders" }
+        ? { icon: SearchXIcon, text: "No orders found here.", href: path, action: "Show all orders" }
         : side === "buyer"
-          ? { text: "No orders yet", href: "/listings", label: "Browse listings" }
-          : { text: "No sales yet", href: "/dashboard/seller/listings", label: "My Listings" };
-    return (
-      <Card className="items-center py-16 text-center">
-        <p className="text-muted-foreground">{empty.text}</p>
-        <Button asChild>
-          <Link href={empty.href}>{empty.label}</Link>
-        </Button>
-      </Card>
-    );
+          ? { icon: PackageIcon, text: "No orders yet", href: "/listings", action: "Browse listings" }
+          : { icon: TruckIcon, text: "No sales yet", href: "/dashboard/seller/listings", action: "My Listings" };
+    return <EmptyState {...empty} />;
   }
 
   return (

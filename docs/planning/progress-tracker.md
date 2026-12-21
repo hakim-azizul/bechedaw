@@ -70,9 +70,9 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 50 | TASK-C-32 | Dec 22 | DONE | Charts are plain HTML and SVG, without a chart package. Small API change: `totalSellers` also has a `total`. The monthly listing trend was already in the API since TASK-S-33 |
 | 51 | TASK-S-34 | Dec 22 | DONE | Checks with the real Gemini passed on the live site, see task 52 |
 | 52 | TASK-C-33 | Dec 22 | DONE | The chat is kept while changing pages, not after a reload. Real Gemini test passed: the owner asked six questions on the live site on Dec 21 (iPhone example, follow-up, alternative, off-topic in Bangla, injection, code request), and all answers were correct. Extra commit: an overloaded model is asked again twice, and the backup model is now `gemini-3.1-flash-lite` (Q-114). Extra commit: at most 30 seconds of waiting, and the browser sends the chat history instead of Google keeping it |
-| 53 | TASK-S-35 | Dec 23 | REVIEW | Checklist of seed-data.md passed on the live site on Dec 21, with a read-only browser console check per role. Demo data made by hand: 7 orders (4 delivered, 1 shipped, 1 refunded, 1 cancelled), 4 reviews, a pending, a rejected and a banned seller (with a hidden listing), and a banned buyer |
-| 54 | TASK-C-34 | Dec 23 | TODO | |
-| 55 | TASK-C-35 | Dec 23 | TODO | |
+| 53 | TASK-S-35 | Dec 23 | DONE | Checklist of seed-data.md passed on the live site on Dec 21, with a read-only browser console check per role. Demo data made by hand: 7 orders (4 delivered, 1 shipped, 1 refunded, 1 cancelled), 4 reviews, a pending, a rejected and a banned seller (with a hidden listing), and a banned buyer |
+| 54 | TASK-C-34 | Dec 23 | REVIEW | Every page opened locally at 360, 768 and 1280 px as guest, buyer with and without data, approved and pending seller, and admin (52 pages, 156 views): no horizontal overflow, tables turn into stacked rows on mobile, every input has a label, every image has alt text. Fixed: empty states had different looks and some had no icon; all page lists now use one `EmptyState` (icon, message, action). Keyboard use was not tested by hand |
+| 55 | TASK-C-35 | Dec 23 | TODO | Also correct seed-data.md to 35 approved listings, as the seed script makes |
 | 56 | TASK-S-36 | Extra | TODO | |
 | 57 | TASK-S-37 | Extra | TODO | |
 

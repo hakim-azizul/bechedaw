@@ -1,10 +1,9 @@
+import { StarIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { PageTitle } from "@/components/dashboard/page-title";
+import { EmptyState } from "@/components/empty-state";
 import { Pages, readPage } from "@/components/pages";
 import { MyReviewCard } from "@/components/reviews/my-review-card";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import type { MyReview } from "@/lib/reviews";
 import { apiGetPage } from "@/lib/server-api";
 import { guardDashboard } from "@/lib/session";
@@ -31,12 +30,12 @@ export default async function MyReviewsPage({ searchParams }: PageProps<"/dashbo
           ))}
         </ul>
       ) : (
-        <Card className="items-center py-16 text-center">
-          <p className="text-muted-foreground">{page > 1 ? "No reviews found here." : "No reviews yet"}</p>
-          <Button asChild>
-            <Link href="/dashboard/user/orders">See your orders</Link>
-          </Button>
-        </Card>
+        <EmptyState
+          icon={StarIcon}
+          text={page > 1 ? "No reviews found here." : "No reviews yet"}
+          href="/dashboard/user/orders"
+          action="See your orders"
+        />
       )}
       <Pages {...meta} url={(number) => `${PATH}?page=${number}`} />
     </>

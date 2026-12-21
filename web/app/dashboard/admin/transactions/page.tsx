@@ -1,10 +1,11 @@
-import { SearchIcon } from "lucide-react";
+import { CircleCheckIcon, SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/dashboard/page-title";
+import { EmptyState } from "@/components/empty-state";
 import { paymentStatuses } from "@/components/orders/order-badges";
 import { PaymentTable } from "@/components/orders/payment-list";
 import { SaleLink } from "@/components/orders/sale-link";
@@ -101,7 +102,7 @@ async function FailedRefunds({ filters }: { filters: Filters }) {
   if (!data.length && meta.total) redirect(pageUrl(meta.totalPages));
 
   if (!data.length) {
-    return <Card className="items-center py-8 text-muted-foreground">No refunds need attention</Card>;
+    return <EmptyState icon={CircleCheckIcon} text="No refunds need attention" />;
   }
 
   return (
@@ -166,7 +167,7 @@ async function Payments({ filters }: { filters: Filters }) {
           <Pages {...meta} url={pageUrl} />
         </>
       ) : (
-        <Card className="items-center py-16 text-muted-foreground">No payments found</Card>
+        <EmptyState text="No payments found" />
       )}
     </>
   );

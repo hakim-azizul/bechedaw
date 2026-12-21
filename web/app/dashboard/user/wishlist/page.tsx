@@ -4,9 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageTitle } from "@/components/dashboard/page-title";
+import { EmptyState } from "@/components/empty-state";
 import { Pages, readPage } from "@/components/pages";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatPrice } from "@/lib/format";
 import { CONDITIONS, type Listing } from "@/lib/listings";
@@ -40,13 +40,7 @@ export default async function WishlistPage({ searchParams }: PageProps<"/dashboa
           ))}
         </ul>
       ) : (
-        <Card className="items-center py-16 text-center">
-          <HeartIcon className="size-10 text-muted-foreground" aria-hidden />
-          <p className="text-muted-foreground">Wishlist is empty</p>
-          <Button asChild>
-            <Link href="/listings">Browse listings</Link>
-          </Button>
-        </Card>
+        <EmptyState icon={HeartIcon} text="Wishlist is empty" href="/listings" action="Browse listings" />
       )}
       <Pages {...meta} url={(number) => `${PATH}?page=${number}`} />
     </>

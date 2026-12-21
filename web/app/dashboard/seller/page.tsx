@@ -2,8 +2,9 @@ import { BanknoteIcon, PackageIcon, TagIcon, TruckIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ChartGrid, ListingStatusChart, TrendChart } from "@/components/dashboard/charts";
-import { EmptyCard, OverviewSection, OverviewSkeleton, StatCard, StatGrid } from "@/components/dashboard/overview";
+import { OverviewSection, OverviewSkeleton, StatCard, StatGrid } from "@/components/dashboard/overview";
 import { PageTitle } from "@/components/dashboard/page-title";
+import { EmptyState } from "@/components/empty-state";
 import { OrderTable } from "@/components/orders/order-list";
 import { SellerApplication } from "@/components/seller/seller-application";
 import type { SellerOverview, Trend } from "@/lib/analytics";
@@ -91,7 +92,7 @@ async function Overview() {
         {recentOrders.length ? (
           <OrderTable orders={recentOrders} side="seller" />
         ) : (
-          <EmptyCard text="No sales yet" href={listings} action="My Listings" />
+          <EmptyState icon={TruckIcon} text="No sales yet" href={listings} action="My Listings" />
         )}
       </OverviewSection>
     </>

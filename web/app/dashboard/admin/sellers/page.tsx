@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/dashboard/page-title";
+import { EmptyState } from "@/components/empty-state";
 import { LinkTabs } from "@/components/link-tabs";
 import { StatusBadge } from "@/components/listings/status-badge";
 import { Pages, readPage } from "@/components/pages";
@@ -95,7 +96,7 @@ async function loadPage<T>(path: string, view: View) {
 
 async function Accounts(view: View) {
   const { data, meta } = await loadPage<Seller>("/admin/sellers", view);
-  if (!data.length) return <Empty text="No sellers found" />;
+  if (!data.length) return <EmptyState text="No sellers found" />;
 
   return (
     <>
@@ -165,7 +166,7 @@ function SellerRow({ seller }: { seller: Seller }) {
 
 async function Applications(view: View) {
   const { data, meta } = await loadPage<Application>("/seller-applications", view);
-  if (!data.length) return <Empty text="No applications found" />;
+  if (!data.length) return <EmptyState text="No applications found" />;
 
   return (
     <>
@@ -219,8 +220,4 @@ function ApplicationRow({ application }: { application: Application }) {
       </TableCell>
     </TableRow>
   );
-}
-
-function Empty({ text }: { text: string }) {
-  return <Card className="items-center py-16 text-muted-foreground">{text}</Card>;
 }

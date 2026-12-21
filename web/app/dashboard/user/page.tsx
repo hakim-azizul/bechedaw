@@ -1,8 +1,9 @@
-import { BanknoteIcon, HeartIcon, PackageIcon } from "lucide-react";
+import { BanknoteIcon, HeartIcon, PackageIcon, StarIcon } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { EmptyCard, OverviewSection, OverviewSkeleton, StatCard, StatGrid } from "@/components/dashboard/overview";
+import { OverviewSection, OverviewSkeleton, StatCard, StatGrid } from "@/components/dashboard/overview";
 import { PageTitle } from "@/components/dashboard/page-title";
+import { EmptyState } from "@/components/empty-state";
 import { OrderTable } from "@/components/orders/order-list";
 import { MyReviewCard } from "@/components/reviews/my-review-card";
 import type { BuyerOverview } from "@/lib/analytics";
@@ -47,7 +48,7 @@ async function Overview() {
         {recentOrders.length ? (
           <OrderTable orders={recentOrders} side="buyer" />
         ) : (
-          <EmptyCard text="No orders yet" href="/listings" action="Browse listings" />
+          <EmptyState icon={PackageIcon} text="No orders yet" href="/listings" action="Browse listings" />
         )}
       </OverviewSection>
       <OverviewSection title="Recent reviews" href="/dashboard/user/reviews">
@@ -60,7 +61,7 @@ async function Overview() {
             ))}
           </ul>
         ) : (
-          <EmptyCard text="No reviews yet" href={orders} action="See your orders" />
+          <EmptyState icon={StarIcon} text="No reviews yet" href={orders} action="See your orders" />
         )}
       </OverviewSection>
     </>

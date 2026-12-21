@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/dashboard/page-title";
+import { EmptyState } from "@/components/empty-state";
 import { ListingFilters, SortSelect } from "@/components/listings/listing-filters";
 import { StatusBadge } from "@/components/listings/status-badge";
 import { Pages } from "@/components/pages";
@@ -52,7 +53,7 @@ async function Listings({ filters }: { filters: Filters }) {
   if (!data.length && meta.total) redirect(pageUrl(meta.totalPages));
 
   if (!data.length) {
-    return <Card className="items-center py-16 text-muted-foreground">No listings found</Card>;
+    return <EmptyState text="No listings found" />;
   }
 
   return (

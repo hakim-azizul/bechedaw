@@ -60,17 +60,6 @@ export function OverviewSection({ title, href, children }: { title: string; href
   );
 }
 
-export function EmptyCard({ text, href, action }: { text: string; href: string; action: string }) {
-  return (
-    <Card className="items-center py-12 text-center">
-      <p className="text-muted-foreground">{text}</p>
-      <Button asChild>
-        <Link href={href}>{action}</Link>
-      </Button>
-    </Card>
-  );
-}
-
 // Has about the same shape as the page: the stat cards, then the charts, then the lists.
 export function OverviewSkeleton({ cards, charts = 0, lists = 0 }: { cards: number; charts?: number; lists?: number }) {
   return (

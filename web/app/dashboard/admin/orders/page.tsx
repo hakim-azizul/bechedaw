@@ -5,6 +5,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/dashboard/page-title";
+import { EmptyState } from "@/components/empty-state";
 import { LinkTabs } from "@/components/link-tabs";
 import { orderStatuses, paymentStatuses } from "@/components/orders/order-badges";
 import { OrderTable } from "@/components/orders/order-list";
@@ -12,7 +13,6 @@ import { Pages } from "@/components/pages";
 import { SelectField } from "@/components/select-field";
 import { TextField } from "@/components/text-field";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { NativeSelectOption } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { filtersUrl } from "@/lib/listings";
@@ -108,7 +108,7 @@ async function Orders({ filters }: { filters: Filters }) {
   if (!data.length && meta.total) redirect(pageUrl(meta.totalPages));
 
   if (!data.length) {
-    return <Card className="items-center py-16 text-muted-foreground">No orders found</Card>;
+    return <EmptyState text="No orders found" />;
   }
 
   return (

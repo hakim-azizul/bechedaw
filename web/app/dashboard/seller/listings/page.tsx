@@ -1,10 +1,11 @@
-import { PlusIcon } from "lucide-react";
+import { PlusIcon, TagIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/dashboard/page-title";
+import { EmptyState } from "@/components/empty-state";
 import { StatusBadge } from "@/components/listings/status-badge";
 import { Pages, readPage } from "@/components/pages";
 import { Button } from "@/components/ui/button";
@@ -45,10 +46,9 @@ async function Listings({ page }: { page: number }) {
 
   if (!data.length) {
     return (
-      <Card className="items-center py-16 text-center">
-        <p className="text-muted-foreground">No listings yet</p>
+      <EmptyState icon={TagIcon} text="No listings yet">
         <CreateButton />
-      </Card>
+      </EmptyState>
     );
   }
 
