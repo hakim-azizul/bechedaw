@@ -6,33 +6,30 @@ Purpose: Outline every Challenge 4 and dashboard aggregation pipeline, naming ea
 
 ## 1. Per-seller totals — FR-ANALYTICS-01
 
-```json
-[
-  { "$match": { "sellerId": "<ObjectId>", "deletedAt": null } },
-  { "$group": { "_id": "$status", "count": { "$sum": 1 } } },
-  { "$project": { "status": "$_id", "count": 1, "_id": 0 } }
-]
-```
-Plus an orders branch: `$match` `{ sellerId, status: { $ne: "pending" } }` for seller-facing counts/lists → `$group` by `status`; revenue via payments/orders where `paymentStatus: "paid"` (exclude refunded) → `$sum amount`; `$lookup` from `users` for buyer info, `$sort` `{ createdAt: -1 }`, `$limit: 5` for recent orders. `active` count is the `approved` bucket.
+Listings: pipeline 4 with `sellerId` added to `$match`.
+
+Orders: the `orders` pipeline of section 6 with `sellerId` added to `$match`; pending shipments are its orders with `status: "confirmed"` (Q-23).
+
+Recent orders: the first 5 of API-ORDER-08, with `$sort` `{ createdAt: -1 }`, `$limit` and `$lookup` from `users` for the buyer. This list also shows refunded orders, which the counters leave out.
 
 ## 2. Monthly revenue trends — FR-ANALYTICS-02
 
 ```json
 [
-  { "$match": { "createdAt": { "$gte": "<12 months ago>" }, "paymentStatus": "paid", "status": { "$in": ["confirmed", "shipped", "delivered"] } } },
-  { "$group": { "_id": { "$dateToString": { "format": "%Y-%m", "date": "$createdAt" } }, "revenue": { "$sum": "$amount" } } },
+  { "$match": { "createdAt": { "$gte": "<12 months ago>" }, "paymentStatus": "paid" } },
+  { "$group": { "_id": { "$dateToString": { "format": "%Y-%m", "date": "$createdAt", "timezone": "+06:00" } }, "revenue": { "$sum": "$amount" } } },
   { "$project": { "month": "$_id", "revenue": 1, "_id": 0 } },
   { "$sort": { "month": 1 } }
 ]
 ```
-Runs on `orders`. Seller variant adds `sellerId` to `$match`; admin variant aggregates all orders. `<12 months ago>` is the first day of the month 11 months back, so the result covers 12 calendar months; the service fills months with no data with `0`.
+Runs on `orders`. Seller variant adds `sellerId` to `$match`; admin variant aggregates all orders. `<12 months ago>` is the first day of the month 11 months back, so the result covers 12 calendar months; the service fills months with no data with `0`. Months start and end in Bangladesh time, like every date on the website.
 
 ## 3. Monthly order and listing trends — FR-ANALYTICS-05 / FR-ADMIN-09
 
 ```json
 [
-  { "$match": { "createdAt": { "$gte": "<12 months ago>" }, "status": { "$ne": "pending" } } },
-  { "$group": { "_id": { "$dateToString": { "format": "%Y-%m", "date": "$createdAt" } }, "orders": { "$sum": 1 } } },
+  { "$match": { "createdAt": { "$gte": "<12 months ago>" }, "paymentStatus": "paid" } },
+  { "$group": { "_id": { "$dateToString": { "format": "%Y-%m", "date": "$createdAt", "timezone": "+06:00" } }, "orders": { "$sum": 1 } } },
   { "$project": { "month": "$_id", "orders": 1, "_id": 0 } },
   { "$sort": { "month": 1 } }
 ]
@@ -44,12 +41,17 @@ The listing trend is the same pipeline on `listings`, with `$match` on `createdA
 ```json
 [
   { "$match": { "deletedAt": null } },
-  { "$group": { "_id": "$status", "count": { "$sum": 1 } } },
-  { "$project": { "status": "$_id", "count": 1, "_id": 0 } },
-  { "$sort": { "count": -1 } }
+  { "$group": {
+      "_id": null,
+      "total": { "$sum": 1 },
+      "active": { "$sum": { "$cond": [{ "$eq": ["$status", "approved"] }, 1, 0] } },
+      "pending": { "$sum": { "$cond": [{ "$eq": ["$status", "pending"] }, 1, 0] } },
+      "sold": { "$sum": { "$cond": [{ "$eq": ["$status", "sold"] }, 1, 0] } }
+  } },
+  { "$project": { "_id": 0 } }
 ]
 ```
-The `approved` bucket is displayed as "active" in dashboards (Q-04).
+`approved` is counted as "active" (Q-04). `total` also contains rejected listings.
 
 ## 5. Popular categories by listing count — FR-ANALYTICS-04
 
@@ -59,7 +61,7 @@ The `approved` bucket is displayed as "active" in dashboards (Q-04).
   { "$group": { "_id": "$categoryId", "listingCount": { "$sum": 1 } } },
   { "$lookup": { "from": "categories", "localField": "_id", "foreignField": "_id", "as": "category" } },
   { "$project": { "name": { "$first": "$category.name" }, "listingCount": 1, "_id": 0 } },
-  { "$sort": { "listingCount": -1 } }
+  { "$sort": { "listingCount": -1, "name": 1 } }
 ]
 ```
 `$lookup` sides are both `ObjectId` ([overview.md](overview.md)).
@@ -72,20 +74,27 @@ On `users` (gives `totalUsers` and `totalSellers` by status):
 
 ```json
 [
-  { "$facet": {
-      "users": [ { "$group": { "_id": "$role", "count": { "$sum": 1 } } } ],
-      "sellers": [ { "$match": { "role": "seller" } }, { "$group": { "_id": "$sellerStatus", "count": { "$sum": 1 } } } ]
+  { "$group": {
+      "_id": null,
+      "total": { "$sum": 1 },
+      "pending": { "$sum": { "$cond": [{ "$eq": ["$sellerStatus", "pending"] }, 1, 0] } },
+      "approved": { "$sum": { "$cond": [{ "$eq": ["$sellerStatus", "approved"] }, 1, 0] } }
   } }
 ]
 ```
+`totalUsers` is every account, also sellers and admins.
 
 On `orders` (gives `totalOrders` and `totalRevenue`):
 
 ```json
 [
-  { "$match": { "status": { "$ne": "pending" } } },
-  { "$group": { "_id": null, "totalOrders": { "$sum": 1 }, "totalRevenue": { "$sum": { "$cond": [{ "$eq": ["$paymentStatus", "paid"] }, "$amount", 0] } } } },
-  { "$project": { "_id": 0, "totalOrders": 1, "totalRevenue": 1 } }
+  { "$match": { "paymentStatus": "paid" } },
+  { "$group": {
+      "_id": null,
+      "count": { "$sum": 1 },
+      "revenue": { "$sum": "$amount" },
+      "pendingShipments": { "$sum": { "$cond": [{ "$eq": ["$status", "confirmed"] }, 1, 0] } }
+  } }
 ]
 ```
 
@@ -97,7 +106,7 @@ On `listings` (gives `totalListings`): pipeline 4.
 [
   { "$group": { "_id": "$status", "count": { "$sum": 1 } } },
   { "$project": { "status": "$_id", "count": 1, "_id": 0 } },
-  { "$sort": { "count": -1 } }
+  { "$sort": { "count": -1, "status": 1 } }
 ]
 ```
 Trend branch: `$match` `{ status: 'approved', reviewedAt: { $gte: "<12 months ago>" } }` → `$group` by `$dateToString` on `reviewedAt` → `$project` → `$sort`.
@@ -132,20 +141,20 @@ Hidden on the home page when the result is empty (Q-20).
 [
   { "$match": { "buyerId": "<ObjectId>" } },
   { "$group": { "_id": null, "totalOrders": { "$sum": 1 }, "amountSpent": { "$sum": { "$cond": [{ "$eq": ["$paymentStatus", "paid"] }, "$amount", 0] } } } },
-  { "$project": { "totalOrders": 1, "amountSpent": 1 } }
+  { "$project": { "_id": 0 } }
 ]
 ```
-Wishlist count is the number of listings in `users.wishlist` that are not deleted and whose seller is not banned (Q-112), in the same response; recent orders/reviews use `$sort` + `$limit: 5` (Q-23); removed reviews are left out (Q-111).
+`totalOrders` counts every order the buyer placed, like the My Orders page; `amountSpent` only the paid ones. Wishlist count is the number of listings in `users.wishlist` that are not deleted and whose seller is not banned (Q-112), in the same response; recent orders/reviews use `$sort` + `$limit: 5` (Q-23); removed reviews are left out (Q-111).
 
 ## Stage coverage
 
 | Operator | Used in pipelines |
 |---|---|
-| `$match` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 |
+| `$match` | 1, 2, 3, 4, 5, 6, 7 (trend), 8, 9, 10 |
 | `$group` | 1, 2, 3, 4, 5, 6, 7, 8, 10 |
-| `$project` | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 |
+| `$project` | 1, 2, 3, 4, 5, 7, 8, 9, 10 |
 | `$lookup` | 1 (orders branch), 5, 9 |
-| `$sort` | 1, 2, 3, 4, 5, 7, 9, 10 |
+| `$sort` | 1, 2, 3, 5, 7, 9, 10 |
 
 ## Related docs
 

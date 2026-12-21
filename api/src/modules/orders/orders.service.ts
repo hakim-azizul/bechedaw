@@ -65,7 +65,7 @@ export function createdBetween(from?: string, to?: string) {
 }
 
 // Midnight in Bangladesh, the time zone in which the website shows every date.
-function startOfDay(date: string, plusDays = 0) {
+export function startOfDay(date: string, plusDays = 0) {
   const start = new Date(`${date}T00:00:00+06:00`);
   return new Date(start.getTime() + plusDays * 24 * 60 * 60_000);
 }

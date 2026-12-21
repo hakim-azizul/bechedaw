@@ -34,7 +34,7 @@ Purpose: Specify dashboard pages, widgets, tables, actions, and data endpoints.
 
 | Page | Widget/Table | Data (API) | Actions | Confirmation |
 |---|---|---|---|---|
-| Overview | Total users, sellers (pending + approved), listings (active/pending/sold), orders, revenue. Charts: monthly listings and orders (line), monthly revenue (line), listing status (donut), popular categories (bar), application approvals (bar) | `API-ANALYTICS-03`, `API-ANALYTICS-06`, `API-ANALYTICS-07` | Click-through | None |
+| Overview | Total users, sellers (pending + approved), listings (active/pending/sold), orders, revenue, pending seller applications. Charts: monthly listings and orders (line), monthly revenue (line), listing status (donut), popular categories (bar), application approvals (bar) | `API-ANALYTICS-03`, `API-ANALYTICS-06`, `API-ANALYTICS-07` | Click-through | None |
 | Manage Users | Users table, search by name or email | `API-USER-03` | View details with orders (`API-USER-04`), ban/unban (`API-USER-05/06`), promote (`API-USER-07`) | Ban/unban/promote confirm |
 | Manage Sellers | Accounts tab filtered by `sellerStatus`; Applications tab with Incomplete badge | `API-ADMIN-02`, `API-SELLERAPP-04` | Approve/reject (`API-SELLERAPP-05/06`), view document (`API-UPLOAD-02`), suspend/ban and unban (`API-USER-05/06`), view listings (`API-ADMIN-05`) and sales (`API-ORDER-10`) by `sellerId` | Approve/reject/ban confirm |
 | Manage Listings | Listings table in any status; search, filter, sort | `API-ADMIN-05` | Approve (`API-LISTING-08`), reject (`API-LISTING-09`), feature (`API-LISTING-10`), remove (`API-LISTING-11`) | Reject/remove confirm |
