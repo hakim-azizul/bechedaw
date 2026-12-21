@@ -26,6 +26,8 @@ Script: `npm run seed:listings -- <seller email>` in `api/` (`src/seed/listings.
 | `pending` | 3 | Awaiting admin approval. |
 | `rejected` | 2 | With `rejectionReason` set. |
 
+Production had 35 approved listings after the seed: these 34 plus one made by hand on the live site while testing the listing flow (TASK-C-23).
+
 Each listing has a realistic `title`, `description`, `images[]`, `price`, `categoryId`, `condition`, `location`, varied `views` (popularity sort), and `createdAt` spread across months (newest sort).
 
 ## Created by hand on the live site

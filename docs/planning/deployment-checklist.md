@@ -9,12 +9,12 @@ Purpose: Pre-submission deployment and submission checklist for Bechedaw.com (Q-
 - [ ] Cloudinary and Gemini keys configured (API project only).
 
 ## Monorepo deployment (Q-76)
-- [ ] One GitHub repository contains `web/`, `api/`, `docs/`.
+- [x] One GitHub repository contains `web/`, `api/`, `docs/`.
 - [ ] Deployment project 1 (web): Root Directory `web/`, build Next.js.
 - [ ] Deployment project 2 (api): Root Directory `api/`, run Express.
 - [ ] `web` env contains only public vars (e.g. `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`).
 - [ ] `api` env contains server secrets/config: `MONGODB_URI`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, `BETTER_AUTH_AUDIENCE`, `CLIENT_ORIGIN`, `API_URL`, `PAYMENT_SUCCESS_URL`, Stripe/Cloudinary/Gemini secrets, `PAYMENT_CURRENCY`, `PAYMENT_CURRENCY_EXPONENT`, `CHECKOUT_SESSION_TTL_MIN`.
-- [ ] `web/.env.local` and `api/.env` not committed; `.env.example` files committed.
+- [x] `web/.env.local` and `api/.env` not committed; `.env.example` files committed.
 
 ## Production verification
 - [ ] No CORS/404/504 errors on defined routes.
@@ -31,7 +31,7 @@ Purpose: Pre-submission deployment and submission checklist for Bechedaw.com (Q-
 - [ ] API live link provided (if required by form/README).
 - [ ] GitHub Repository (Server) = same monorepo URL (Q-76).
 - [ ] GitHub Repository (Client) = same monorepo URL (Q-76).
-- [ ] Root README includes: project name, purpose, live URL, key features, test credentials for all three roles, npm packages used (separately for `web/` and `api/`), and states "`web/` = client (Next.js), `api/` = server (Express)".
+- [x] Root README includes: project name, purpose, live URL, key features, test credentials for all three roles, npm packages used (separately for `web/` and `api/`), and states "`web/` = client (Next.js), `api/` = server (Express)".
 
 ## Related docs
 

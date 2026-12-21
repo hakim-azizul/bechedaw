@@ -6,10 +6,10 @@ Purpose: Turn the brief's "Ensure the Following Things to Get 100% Marks" list a
 
 ## 100% marks list
 
-- [ ] At least 32 meaningful code commits in total across the repository (organizer-confirmed deviation from the brief's 20 client + 12 server; Q-76). Target 40+; docs-only commits do not count. Count with `git log --oneline -- web api`.
-- [ ] Root README includes project name, purpose, live URL, key features, test credentials for all three roles, npm packages used (listed separately for `web/` and `api/`), and states "`web/` = client (Next.js), `api/` = server (Express)".
-- [ ] Frontend/web configuration keys secured with environment variables (`web/.env.local`, never committed; `web/.env.example` committed).
-- [ ] MongoDB credentials and third-party API keys secured with environment variables (`api/.env`, never committed; `api/.env.example` committed).
+- [x] At least 32 meaningful code commits in total across the repository (organizer-confirmed deviation from the brief's 20 client + 12 server; Q-76). Target 40+; docs-only commits do not count. Count with `git log --oneline -- web api`.
+- [x] Root README includes project name, purpose, live URL, key features, test credentials for all three roles, npm packages used (listed separately for `web/` and `api/`), and states "`web/` = client (Next.js), `api/` = server (Express)".
+- [x] Frontend/web configuration keys secured with environment variables (`web/.env.local`, never committed; `web/.env.example` committed).
+- [x] MongoDB credentials and third-party API keys secured with environment variables (`api/.env`, never committed; `api/.env.example` committed).
 - [ ] Professional design with proper color contrast, alignment, spacing, and consistency.
 - [ ] Unique visual identity; not a generic design.
 - [ ] Project not similar to any previous module, conceptual session, or assignment project.
