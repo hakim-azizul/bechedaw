@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LinkTabs } from "@/components/link-tabs";
+import { AdminOrderMenu } from "@/components/orders/admin-order-menu";
 import { OrderMenu, type Side } from "@/components/orders/order-actions";
 import { OrderBadge, orderStatuses, PaymentBadge, RefundBadge } from "@/components/orders/order-badges";
 import { PaymentList } from "@/components/orders/payment-list";
@@ -105,28 +106,7 @@ async function Orders({
 
   return (
     <>
-      <Card className="py-0">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="pl-4">Item</TableHead>
-              {side === "seller" && <TableHead className="hidden lg:table-cell">Buyer</TableHead>}
-              <TableHead className="hidden lg:table-cell">Amount</TableHead>
-              <TableHead className="hidden sm:table-cell">Payment</TableHead>
-              <TableHead className="hidden sm:table-cell">Status</TableHead>
-              <TableHead className="hidden lg:table-cell">Ordered</TableHead>
-              <TableHead className="w-0 pr-4">
-                <span className="sr-only">Actions</span>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.map((order) => (
-              <OrderRow key={order._id} order={order} side={side} />
-            ))}
-          </TableBody>
-        </Table>
-      </Card>
+      <OrderTable orders={data} side={side} />
       <Pages
         {...meta}
         url={(number) => `${path}?${new URLSearchParams({ ...(status && { status }), page: String(number) })}`}
@@ -135,8 +115,43 @@ async function Orders({
   );
 }
 
-function OrderRow({ order, side }: { order: Order; side: Side }) {
-  const { _id, snapshot, amount, status, paymentStatus, createdAt, buyerContact } = order;
+// Manage Orders shows the same table, with both the buyer and the seller.
+export function OrderTable({ orders, side }: { orders: Order[]; side: Side | "admin" }) {
+  return (
+    <Card className="py-0">
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead className="pl-4">Item</TableHead>
+            {side !== "buyer" && (
+              <TableHead className="hidden lg:table-cell">{side === "seller" ? "Buyer" : "Buyer and seller"}</TableHead>
+            )}
+            <TableHead className="hidden lg:table-cell">Amount</TableHead>
+            <TableHead className="hidden sm:table-cell">Payment</TableHead>
+            <TableHead className="hidden sm:table-cell">Status</TableHead>
+            <TableHead className="hidden lg:table-cell">Ordered</TableHead>
+            <TableHead className="w-0 pr-4">
+              <span className="sr-only">Actions</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {orders.map((order) => (
+            <OrderRow key={order._id} order={order} side={side} />
+          ))}
+        </TableBody>
+      </Table>
+    </Card>
+  );
+}
+
+function OrderRow({ order, side }: { order: Order; side: Side | "admin" }) {
+  const { _id, snapshot, amount, status, paymentStatus, createdAt, buyerContact, buyer, seller } = order;
+  const people = {
+    buyer: null,
+    seller: [buyerContact.name, buyerContact.phone],
+    admin: [`Buyer: ${buyer.name}`, `Seller: ${seller.name}`],
+  }[side];
 
   return (
     <TableRow>
@@ -161,10 +176,8 @@ function OrderRow({ order, side }: { order: Order; side: Side }) {
             <p className="text-sm text-muted-foreground lg:hidden">
               {formatPrice(amount)} · {formatDate(createdAt)}
             </p>
-            {side === "seller" && (
-              <p className="text-sm text-muted-foreground wrap-anywhere lg:hidden">
-                {buyerContact.name}, {buyerContact.phone}
-              </p>
+            {people && (
+              <p className="text-sm text-muted-foreground wrap-anywhere lg:hidden">{people.join(", ")}</p>
             )}
             <div className="flex flex-wrap gap-1.5 pt-1 sm:hidden">
               <OrderBadge status={status} />
@@ -174,10 +187,10 @@ function OrderRow({ order, side }: { order: Order; side: Side }) {
           </div>
         </div>
       </TableCell>
-      {side === "seller" && (
+      {people && (
         <TableCell className="hidden whitespace-normal lg:table-cell">
-          <p className="wrap-anywhere">{buyerContact.name}</p>
-          <p className="whitespace-nowrap text-muted-foreground">{buyerContact.phone}</p>
+          <p className="wrap-anywhere">{people[0]}</p>
+          <p className="wrap-anywhere text-muted-foreground">{people[1]}</p>
         </TableCell>
       )}
       <TableCell className="hidden lg:table-cell">{formatPrice(amount)}</TableCell>
@@ -192,7 +205,7 @@ function OrderRow({ order, side }: { order: Order; side: Side }) {
       </TableCell>
       <TableCell className="hidden lg:table-cell">{formatDate(createdAt)}</TableCell>
       <TableCell className="pr-4">
-        <OrderMenu order={order} side={side} />
+        {side === "admin" ? <AdminOrderMenu order={order} /> : <OrderMenu order={order} side={side} />}
       </TableCell>
     </TableRow>
   );

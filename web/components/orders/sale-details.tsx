@@ -8,18 +8,24 @@ import { api, errorMessage } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import type { Order, OrderDetails } from "@/lib/orders";
 
-// A drawer for the seller: who bought the item, where to send it, and what has happened so far.
-export function SaleDetails({ order, onClose }: { order: Order; onClose: () => void }) {
-  const { _id, snapshot, amount, status, paymentStatus, buyer, buyerContact, shippingAddress } = order;
-  const [timeline, setTimeline] = useState<OrderDetails["timeline"]>();
+// A drawer for the seller: who bought the item, where to send it, and what has happened so far. An admin
+// also sees the seller and the email addresses.
+export function SaleDetails({
+  order,
+  isAdmin,
+  onClose,
+}: {
+  order: Order;
+  isAdmin?: boolean;
+  onClose: () => void;
+}) {
+  const { _id, snapshot, amount, status, paymentStatus, buyer, seller, buyerContact, shippingAddress } = order;
+  const [details, setDetails] = useState<OrderDetails>();
   const [error, setError] = useState("");
 
-  // Only the timeline is loaded here; the list already has the rest.
+  // Adds what the list does not have: the timeline and, for admins, the email addresses.
   useEffect(() => {
-    api<OrderDetails>(`/orders/${_id}`).then(
-      (details) => setTimeline(details.timeline),
-      (err) => setError(errorMessage(err)),
-    );
+    api<OrderDetails>(`/orders/${_id}`).then(setDetails, (err) => setError(errorMessage(err)));
   }, [_id]);
 
   return (
@@ -38,8 +44,8 @@ export function SaleDetails({ order, onClose }: { order: Order; onClose: () => v
           {order.refundRequest && (
             <section className="space-y-2">
               <h3 className="font-semibold">Refund request</h3>
-              <RefundInfo order={order} />
-              {order.refundRequest.status === "pending" && (
+              <RefundInfo order={details ?? order} />
+              {!isAdmin && order.refundRequest.status === "pending" && (
                 <p className="text-muted-foreground">Please wait for the decision of an admin before you continue.</p>
               )}
             </section>
@@ -55,13 +61,25 @@ export function SaleDetails({ order, onClose }: { order: Order; onClose: () => v
               <br />
               <span className="whitespace-pre-line">{shippingAddress}</span>
             </address>
-            <p className="text-muted-foreground wrap-anywhere">Ordered by {buyer.name}</p>
+            <p className="text-muted-foreground wrap-anywhere">
+              Ordered by {buyer.name} {details?.buyer.email}
+            </p>
+            {isAdmin && (
+              <p className="text-muted-foreground wrap-anywhere">
+                Sold by {seller.name} {details?.seller.email}
+              </p>
+            )}
           </section>
           <section className="space-y-3">
             <h3 className="font-semibold">Timeline</h3>
             {error && <p role="alert" className="text-destructive">{error}</p>}
-            {!timeline && !error && <Skeleton className="h-40" />}
-            {timeline && <OrderTimeline timeline={timeline} actors={{ buyer: buyer.name, seller: "You" }} />}
+            {!details && !error && <Skeleton className="h-40" />}
+            {details && (
+              <OrderTimeline
+                timeline={details.timeline}
+                actors={{ buyer: buyer.name, seller: isAdmin ? seller.name : "You" }}
+              />
+            )}
           </section>
         </div>
       </SheetContent>

@@ -15,7 +15,7 @@ import type { SellerApplication } from "@/lib/seller-application";
 import { apiGetPage } from "@/lib/server-api";
 import { guardDashboard } from "@/lib/session";
 import { ApplicationActions } from "./application-actions";
-import { SellerListings } from "./seller-listings";
+import { SellerActions } from "./seller-actions";
 
 export const metadata: Metadata = { title: "Manage Sellers" };
 
@@ -57,7 +57,7 @@ export default async function ManageSellersPage({ searchParams }: PageProps<"/da
 
   return (
     <>
-      <PageTitle title="Manage Sellers" text="Review applications and see every seller account." />
+      <PageTitle title="Manage Sellers" text="Review applications, and see, ban and unban seller accounts." />
       <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
         <LinkTabs
           label="View"
@@ -157,7 +157,7 @@ function SellerRow({ seller }: { seller: Seller }) {
       </TableCell>
       <TableCell className="hidden lg:table-cell">{formatDate(createdAt)}</TableCell>
       <TableCell className="pr-4">
-        <SellerListings seller={seller} />
+        <SellerActions seller={seller} />
       </TableCell>
     </TableRow>
   );

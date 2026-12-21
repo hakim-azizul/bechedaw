@@ -13,6 +13,7 @@ export function RefundInfo({ order }: { order: Order }) {
       <p className="whitespace-pre-line">{refundRequest.reason}</p>
       <p className="text-sm text-muted-foreground">Requested {formatDateTime(refundRequest.requestedAt)}</p>
       {refundRequest.adminNote && <p className="whitespace-pre-line">Admin: {refundRequest.adminNote}</p>}
+      {refundRequest.refundError && <p className="text-destructive">Refund failed: {refundRequest.refundError}</p>}
     </div>
   );
 }

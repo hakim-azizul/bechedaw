@@ -1,10 +1,8 @@
-"use client";
-
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StatusBadge } from "@/components/listings/status-badge";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, errorMessage } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
@@ -12,24 +10,17 @@ import type { Listing } from "@/lib/listings";
 import type { Seller } from "./page";
 
 // A drawer with the newest listings of a seller (Q-78).
-export function SellerListings({ seller }: { seller: Seller }) {
+export function SellerListings({ seller, onClose }: { seller: Seller; onClose: () => void }) {
   const [listings, setListings] = useState<Listing[]>();
   const [error, setError] = useState("");
   const { _id, name, businessName, listingCount, salesCount, salesTotal } = seller;
 
-  function load(open: boolean) {
-    if (!open) return;
-    setError("");
+  useEffect(() => {
     api<Listing[]>(`/admin/listings?sellerId=${_id}`).then(setListings, (err) => setError(errorMessage(err)));
-  }
+  }, [_id]);
 
   return (
-    <Sheet onOpenChange={load}>
-      <SheetTrigger asChild>
-        <Button variant="outline" size="sm" aria-label={`View ${name}`}>
-          View
-        </Button>
-      </SheetTrigger>
+    <Sheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent className="overflow-y-auto">
         <SheetHeader>
           <SheetTitle className="wrap-anywhere">{businessName ?? name}</SheetTitle>

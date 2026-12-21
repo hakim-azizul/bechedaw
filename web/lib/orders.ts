@@ -5,6 +5,9 @@ import { getSession } from "@/lib/session";
 export const ORDER_STATUSES = ["pending", "confirmed", "shipped", "delivered", "cancelled", "refunded"] as const;
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
+// Only admins get the email, and only in the details of an order.
+type Person = { _id: string; name: string; email?: string };
+
 export type Order = {
   _id: string;
   listingId: string;
@@ -22,10 +25,11 @@ export type Order = {
     reason: string;
     requestedAt: string;
     adminNote: string | null;
+    refundError?: string | null; // only in the details, and only for admins
   };
   createdAt: string;
-  buyer: { _id: string; name: string };
-  seller: { _id: string; name: string };
+  buyer: Person;
+  seller: Person;
   isReviewed: boolean;
 };
 

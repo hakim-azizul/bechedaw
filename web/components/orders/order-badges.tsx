@@ -20,7 +20,7 @@ export const orderStatuses = {
   refunded: { label: "Refunded", variant: "secondary", icon: Undo2Icon },
 } as const;
 
-const paymentStatuses = {
+export const paymentStatuses = {
   pending: { label: "Pending", variant: "warning", icon: ClockIcon }, // only a payment attempt, never an order
   unpaid: { label: "Unpaid", variant: "warning", icon: ClockIcon },
   paid: { label: "Paid", variant: "success", icon: BanknoteIcon },

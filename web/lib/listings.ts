@@ -46,8 +46,9 @@ export function readFilters(params: Record<string, string | string[] | undefined
   );
 }
 
-export function filtersUrl(path: string, filters: Filters) {
-  const query = new URLSearchParams(Object.entries(filters).filter(([, value]) => value)).toString();
+export function filtersUrl(path: string, filters: Record<string, string | undefined>) {
+  const filled = Object.entries(filters).filter((entry): entry is [string, string] => !!entry[1]);
+  const query = new URLSearchParams(filled).toString();
   return query ? `${path}?${query}` : path;
 }
 

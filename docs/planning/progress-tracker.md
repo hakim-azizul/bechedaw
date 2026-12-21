@@ -63,8 +63,8 @@ A task is set to REVIEW in its own commit, and to DONE at the start of the next 
 | 43 | TASK-S-31 | Dec 21 | DONE | The details of a listing now also tell whether the viewer saved it (`isWishlisted`), for the wishlist button of TASK-C-29. Extra commit: deleted listings leave every wishlist, and the count equals what the page shows (Q-112) |
 | 44 | TASK-C-28 | Dec 21 | DONE | The listing page shows the newest 6 reviews of the seller, without pages: a new page load would count as a view |
 | 45 | TASK-C-29 | Dec 21 | DONE | The bell shows the newest 20 notifications. The unread number is loaded again on every page, not live |
-| 46 | TASK-S-32 | Dec 22 | REVIEW | The buttons come with TASK-C-30 |
-| 47 | TASK-C-30 | Dec 22 | TODO | |
+| 46 | TASK-S-32 | Dec 22 | DONE | The buttons come with TASK-C-30 |
+| 47 | TASK-C-30 | Dec 22 | REVIEW | When Stripe refuses an approved refund, the request stays approved; the retry button comes with TASK-C-31 |
 | 48 | TASK-C-31 | Dec 22 | TODO | |
 | 49 | TASK-S-33 | Dec 22 | TODO | |
 | 50 | TASK-C-32 | Dec 22 | TODO | |

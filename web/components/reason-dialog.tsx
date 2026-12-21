@@ -19,7 +19,8 @@ import { Spinner } from "@/components/ui/spinner";
 import { useFormErrors } from "@/hooks/use-form-errors";
 import { errorMessage } from "@/lib/api";
 
-// Validates the reason for a rejection or a refund request. It is required, because someone else reads it.
+// Validates the reason for an action, such as a rejection, a ban or a refund. It is required, because
+// someone else reads it.
 const reasonSchema = z.object({
   reason: z.string().trim().min(1, "Give a reason.").max(300, "Use at most 300 characters."),
 });

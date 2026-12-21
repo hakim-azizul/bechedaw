@@ -11,16 +11,17 @@ export async function apiGet<T>(path: string): Promise<T> {
   return (await load(path)).data;
 }
 
-// The same for a list in pages.
+// The same for a list in pages. An invalid value in the URL, such as from=abc, finds nothing.
 export function apiGetPage<T>(path: string): Promise<{ data: T[]; meta: PageMeta }> {
-  return load(path);
+  return load(path, { data: [], meta: { page: 1, limit: 12, total: 0, totalPages: 0, hasNext: false } });
 }
 
-async function load(path: string) {
+async function load(path: string, ifInvalid?: object) {
   const res = await fetch(API + path, {
     headers: { Authorization: `Bearer ${await getToken()}` },
     cache: "no-store",
   });
+  if (res.status === 422 && ifInvalid) return ifInvalid;
   if (!res.ok) throw new Error(`${path} could not be loaded (${res.status}).`);
   return res.json();
 }
