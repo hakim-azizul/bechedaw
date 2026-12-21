@@ -30,7 +30,7 @@ Purpose: Define user profile, admin user management, ban/unban, and promotion en
 | Item | Detail |
 |---|---|
 | Auth | Bearer + DB user, `requireRole(admin)` |
-| Request | `?q=<name\|email>&page&limit` — escaped case-insensitive contains regex |
+| Request | `?q=<name\|email>&sort=newest\|oldest\|name&page&limit` — escaped case-insensitive contains regex; sort as in [conventions.md](conventions.md#sorting-dashboard-lists-q-119) |
 | Success | `200` paginated `role=user` accounts, newest first (sellers: API-ADMIN-02): `{ "_id", "name", "email", "profileImage", "phone", "address", "role", "sellerStatus", "isBanned", "banReason", "bannedAt", "createdAt" }` |
 | Errors | `403 ERR_ROLE_FORBIDDEN` |
 | FR · BR | FR-ADMIN-02 |

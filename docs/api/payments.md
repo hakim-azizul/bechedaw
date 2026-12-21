@@ -46,7 +46,7 @@ Not used by any page (Q-92). Payment data comes from API-PAYMENT-05 and API-ADMI
 | Item | Detail |
 |---|---|
 | Auth | Owner or Admin |
-| Request | `?scope=mine\|sales\|all&orderId&page&limit`, all optional. `mine`: what the user bought; `sales`: what an approved seller sold (only orders that were paid, BR-ORDER-15); `all`: admins only. Without `scope`: every order the user may open |
+| Request | `?scope=mine\|sales\|all&orderId&sort=newest\|oldest\|amount_desc\|amount_asc&page&limit`, all optional. `mine`: what the user bought; `sales`: what an approved seller sold (only orders that were paid, BR-ORDER-15); `all`: admins only. Without `scope`: every order the user may open |
 | Success | `200` paginated attempts, newest first: `_id`, `orderId`, `transactionId`, `title`, `buyer` and `seller` (`_id`, `name`), `amount`, `method`, `status`, `createdAt` |
 | Errors | `403 ERR_ROLE_FORBIDDEN`, `403 ERR_SELLER_NOT_APPROVED`, `404 ERR_NOT_FOUND` (`orderId` is not one of these orders) |
 | FR / BR | FR-PAY-06 / BR-DATA-02, BR-SEC-04 |

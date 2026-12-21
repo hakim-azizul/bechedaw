@@ -20,7 +20,7 @@ Purpose: Define review submission, listing, trust-score, and testimonial endpoin
 | Item | Detail |
 |---|---|
 | Auth | Bearer + DB user |
-| Request | `?page&limit` |
+| Request | `?sort=newest\|oldest\|rating_desc\|rating_asc&page&limit` ([conventions.md](conventions.md#sorting-dashboard-lists-q-119)) |
 | Success | `200` paginated reviews where `reviewerId` = caller, newest first: `_id`, `orderId`, `listingId`, `title` (order snapshot), `rating`, `comment`, `createdAt`, `reviewer` and `seller` (`_id`, `name`) |
 | Errors | `401`, `403 ERR_ROLE_FORBIDDEN` (admin) |
 | FR · BR | FR-REVIEW-03 |

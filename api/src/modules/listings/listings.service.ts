@@ -36,6 +36,7 @@ const isReserved = (listing: Pick<Listing, "reservedUntil">) => !!listing.reserv
 
 export const sortBy = {
   newest: { createdAt: -1 },
+  oldest: { createdAt: 1 },
   price_asc: { price: 1 },
   price_desc: { price: -1 },
   popular: { views: -1 },
@@ -265,9 +266,9 @@ export async function deleteListing(_id: ObjectId, user: User) {
   return { deletedAt };
 }
 
-export function listMyListings(seller: User, { status, page, limit }: MyListingsInput) {
+export function listMyListings(seller: User, { status, sort, page, limit }: MyListingsInput) {
   const filter = { sellerId: seller._id, deletedAt: null, ...(status && { status }) };
-  return findPage(filter, sortBy.newest, { page, limit });
+  return findPage(filter, sortBy[sort], { page, limit });
 }
 
 export function approveListing(_id: ObjectId) {

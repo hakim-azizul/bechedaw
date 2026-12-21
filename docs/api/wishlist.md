@@ -9,7 +9,7 @@ Purpose: Define wishlist endpoints backed by `users.wishlist`.
 | Item | Detail |
 |---|---|
 | Auth | Bearer + DB user (buyer) |
-| Request | `?page&limit` |
+| Request | `?sort=newest\|oldest\|price_asc\|price_desc&page&limit`; the listing sorts of [listings.md](listings.md), newest by default |
 | Success | `200 { "data": [listing cards for ids in users.wishlist], "meta": {...} }`, newest listing first; excludes deleted/banned listings. A `pending` or `rejected` listing is not public, so it is only `{ "_id", "status" }` and the page shows "no longer available" (Q-80) |
 | Errors | `401`, `403 ERR_ROLE_FORBIDDEN` (admin) |
 | FR · BR | FR-LIST-10, FR-ANALYTICS-08 |

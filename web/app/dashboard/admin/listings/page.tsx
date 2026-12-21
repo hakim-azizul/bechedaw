@@ -1,22 +1,21 @@
 import { StarIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/dashboard/page-title";
 import { EmptyState } from "@/components/empty-state";
-import { ListingFilters, SortSelect } from "@/components/listings/listing-filters";
+import { ListToolbar, ToolbarInput, ToolbarSelect } from "@/components/list-toolbar";
 import { StatusBadge } from "@/components/listings/status-badge";
 import { Pages } from "@/components/pages";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getCategories } from "@/lib/categories";
 import { formatDate, formatPrice } from "@/lib/format";
-import { filtersUrl, readFilters, searchListings, type Filters, type Listing } from "@/lib/listings";
+import { LIST_SORTS } from "@/lib/list";
+import { CONDITIONS, filtersUrl, readFilters, searchListings, type Filters, type Listing } from "@/lib/listings";
 import { getToken } from "@/lib/server-api";
 import { guardDashboard } from "@/lib/session";
 import { ListingActions } from "./listing-actions";
@@ -24,21 +23,40 @@ import { ListingActions } from "./listing-actions";
 export const metadata: Metadata = { title: "Manage Listings" };
 
 const PATH = "/dashboard/admin/listings";
+const STATUSES = { pending: "Pending", approved: "Approved", rejected: "Rejected", sold: "Sold" };
+const FEATURED = { true: "Featured", false: "Not featured" };
 
 export default async function ManageListingsPage({ searchParams }: PageProps<"/dashboard/admin/listings">) {
   await guardDashboard(PATH);
   const filters = readFilters(await searchParams, true);
+  const categories = await getCategories({ activeOnly: false });
+  // sellerId has no field: Manage Sellers links here with it.
+  const { sellerId, ...values } = filters;
 
   return (
     <>
       <PageTitle title="Manage Listings" text="Approve, reject, feature and remove listings." />
-      <ListingFilters path={PATH} filters={filters} categories={await getCategories({ activeOnly: false })} isAdmin />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Button asChild variant="link" className="px-0">
-          <Link href={PATH}>Clear filters</Link>
-        </Button>
-        <SortSelect path={PATH} filters={filters} />
-      </div>
+      <ListToolbar
+        path={PATH}
+        values={filters}
+        search="Search title or description"
+        sorts={LIST_SORTS.listings}
+        hidden={{ sellerId }}
+      >
+        <ToolbarSelect name="status" label="Status" value={values.status} options={STATUSES} any="Any" />
+        <ToolbarSelect name="isFeatured" label="Featured" value={values.isFeatured} options={FEATURED} any="All" />
+        <ToolbarSelect
+          name="categoryId"
+          label="Category"
+          value={values.categoryId}
+          options={Object.fromEntries(categories.map(({ _id, name }) => [_id, name]))}
+          any="All"
+        />
+        <ToolbarSelect name="condition" label="Condition" value={values.condition} options={CONDITIONS} any="Any" />
+        <ToolbarInput name="minPrice" label="Min BDT" type="number" min={0} step="any" className="w-24" defaultValue={values.minPrice} />
+        <ToolbarInput name="maxPrice" label="Max BDT" type="number" min={1} step="any" className="w-24" defaultValue={values.maxPrice} />
+        <ToolbarInput name="location" label="Location" maxLength={100} placeholder="Dhaka" defaultValue={values.location} />
+      </ListToolbar>
       <Suspense key={JSON.stringify(filters)} fallback={<Skeleton className="h-96 rounded-xl" />}>
         <Listings filters={filters} />
       </Suspense>

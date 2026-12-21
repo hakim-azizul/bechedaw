@@ -5,13 +5,16 @@ import { PageTitle } from "@/components/dashboard/page-title";
 import { EmptyState } from "@/components/empty-state";
 import { LinkTabs } from "@/components/link-tabs";
 import { StatusBadge } from "@/components/listings/status-badge";
-import { Pages, readPage } from "@/components/pages";
+import { ListToolbar, ToolbarSelect } from "@/components/list-toolbar";
+import { Pages } from "@/components/pages";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { UserAvatar } from "@/components/user-avatar";
 import { formatDate, formatPrice } from "@/lib/format";
+import { LIST_SORTS, readParams } from "@/lib/list";
+import { filtersUrl } from "@/lib/listings";
 import type { SellerApplication } from "@/lib/seller-application";
 import { apiGetPage } from "@/lib/server-api";
 import { guardDashboard } from "@/lib/session";
@@ -24,7 +27,8 @@ const PATH = "/dashboard/admin/sellers";
 const STATUSES = { pending: "Pending", approved: "Approved", rejected: "Rejected" };
 
 type Status = keyof typeof STATUSES;
-type View = { tab: "accounts" | "applications"; status?: Status; page?: number };
+type Tab = "accounts" | "applications";
+type View = { tab: Tab; status?: string; sort?: string; page?: string };
 
 export type Seller = {
   _id: string;
@@ -45,40 +49,30 @@ export type Application = SellerApplication & {
   user: { name: string; email: string; isBanned: boolean };
 };
 
-function viewUrl({ tab, status, page }: View) {
-  return `${PATH}?tab=${tab}${status ? `&status=${status}` : ""}${page ? `&page=${page}` : ""}`;
+function viewUrl(view: View) {
+  return filtersUrl(PATH, view);
 }
 
 export default async function ManageSellersPage({ searchParams }: PageProps<"/dashboard/admin/sellers">) {
   await guardDashboard(PATH);
   const params = await searchParams;
-  const tab = params.tab === "applications" ? "applications" : "accounts";
-  const status = Object.keys(STATUSES).find((value) => value === params.status) as Status | undefined;
-  const view = { tab, status, page: readPage(params.page) } as const;
+  const tab: Tab = params.tab === "applications" ? "applications" : "accounts";
+  const filters = readParams(params, ["status", "sort", "page"]);
+  const view = { tab, ...filters };
 
   return (
     <>
       <PageTitle title="Manage Sellers" text="Review applications, and see, ban and unban seller accounts." />
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-        <LinkTabs
-          label="View"
-          tabs={[
-            { href: viewUrl({ tab: "accounts" }), label: "Accounts", active: tab === "accounts" },
-            { href: viewUrl({ tab: "applications" }), label: "Applications", active: tab === "applications" },
-          ]}
-        />
-        <LinkTabs
-          label="Status"
-          tabs={[
-            { href: viewUrl({ tab }), label: "All", active: !status },
-            ...Object.entries(STATUSES).map(([value, label]) => ({
-              href: viewUrl({ tab, status: value as Status }),
-              label,
-              active: status === value,
-            })),
-          ]}
-        />
-      </div>
+      <LinkTabs
+        label="View"
+        tabs={[
+          { href: viewUrl({ tab: "accounts" }), label: "Accounts", active: tab === "accounts" },
+          { href: viewUrl({ tab: "applications" }), label: "Applications", active: tab === "applications" },
+        ]}
+      />
+      <ListToolbar path={PATH} values={filters} sorts={LIST_SORTS.date} hidden={{ tab }} clearHref={viewUrl({ tab })}>
+        <ToolbarSelect name="status" label="Status" value={filters.status} options={STATUSES} any="All" />
+      </ListToolbar>
       <Suspense key={viewUrl(view)} fallback={<Skeleton className="h-96 rounded-xl" />}>
         {tab === "accounts" ? <Accounts {...view} /> : <Applications {...view} />}
       </Suspense>
@@ -87,10 +81,11 @@ export default async function ManageSellersPage({ searchParams }: PageProps<"/da
 }
 
 // One page of a list. After a decision the last page can be gone; then the new last page opens.
-async function loadPage<T>(path: string, view: View) {
-  const query = `?page=${view.page}${view.status ? `&status=${view.status}` : ""}`;
-  const result = await apiGetPage<T>(path + query);
-  if (!result.data.length && result.meta.total) redirect(viewUrl({ ...view, page: result.meta.totalPages }));
+async function loadPage<T>(path: string, { tab, ...query }: View) {
+  const result = await apiGetPage<T>(filtersUrl(path, query));
+  if (!result.data.length && result.meta.total) {
+    redirect(viewUrl({ tab, ...query, page: String(result.meta.totalPages) }));
+  }
   return result;
 }
 
@@ -121,7 +116,7 @@ async function Accounts(view: View) {
           </TableBody>
         </Table>
       </Card>
-      <Pages {...meta} url={(page) => viewUrl({ ...view, page })} />
+      <Pages {...meta} url={(page) => viewUrl({ ...view, page: String(page) })} />
     </>
   );
 }
@@ -189,7 +184,7 @@ async function Applications(view: View) {
           </TableBody>
         </Table>
       </Card>
-      <Pages {...meta} url={(page) => viewUrl({ ...view, page })} />
+      <Pages {...meta} url={(page) => viewUrl({ ...view, page: String(page) })} />
     </>
   );
 }

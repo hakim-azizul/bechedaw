@@ -1,12 +1,12 @@
 import { MongoServerError, ObjectId, type Filter } from "mongodb";
 import { contains } from "../../db/contains.js";
 import { HttpError } from "../../middleware/errors.js";
-import { pageMeta, type Page } from "../../middleware/pagination.js";
+import { pageMeta, sortOrder, type Page, type SortName } from "../../middleware/pagination.js";
 import { orders } from "../orders/orders.model.js";
 import { withPerson } from "../orders/orders.service.js";
 import { users, type User } from "../users/users.model.js";
 import { reviews, type Review } from "./reviews.model.js";
-import type { AdminReviewsInput, CreateReviewInput } from "./reviews.validation.js";
+import type { AdminReviewsInput, CreateReviewInput, MyReviewsInput } from "./reviews.validation.js";
 
 type TrustScore = { averageRating: number | null; reviewCount: number };
 
@@ -30,7 +30,7 @@ export async function createReview(buyer: User, { orderId, rating, comment }: Cr
   return { id: review._id, rating, comment };
 }
 
-export function listMyReviews(buyer: User, page: Page) {
+export function listMyReviews(buyer: User, page: MyReviewsInput) {
   return findPage({ reviewerId: buyer._id }, page);
 }
 
@@ -94,15 +94,15 @@ export async function getTrustScore(sellerId: ObjectId): Promise<TrustScore> {
 type Person = { _id: ObjectId; name: string };
 type ReviewRow = Omit<Review, "reviewerId" | "sellerId"> & { title: string; reviewer?: Person; seller?: Person };
 
-// One page of reviews, newest first, with the names of both sides and the item as it was sold.
-// Nobody sees a removed review, not even its buyer or an admin.
-async function findPage(where: Filter<Review>, { page, limit }: Page) {
+// One page of reviews, newest first unless another sort is given, with the names of both sides and the
+// item as it was sold. Nobody sees a removed review, not even its buyer or an admin.
+async function findPage(where: Filter<Review>, { sort = "newest", page, limit }: Page & { sort?: SortName }) {
   const filter = { ...where, deletedAt: null };
   const [data, total] = await Promise.all([
     reviews
       .aggregate<ReviewRow>([
         { $match: filter },
-        { $sort: { createdAt: -1, _id: -1 } },
+        { $sort: sortOrder(sort) },
         { $skip: (page - 1) * limit },
         { $limit: limit },
         ...withPerson("reviewerId", "reviewer"),

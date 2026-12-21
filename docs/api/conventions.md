@@ -62,6 +62,19 @@ Machine-readable codes: ERR_AUTH_*, ERR_ROLE_*, ERR_SELLER_NOT_APPROVED, ERR_ACC
 
 `?page=1&limit=12`; `limit` max 50, default 12; response `meta` as above. Sort/pagination applied in MongoDB before the response (Challenge 2).
 
+## Sorting dashboard lists (Q-119)
+
+`?sort=<name>` takes only the names that the endpoint lists; anything else is `422 ERR_VALIDATION`. Without `sort`, the first name is used. Every sort ends with `_id`, so pages never repeat or skip an item.
+
+| Name | MongoDB sort |
+|---|---|
+| `newest` | `{ createdAt: -1, _id: -1 }` |
+| `oldest` | `{ createdAt: 1, _id: 1 }` |
+| `name` | `{ name: 1, _id: 1 }`, case-insensitive (collation `en`) |
+| `amount_desc`, `amount_asc` | `{ amount: -1 \| 1, _id }` |
+| `rating_desc`, `rating_asc` | `{ rating: -1 \| 1, _id }` |
+| `price_asc`, `price_desc`, `popular` | Listing sorts, see [listings.md](listings.md) |
+
 ## Search parameter contract (Q-57)
 
 `q` is escaped before building a case-insensitive `$regex` over `title` and `description` via `$or`; `location` is an escaped case-insensitive "contains" regex. Regex metacharacters in user input are escaped server-side.

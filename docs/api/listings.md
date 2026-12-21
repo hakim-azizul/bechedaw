@@ -16,6 +16,7 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 | `sort=price_asc` | `.sort({ price: 1 })` | |
 | `sort=price_desc` | `.sort({ price: -1 })` | |
 | `sort=newest` | `.sort({ createdAt: -1 })` | |
+| `sort=oldest` | `.sort({ createdAt: 1 })` | Dashboards only (Q-119) |
 | `sort=popular` | `.sort({ views: -1 })` | |
 | `page`, `limit` | `.skip((page-1)*limit).limit(limit)` | Applied after filter and sort in MongoDB |
 | public guard | `{ status: 'approved', sellerIsBanned: false, deletedAt: null }` | Always merged into public queries |
@@ -92,7 +93,7 @@ Purpose: Define listing search (Challenge 2) and seller listing CRUD endpoints.
 | Item | Detail |
 |---|---|
 | Auth | `requireApprovedSeller` |
-| Request | `?status=pending\|approved\|rejected\|sold&page&limit` |
+| Request | `?status=pending\|approved\|rejected\|sold&sort&page&limit`; `sort` as in API-LISTING-01, plus `oldest` |
 | Success | `200` paginated listing cards as in API-LISTING-01, newest first |
 | Errors | `403` |
 | FR · BR | FR-LIST-02 |

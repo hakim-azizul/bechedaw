@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { pageFields } from "../../middleware/pagination.js";
+import { pageFields, sortField } from "../../middleware/pagination.js";
 import { APPLICATION_STATUSES } from "./seller-applications.model.js";
 
 // Validates a new seller application. `nidOrDocument` is the public_id that Cloudinary returned for the
@@ -28,9 +28,10 @@ export const rejectSchema = z.strictObject({
   reason: z.string().trim().min(1, "Give a reason.").max(300, "Use at most 300 characters."),
 });
 
-// Validates the query of the admin lists: an optional status, plus page and limit.
+// Validates the query of the admin lists: an optional status, newest or oldest first, plus page and limit.
 export const listByStatusSchema = z.strictObject({
   status: z.enum(APPLICATION_STATUSES).optional(),
+  sort: sortField("newest", "oldest"),
   ...pageFields,
 });
 

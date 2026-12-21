@@ -64,6 +64,7 @@ Some endpoints also have a script for the local API. How to run it is explained 
 - `api/tests/user-management.mjs`: user list, ban and unban
 - `api/tests/admin-moderation.mjs`: refund request filter, transactions, retry of failed refunds, removing reviews
 - `api/tests/analytics.mjs`: dashboard statistics, compared with a manual count
+- `api/tests/list-sorting.mjs`: sort of the dashboard lists (Q-119), one item a page, and refused sort names
 - `api/tests/ai-assistant.mjs`: AI assistant, first with a replaced Gemini, then with the real one
 
 ## Final run (Dec 23)

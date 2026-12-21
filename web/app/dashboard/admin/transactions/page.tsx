@@ -1,23 +1,19 @@
-import { CircleCheckIcon, SearchIcon } from "lucide-react";
+import { CircleCheckIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Form from "next/form";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/dashboard/page-title";
 import { EmptyState } from "@/components/empty-state";
+import { ListToolbar, ToolbarInput, ToolbarSelect } from "@/components/list-toolbar";
 import { paymentStatuses } from "@/components/orders/order-badges";
 import { PaymentTable } from "@/components/orders/payment-list";
 import { SaleLink } from "@/components/orders/sale-link";
 import { Pages } from "@/components/pages";
-import { SelectField } from "@/components/select-field";
-import { TextField } from "@/components/text-field";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { NativeSelectOption } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDateTime, formatPrice } from "@/lib/format";
+import { LIST_SORTS, readParams } from "@/lib/list";
 import { filtersUrl } from "@/lib/listings";
 import type { FailedRefund, Payment } from "@/lib/orders";
 import { apiGetPage, type PageMeta } from "@/lib/server-api";
@@ -28,7 +24,10 @@ export const metadata: Metadata = { title: "Transactions" };
 
 const PATH = "/dashboard/admin/transactions";
 // refundPage is the page of the refunds that need attention; page is the page of the payments.
-const FILTERS = ["status", "from", "to", "page", "refundPage"] as const;
+const FILTERS = ["status", "from", "to", "sort", "page", "refundPage"] as const;
+const STATUSES = Object.fromEntries(
+  (["pending", "paid", "failed", "refunded"] as const).map((value) => [value, paymentStatuses[value].label]),
+);
 type Filters = Partial<Record<(typeof FILTERS)[number], string>>;
 
 const sources = {
@@ -39,11 +38,8 @@ const sources = {
 
 export default async function TransactionsPage({ searchParams }: PageProps<"/dashboard/admin/transactions">) {
   await guardDashboard(PATH);
-  const params = await searchParams;
-  const filters: Filters = Object.fromEntries(
-    FILTERS.map((name) => [name, [params[name]].flat()[0]?.trim()]).filter(([, value]) => value),
-  );
-  const { status, from, to } = filters;
+  const filters: Filters = readParams(await searchParams, FILTERS);
+  const { status, from, to, sort } = filters;
 
   return (
     <>
@@ -56,35 +52,11 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/das
       </section>
       <section className="space-y-4">
         <h2 className="text-lg font-semibold">All payments</h2>
-        {/* The key fills the form again when the URL changes, for example with the back button. */}
-        <Form
-          key={JSON.stringify(filters)}
-          action={PATH}
-          scroll={false}
-          className="grid grid-cols-2 items-end gap-4 rounded-xl border bg-card p-4 lg:grid-cols-4"
-        >
-          <div className="col-span-2 lg:col-span-1">
-            <SelectField name="status" label="Status" defaultValue={status}>
-              <NativeSelectOption value="">Any status</NativeSelectOption>
-              {(["pending", "paid", "failed", "refunded"] as const).map((value) => (
-                <NativeSelectOption key={value} value={value}>
-                  {paymentStatuses[value].label}
-                </NativeSelectOption>
-              ))}
-            </SelectField>
-          </div>
-          <TextField name="from" label="From" type="date" defaultValue={from} />
-          <TextField name="to" label="To" type="date" defaultValue={to} />
-          <div className="col-span-2 flex gap-4 lg:col-span-1">
-            <Button type="submit">
-              <SearchIcon />
-              Search
-            </Button>
-            <Button asChild variant="link">
-              <Link href={PATH}>Clear filters</Link>
-            </Button>
-          </div>
-        </Form>
+        <ListToolbar path={PATH} values={{ status, from, to, sort }} sorts={LIST_SORTS.amount} apply>
+          <ToolbarSelect name="status" label="Status" value={status} options={STATUSES} any="Any" />
+          <ToolbarInput name="from" label="From" type="date" defaultValue={from} />
+          <ToolbarInput name="to" label="To" type="date" defaultValue={to} />
+        </ListToolbar>
         <Suspense key={`list ${JSON.stringify(filters)}`} fallback={<Skeleton className="h-96 rounded-xl" />}>
           <Payments filters={filters} />
         </Suspense>
@@ -147,8 +119,8 @@ async function FailedRefunds({ filters }: { filters: Filters }) {
 }
 
 async function Payments({ filters }: { filters: Filters }) {
-  const { status, from, to, page } = filters;
-  const { data, meta } = await apiGetPage<Payment>(filtersUrl("/admin/transactions", { status, from, to, page }));
+  const { status, from, to, sort, page } = filters;
+  const { data, meta } = await apiGetPage<Payment>(filtersUrl("/admin/transactions", { status, from, to, sort, page }));
   const { revenue = 0 } = meta as PageMeta & { revenue?: number }; // missing after an invalid filter
   const pageUrl = (page: number) => filtersUrl(PATH, { ...filters, page: String(page) });
   // For example after a refund, while filtering on paid payments.

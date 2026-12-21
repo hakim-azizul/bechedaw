@@ -5,11 +5,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { PageTitle } from "@/components/dashboard/page-title";
 import { EmptyState } from "@/components/empty-state";
+import { ListToolbar } from "@/components/list-toolbar";
 import { Pages, readPage } from "@/components/pages";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatPrice } from "@/lib/format";
-import { CONDITIONS, type Listing } from "@/lib/listings";
+import { LIST_SORTS, readParams } from "@/lib/list";
+import { CONDITIONS, filtersUrl, type Listing } from "@/lib/listings";
 import { apiGetPage } from "@/lib/server-api";
 import { guardDashboard } from "@/lib/session";
 import { RemoveButton } from "./remove-button";
@@ -24,13 +26,15 @@ type WishlistItem = (Listing & { status: "approved" | "sold" }) | { _id: string;
 // Approved sellers see their saved listings here too, with their own sidebar (Q-77).
 export default async function WishlistPage({ searchParams }: PageProps<"/dashboard/user/wishlist">) {
   const { user } = await guardDashboard(PATH);
-  const page = readPage((await searchParams).page);
-  const { data, meta } = await apiGetPage<WishlistItem>(`/wishlist?page=${page}`);
-  if (!data.length && page > 1) redirect(PATH); // the last item of this page was removed
+  const filters = readParams(await searchParams, ["sort", "page"]);
+  const { data, meta } = await apiGetPage<WishlistItem>(filtersUrl("/wishlist", filters));
+  // The last item of this page was removed.
+  if (!data.length && readPage(filters.page) > 1) redirect(filtersUrl(PATH, { sort: filters.sort }));
 
   return (
     <>
       <PageTitle title="Wishlist" text="Listings that you saved for later." />
+      <ListToolbar path={PATH} values={filters} sorts={LIST_SORTS.wishlist} />
       {data.length ? (
         <ul className="space-y-4">
           {data.map((item) => (
@@ -42,7 +46,7 @@ export default async function WishlistPage({ searchParams }: PageProps<"/dashboa
       ) : (
         <EmptyState icon={HeartIcon} text="Wishlist is empty" href="/listings" action="Browse listings" />
       )}
-      <Pages {...meta} url={(number) => `${PATH}?page=${number}`} />
+      <Pages {...meta} url={(number) => filtersUrl(PATH, { ...filters, page: String(number) })} />
     </>
   );
 }

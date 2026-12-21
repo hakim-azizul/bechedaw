@@ -8,22 +8,31 @@ import { Pages } from "@/components/pages";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDateTime, formatPrice } from "@/lib/format";
+import { filtersUrl } from "@/lib/listings";
 import type { Payment } from "@/lib/orders";
 import { apiGetPage } from "@/lib/server-api";
 
-// Every attempt to pay for what the logged-in user bought or sold, newest first.
-export async function PaymentList({ side, path, page }: { side: Side; path: string; page: number }) {
+// Every attempt to pay for what the logged-in user bought or sold, newest first unless `sort` says otherwise.
+export async function PaymentList({
+  side,
+  path,
+  filters,
+}: {
+  side: Side;
+  path: string;
+  filters: { sort?: string; page?: string };
+}) {
   const scope = side === "buyer" ? "mine" : "sales";
-  const { data, meta } = await apiGetPage<Payment>(`/payments/history?scope=${scope}&page=${page}`);
+  const { data, meta } = await apiGetPage<Payment>(filtersUrl("/payments/history", { scope, ...filters }));
 
   if (!data.length) {
-    return <EmptyState icon={CreditCardIcon} text={`No payments ${page > 1 ? "found here." : "yet"}`} />;
+    return <EmptyState icon={CreditCardIcon} text={`No payments ${Number(filters.page) > 1 ? "found here." : "yet"}`} />;
   }
 
   return (
     <>
       <PaymentTable payments={data} side={side} />
-      <Pages {...meta} url={(number) => `${path}?tab=payments&page=${number}`} />
+      <Pages {...meta} url={(number) => filtersUrl(path, { tab: "payments", ...filters, page: String(number) })} />
     </>
   );
 }

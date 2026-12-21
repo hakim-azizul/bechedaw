@@ -29,9 +29,13 @@ export const createListingSchema = z.strictObject({
 // Validates PATCH /api/listings/:id: the same rules, but every field may be left out.
 export const updateListingSchema = createListingSchema.partial();
 
-// Validates the query of GET /api/listings/mine: an optional status, plus page and limit.
+// The sorts of a listing list: newest or oldest first, by price, or by views ("popular").
+const sort = z.enum(["newest", "oldest", "price_asc", "price_desc", "popular"]).default("newest");
+
+// Validates the query of GET /api/listings/mine: an optional status, the sort, plus page and limit.
 export const myListingsSchema = z.strictObject({
   status: z.enum(LISTING_STATUSES).optional(),
+  sort,
   ...pageFields,
 });
 
@@ -44,7 +48,7 @@ export const searchListingsSchema = z.strictObject({
   maxPrice: z.coerce.number().positive().optional(),
   condition: z.enum(CONDITIONS).optional(),
   location: z.string().trim().max(100).optional(),
-  sort: z.enum(["newest", "price_asc", "price_desc", "popular"]).default("newest"),
+  sort,
   ...pageFields,
 });
 

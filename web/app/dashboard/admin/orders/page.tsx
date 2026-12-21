@@ -1,20 +1,14 @@
-import { SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Form from "next/form";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/dashboard/page-title";
 import { EmptyState } from "@/components/empty-state";
-import { LinkTabs } from "@/components/link-tabs";
+import { ListToolbar, ToolbarInput, ToolbarSelect } from "@/components/list-toolbar";
 import { orderStatuses, paymentStatuses } from "@/components/orders/order-badges";
 import { OrderTable } from "@/components/orders/order-list";
 import { Pages } from "@/components/pages";
-import { SelectField } from "@/components/select-field";
-import { TextField } from "@/components/text-field";
-import { Button } from "@/components/ui/button";
-import { NativeSelectOption } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LIST_SORTS, readParams } from "@/lib/list";
 import { filtersUrl } from "@/lib/listings";
 import { ORDER_STATUSES, type Order } from "@/lib/orders";
 import { apiGetPage } from "@/lib/server-api";
@@ -24,76 +18,39 @@ export const metadata: Metadata = { title: "Manage Orders" };
 
 const PATH = "/dashboard/admin/orders";
 // sellerId and buyerId have no field: Manage Sellers and Manage Users link here with them.
-const FILTERS = ["q", "status", "paymentStatus", "refundStatus", "from", "to", "sellerId", "buyerId", "page"] as const;
+const FILTERS = ["q", "status", "paymentStatus", "refundStatus", "from", "to", "sort", "sellerId", "buyerId", "page"] as const;
 type Filters = Partial<Record<(typeof FILTERS)[number], string>>;
+
+const label = (statuses: Record<string, { label: string }>, values: readonly string[]) =>
+  Object.fromEntries(values.map((value) => [value, statuses[value].label]));
 
 export default async function ManageOrdersPage({ searchParams }: PageProps<"/dashboard/admin/orders">) {
   await guardDashboard(PATH);
-  const params = await searchParams;
-  const filters: Filters = Object.fromEntries(
-    FILTERS.map((name) => [name, [params[name]].flat()[0]?.trim()]).filter(([, value]) => value),
-  );
-  const { q, status, paymentStatus, refundStatus, from, to, sellerId, buyerId } = filters;
+  const filters: Filters = readParams(await searchParams, FILTERS);
+  const { status, paymentStatus, refundStatus, from, to, sellerId, buyerId } = filters;
 
   return (
     <>
       <PageTitle title="Manage Orders" text="Every order on the site. Decide about refund requests here." />
-      <LinkTabs
-        label="Filter by refund request"
-        tabs={[
-          { href: PATH, label: "All orders", active: !refundStatus },
-          { href: `${PATH}?refundStatus=pending`, label: "Refund requested", active: refundStatus === "pending" },
-        ]}
-      />
-      {/* The key fills the form again when the URL changes, for example with the back button. */}
-      <Form
-        key={JSON.stringify(filters)}
-        action={PATH}
-        scroll={false}
-        role="search"
-        className="grid grid-cols-2 items-end gap-4 rounded-xl border bg-card p-4 lg:grid-cols-4"
+      <ListToolbar
+        path={PATH}
+        values={filters}
+        search="Order ID, or buyer or seller name or email"
+        sorts={LIST_SORTS.amount}
+        hidden={{ sellerId, buyerId }}
       >
-        <div className="col-span-2 lg:col-span-4">
-          <TextField
-            name="q"
-            label="Search"
-            type="search"
-            maxLength={100}
-            placeholder="Order ID, or name or email of the buyer or seller"
-            defaultValue={q}
-          />
-        </div>
-        <SelectField name="status" label="Order status" defaultValue={status}>
-          <NativeSelectOption value="">Any status</NativeSelectOption>
-          {ORDER_STATUSES.map((value) => (
-            <NativeSelectOption key={value} value={value}>
-              {orderStatuses[value].label}
-            </NativeSelectOption>
-          ))}
-        </SelectField>
-        <SelectField name="paymentStatus" label="Payment" defaultValue={paymentStatus}>
-          <NativeSelectOption value="">Any payment</NativeSelectOption>
-          {(["unpaid", "paid", "failed", "refunded"] as const).map((value) => (
-            <NativeSelectOption key={value} value={value}>
-              {paymentStatuses[value].label}
-            </NativeSelectOption>
-          ))}
-        </SelectField>
-        <TextField name="from" label="From" type="date" defaultValue={from} />
-        <TextField name="to" label="To" type="date" defaultValue={to} />
-        {refundStatus && <input type="hidden" name="refundStatus" value={refundStatus} />}
-        {sellerId && <input type="hidden" name="sellerId" value={sellerId} />}
-        {buyerId && <input type="hidden" name="buyerId" value={buyerId} />}
-        <div className="col-span-2 flex gap-4 lg:col-span-4">
-          <Button type="submit">
-            <SearchIcon />
-            Search
-          </Button>
-          <Button asChild variant="link">
-            <Link href={PATH}>Clear filters</Link>
-          </Button>
-        </div>
-      </Form>
+        <ToolbarSelect name="status" label="Status" value={status} options={label(orderStatuses, ORDER_STATUSES)} any="Any" />
+        <ToolbarSelect
+          name="paymentStatus"
+          label="Payment"
+          value={paymentStatus}
+          options={label(paymentStatuses, ["unpaid", "paid", "failed", "refunded"])}
+          any="Any"
+        />
+        <ToolbarSelect name="refundStatus" label="Refund" value={refundStatus} options={{ pending: "Requested" }} any="Any" />
+        <ToolbarInput name="from" label="From" type="date" defaultValue={from} />
+        <ToolbarInput name="to" label="To" type="date" defaultValue={to} />
+      </ListToolbar>
       <Suspense key={`list ${JSON.stringify(filters)}`} fallback={<Skeleton className="h-96 rounded-xl" />}>
         <Orders filters={filters} />
       </Suspense>

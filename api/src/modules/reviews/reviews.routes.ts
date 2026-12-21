@@ -3,7 +3,7 @@ import { requireRole, requireUser } from "../../middleware/auth.js";
 import { pageSchema } from "../../middleware/pagination.js";
 import { parseId, validate } from "../../middleware/validate.js";
 import * as service from "./reviews.service.js";
-import { adminReviewsSchema, createReviewSchema } from "./reviews.validation.js";
+import { adminReviewsSchema, createReviewSchema, myReviewsSchema } from "./reviews.validation.js";
 
 export const reviewsRoutes = Router();
 
@@ -17,7 +17,7 @@ reviewsRoutes.post("/", ...buyerOnly, async (req, res) => {
 });
 
 reviewsRoutes.get("/mine", ...buyerOnly, async (req, res) => {
-  const query = validate(pageSchema, req.query);
+  const query = validate(myReviewsSchema, req.query);
   res.json({ success: true, ...(await service.listMyReviews(req.user!, query)) });
 });
 

@@ -1,7 +1,7 @@
 import { MongoServerError, ObjectId, type ClientSession } from "mongodb";
 import { inTransaction } from "../../config/mongo.js";
 import { HttpError } from "../../middleware/errors.js";
-import { pageMeta } from "../../middleware/pagination.js";
+import { pageMeta, sortOrder } from "../../middleware/pagination.js";
 import { notify } from "../notifications/notifications.service.js";
 import { verifyDocument } from "../uploads/uploads.service.js";
 import { users, type User } from "../users/users.model.js";
@@ -88,13 +88,13 @@ export async function attachDocument(_id: ObjectId, user: User, publicId: string
   return { nidOrDocument };
 }
 
-export async function listApplications({ status, page, limit }: ListByStatusInput) {
+export async function listApplications({ status, sort, page, limit }: ListByStatusInput) {
   const filter = status ? { status } : {};
   const [data, total] = await Promise.all([
     applications
       .aggregate([
         { $match: filter },
-        { $sort: { createdAt: -1, _id: -1 } },
+        { $sort: sortOrder(sort) },
         { $skip: (page - 1) * limit },
         { $limit: limit },
         {

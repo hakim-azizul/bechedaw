@@ -1,15 +1,15 @@
-import { pageMeta } from "../../middleware/pagination.js";
+import { pageMeta, sortOrder } from "../../middleware/pagination.js";
 import type { ListByStatusInput } from "../seller-applications/seller-applications.validation.js";
 import { users } from "../users/users.model.js";
 
 // Seller accounts with their number of listings, their paid sales, and their newest application.
-export async function listSellers({ status, page, limit }: ListByStatusInput) {
+export async function listSellers({ status, sort, page, limit }: ListByStatusInput) {
   const filter = { role: "seller" as const, ...(status && { sellerStatus: status }) };
   const [data, total] = await Promise.all([
     users
       .aggregate([
         { $match: filter },
-        { $sort: { createdAt: -1, _id: -1 } },
+        { $sort: sortOrder(sort) },
         { $skip: (page - 1) * limit },
         { $limit: limit },
         {

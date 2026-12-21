@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { pageFields } from "../../middleware/pagination.js";
+import { pageFields, sortField } from "../../middleware/pagination.js";
 import { objectId } from "../../middleware/validate.js";
 import { ORDER_STATUSES, PAYMENT_STATUSES } from "./orders.model.js";
 
@@ -17,9 +17,11 @@ export const checkoutSchema = z.strictObject({
   }),
 });
 
-// Validates the query of GET /api/orders/mine and /sales: an optional status, plus page and limit.
+// Validates the query of GET /api/orders/mine and /sales: an optional status, the sort (date or
+// amount), plus page and limit.
 export const orderListSchema = z.strictObject({
   status: z.enum(ORDER_STATUSES).optional(),
+  sort: sortField("newest", "oldest", "amount_desc", "amount_asc"),
   ...pageFields,
 });
 

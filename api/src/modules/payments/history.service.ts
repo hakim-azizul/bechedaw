@@ -1,6 +1,6 @@
 import type { Filter, ObjectId } from "mongodb";
 import { HttpError } from "../../middleware/errors.js";
-import { pageMeta, type Page } from "../../middleware/pagination.js";
+import { pageMeta, sortOrder, type Page, type SortName } from "../../middleware/pagination.js";
 import { orders } from "../orders/orders.model.js";
 import { createdBetween, salesOf, visibleTo, withPerson } from "../orders/orders.service.js";
 import type { User } from "../users/users.model.js";
@@ -41,13 +41,13 @@ export async function listTransactions({ status, method, from, to, ...page }: Tr
   return { ...result, meta: { ...result.meta, revenue: paid?.revenue ?? 0 } };
 }
 
-// One page of payment attempts, newest first, with the item and the names of both sides.
-async function findPage(filter: Filter<Payment>, { page, limit }: Page) {
+// One page of payment attempts in the chosen order, with the item and the names of both sides.
+async function findPage(filter: Filter<Payment>, { sort, page, limit }: Page & { sort: SortName }) {
   const [data, total] = await Promise.all([
     payments
       .aggregate([
         { $match: filter },
-        { $sort: { createdAt: -1, _id: -1 } },
+        { $sort: sortOrder(sort) },
         { $skip: (page - 1) * limit },
         { $limit: limit },
         { $lookup: { from: "orders", localField: "orderId", foreignField: "_id", as: "order" } },

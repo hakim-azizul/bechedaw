@@ -2,7 +2,7 @@ import { ObjectId, type Filter } from "mongodb";
 import { inTransaction } from "../../config/mongo.js";
 import { contains } from "../../db/contains.js";
 import { HttpError } from "../../middleware/errors.js";
-import { pageMeta, type Page } from "../../middleware/pagination.js";
+import { pageMeta, sortOrder, type Page, type SortName } from "../../middleware/pagination.js";
 import { listings } from "../listings/listings.model.js";
 import { notify } from "../notifications/notifications.service.js";
 import { reviews } from "../reviews/reviews.model.js";
@@ -76,14 +76,14 @@ export const withPerson = (localField: string, as: string) => [
   { $set: { [as]: { $first: `$${as}` } } },
 ];
 
-// One page of orders, newest first, with the names of both sides. The id of the Stripe session stays
-// on the server, and the timeline is only part of the order details.
-async function findPage(filter: Filter<Order>, { page, limit }: Page) {
+// One page of orders in the chosen order, with the names of both sides. The id of the Stripe session
+// stays on the server, and the timeline is only part of the order details.
+async function findPage(filter: Filter<Order>, { sort, page, limit }: Page & { sort: SortName }) {
   const [data, total] = await Promise.all([
     orders
       .aggregate([
         { $match: filter },
-        { $sort: { createdAt: -1, _id: -1 } },
+        { $sort: sortOrder(sort) },
         { $skip: (page - 1) * limit },
         { $limit: limit },
         ...withPerson("buyerId", "buyer"),

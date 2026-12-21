@@ -12,6 +12,25 @@ export const pageFields = {
 // Validates the query of a list without filters: only page and limit.
 export const pageSchema = z.strictObject(pageFields);
 
+// Every sort that a dashboard list can offer, as a MongoDB sort order (docs/api/conventions.md).
+// `_id` breaks ties, so paging never shows an item twice or skips one.
+const SORTS = {
+  newest: { createdAt: -1, _id: -1 },
+  oldest: { createdAt: 1, _id: 1 },
+  name: { name: 1, _id: 1 },
+  amount_desc: { amount: -1, _id: -1 },
+  amount_asc: { amount: 1, _id: 1 },
+  rating_desc: { rating: -1, _id: -1 },
+  rating_asc: { rating: 1, _id: 1 },
+} as const;
+
+export type SortName = keyof typeof SORTS;
+
+// Validates ?sort= of one list: only the names that this list allows. Without it, the first one.
+export const sortField = <T extends SortName>(...names: [T, ...T[]]) => z.enum(names).default(names[0]);
+
+export const sortOrder = (name: SortName) => SORTS[name];
+
 // The `meta` part of a paginated answer (docs/api/conventions.md).
 export function pageMeta({ page, limit }: Page, total: number) {
   const totalPages = Math.ceil(total / limit);

@@ -13,7 +13,7 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 | Item | Detail |
 |---|---|
 | Auth | Admin |
-| Request | `?status=pending\|approved\|rejected&page&limit` |
+| Request | `?status=pending\|approved\|rejected&sort=newest\|oldest&page&limit` |
 | Success | `200` paginated seller accounts with listings/sales summary and Incomplete badge |
 | Errors | `403` |
 | FR · BR | FR-ADMIN-03 · BR-SELLER-01 |
@@ -23,7 +23,7 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 | Item | Detail |
 |---|---|
 | Auth | Admin |
-| Request | `?status&method&from&to&page&limit`; `from` and `to` as in API-ORDER-10 |
+| Request | `?status&method&from&to&sort&page&limit`; `from` and `to` as in API-ORDER-10; `sort=newest\|oldest\|amount_desc\|amount_asc` ([conventions.md](conventions.md#sorting-dashboard-lists-q-119)) |
 | Success | `200` paginated payments, same fields as API-PAYMENT-05; `meta.revenue` is the total of the payments from these days that are `paid` (not refunded), whatever the other filters are |
 | Errors | `403` |
 | FR · BR | FR-ADMIN-07, FR-PAY-06 · BR-DATA-02 |
@@ -43,7 +43,7 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 | Item | Detail |
 |---|---|
 | Auth | Admin |
-| Request | Same search, filter, sort and paging parameters as API-LISTING-01, plus `status`, `sellerId`, `isFeatured` |
+| Request | Same search, filter, sort and paging parameters as API-LISTING-01 (`sort` also takes `oldest`), plus `status`, `sellerId`, `isFeatured` |
 | Validation | Same parsing and escaping as API-LISTING-01 ([listings.md](listings.md)); the public guard is **not** applied |
 | Success | `200` paginated listing cards (API-LISTING-01) in any status, deleted ones excluded |
 | Errors | `403`, `422 ERR_VALIDATION` |
@@ -95,7 +95,7 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 | Item | Detail |
 |---|---|
 | Auth | Admin |
-| Request | `?status&paymentStatus&refundStatus&from&to&sellerId&buyerId&q=<orderId\|user>&page&limit` |
+| Request | `?status&paymentStatus&refundStatus&from&to&sellerId&buyerId&q=<orderId\|user>&sort=newest\|oldest\|amount_desc\|amount_asc&page&limit` |
 | Validation | `refundStatus` is only `pending`: the open refund requests (Q-113); `from` and `to` are days (`YYYY-MM-DD`, both included) in Bangladesh time; `q` is a full order id, or a part of the name or email of the buyer or seller |
 | Success | `200` paginated all-platform orders, same fields as API-ORDER-02 |
 | Errors | `403` |
@@ -117,7 +117,7 @@ Duplicate of API-ANALYTICS-03 ([analytics.md](analytics.md)). Do not implement.
 | Item | Detail |
 |---|---|
 | Auth | Admin |
-| Request | `?q&rating&page&limit` |
+| Request | `?q&rating&sort=newest\|oldest\|rating_desc\|rating_asc&page&limit` |
 | Validation | `q` is a part of the comment, or of the name or email of the buyer or seller |
 | Success | `200` paginated all reviews that are not removed, same fields as API-REVIEW-02 |
 | Errors | `403` |

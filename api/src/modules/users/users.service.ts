@@ -2,7 +2,7 @@ import type { ObjectId } from "mongodb";
 import { db, inTransaction } from "../../config/mongo.js";
 import { contains } from "../../db/contains.js";
 import { HttpError } from "../../middleware/errors.js";
-import { pageMeta } from "../../middleware/pagination.js";
+import { pageMeta, sortOrder } from "../../middleware/pagination.js";
 import { listings } from "../listings/listings.model.js";
 import { cancelOrdersOf, cancelPurchasesOf, searchOrders } from "../orders/orders.service.js";
 import { verifyImage } from "../uploads/uploads.service.js";
@@ -61,13 +61,14 @@ const summary = {
   createdAt: 1,
 } as const;
 
-// Buyer accounts, newest first. Sellers have their own list (API-ADMIN-02).
-export async function listUsers({ q, page, limit }: UsersInput) {
+// Buyer accounts, newest first unless another sort is chosen. Sellers have their own list (API-ADMIN-02).
+export async function listUsers({ q, sort, page, limit }: UsersInput) {
   const filter = { role: "user" as const, ...(q && { $or: [{ name: contains(q) }, { email: contains(q) }] }) };
   const [data, total] = await Promise.all([
     users
       .find(filter, { projection: summary })
-      .sort({ createdAt: -1, _id: -1 })
+      .sort(sortOrder(sort))
+      .collation({ locale: "en" }) // names sort A to Z without minding capital letters
       .skip((page - 1) * limit)
       .limit(limit)
       .toArray(),
@@ -80,7 +81,7 @@ export async function listUsers({ q, page, limit }: UsersInput) {
 export async function getUserWithOrders(_id: ObjectId) {
   const user = await users.findOne({ _id }, { projection: summary });
   if (!user) throw notFound();
-  const { data } = await searchOrders({ buyerId: _id, page: 1, limit: 50 });
+  const { data } = await searchOrders({ buyerId: _id, sort: "newest", page: 1, limit: 50 });
   return { user, orders: data };
 }
 

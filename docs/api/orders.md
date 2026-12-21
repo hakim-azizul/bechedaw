@@ -20,7 +20,7 @@ Purpose: Define checkout, order listing, fulfillment, cancellation, refund reque
 | Item | Detail |
 |---|---|
 | Auth | Bearer + DB user (buyer view, including Seller-as-buyer) |
-| Request | `?status&page&limit` |
+| Request | `?status&sort=newest\|oldest\|amount_desc\|amount_asc&page&limit` ([conventions.md](conventions.md#sorting-dashboard-lists-q-119)) |
 | Success | `200` paginated orders where `buyerId` = caller with id, listing title (snapshot), amount, payment status, order status, buyer and seller name, and `isReviewed`; newest first. Lists never contain the timeline or the Stripe session id |
 | Errors | `401` |
 | FR / BR | FR-ORDER-03 / BR-AUTH-06 |
@@ -84,7 +84,7 @@ Purpose: Define checkout, order listing, fulfillment, cancellation, refund reque
 | Item | Detail |
 |---|---|
 | Auth | `requireApprovedSeller` |
-| Request | `?status&page&limit` |
+| Request | `?status&sort=newest\|oldest\|amount_desc\|amount_asc&page&limit` ([conventions.md](conventions.md#sorting-dashboard-lists-q-119)) |
 | Success | `200` paginated orders where `sellerId` = caller, excluding every order that was never paid: `pending` ones (Q-71g, BR-ORDER-15) and those cancelled without a payment, so the contact of someone who did not pay stays private; buyer contact visible only here |
 | Errors | `403 ERR_SELLER_NOT_APPROVED` |
 | FR / BR | FR-ORDER-03, FR-ANALYTICS-01 / BR-AUTH-06, BR-ORDER-15 |

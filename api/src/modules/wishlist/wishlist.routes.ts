@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { requireRole, requireUser } from "../../middleware/auth.js";
-import { pageSchema } from "../../middleware/pagination.js";
 import { parseId, validate } from "../../middleware/validate.js";
 import * as service from "./wishlist.service.js";
+import { wishlistSchema } from "./wishlist.validation.js";
 
 export const wishlistRoutes = Router();
 
@@ -10,7 +10,7 @@ export const wishlistRoutes = Router();
 wishlistRoutes.use(requireUser, requireRole("user", "seller"));
 
 wishlistRoutes.get("/", async (req, res) => {
-  const query = validate(pageSchema, req.query);
+  const query = validate(wishlistSchema, req.query);
   res.json({ success: true, ...(await service.listWishlist(req.user!, query)) });
 });
 

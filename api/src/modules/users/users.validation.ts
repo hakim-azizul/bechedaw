@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { pageFields } from "../../middleware/pagination.js";
+import { pageFields, sortField } from "../../middleware/pagination.js";
 
 // Optional text: an empty value clears the field, so it is stored as null.
 const clearable = (max: number) =>
@@ -22,9 +22,11 @@ export const updateProfileSchema = z
   })
   .partial();
 
-// Validates the query of GET /api/users for admins: an optional part of a name or email, plus page and limit.
+// Validates the query of GET /api/users for admins: an optional part of a name or email, the sort
+// (newest, oldest or name), plus page and limit.
 export const usersSchema = z.strictObject({
   q: z.string().trim().max(100).optional(),
+  sort: sortField("newest", "oldest", "name"),
   ...pageFields,
 });
 

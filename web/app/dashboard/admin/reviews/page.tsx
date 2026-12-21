@@ -1,22 +1,17 @@
-import { SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Form from "next/form";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { PageTitle } from "@/components/dashboard/page-title";
 import { EmptyState } from "@/components/empty-state";
+import { ListToolbar, ToolbarSelect } from "@/components/list-toolbar";
 import { SaleLink } from "@/components/orders/sale-link";
 import { Pages } from "@/components/pages";
 import { Stars } from "@/components/reviews/review-card";
-import { SelectField } from "@/components/select-field";
-import { TextField } from "@/components/text-field";
-import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { NativeSelectOption } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { formatDate } from "@/lib/format";
+import { LIST_SORTS, readParams } from "@/lib/list";
 import { filtersUrl } from "@/lib/listings";
 import type { AdminReview } from "@/lib/reviews";
 import { apiGetPage } from "@/lib/server-api";
@@ -26,53 +21,25 @@ import { RemoveReviewButton } from "./remove-review-button";
 export const metadata: Metadata = { title: "Manage Reviews" };
 
 const PATH = "/dashboard/admin/reviews";
-const FILTERS = ["q", "rating", "page"] as const;
+const FILTERS = ["q", "rating", "sort", "page"] as const;
+const RATINGS = [5, 4, 3, 2, 1].map((value): [string, string] => [String(value), value === 1 ? "1 star" : `${value} stars`]);
 type Filters = Partial<Record<(typeof FILTERS)[number], string>>;
 
 export default async function ManageReviewsPage({ searchParams }: PageProps<"/dashboard/admin/reviews">) {
   await guardDashboard(PATH);
-  const params = await searchParams;
-  const filters: Filters = Object.fromEntries(
-    FILTERS.map((name) => [name, [params[name]].flat()[0]?.trim()]).filter(([, value]) => value),
-  );
+  const filters: Filters = readParams(await searchParams, FILTERS);
 
   return (
     <>
       <PageTitle title="Manage Reviews" text="Every review on the site. Remove the ones that are abusive or fake." />
-      {/* The key fills the form again when the URL changes, for example with the back button. */}
-      <Form
-        key={JSON.stringify(filters)}
-        action={PATH}
-        scroll={false}
-        role="search"
-        className="grid items-end gap-4 rounded-xl border bg-card p-4 sm:grid-cols-[1fr_10rem]"
+      <ListToolbar
+        path={PATH}
+        values={filters}
+        search="Comment, or buyer or seller name or email"
+        sorts={LIST_SORTS.rating}
       >
-        <TextField
-          name="q"
-          label="Search"
-          type="search"
-          maxLength={100}
-          placeholder="Comment, or name or email of the buyer or seller"
-          defaultValue={filters.q}
-        />
-        <SelectField name="rating" label="Rating" defaultValue={filters.rating}>
-          <NativeSelectOption value="">Any rating</NativeSelectOption>
-          {[5, 4, 3, 2, 1].map((value) => (
-            <NativeSelectOption key={value} value={value}>
-              {value === 1 ? "1 star" : `${value} stars`}
-            </NativeSelectOption>
-          ))}
-        </SelectField>
-        <div className="flex gap-4 sm:col-span-2">
-          <Button type="submit">
-            <SearchIcon />
-            Search
-          </Button>
-          <Button asChild variant="link">
-            <Link href={PATH}>Clear filters</Link>
-          </Button>
-        </div>
-      </Form>
+        <ToolbarSelect name="rating" label="Rating" value={filters.rating} options={RATINGS} any="Any" />
+      </ListToolbar>
       <Suspense key={`list ${JSON.stringify(filters)}`} fallback={<Skeleton className="h-96 rounded-xl" />}>
         <Reviews filters={filters} />
       </Suspense>

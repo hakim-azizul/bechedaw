@@ -1,9 +1,9 @@
 import type { ObjectId } from "mongodb";
 import { HttpError } from "../../middleware/errors.js";
-import type { Page } from "../../middleware/pagination.js";
 import { listings } from "../listings/listings.model.js";
 import { findPage, sortBy, visible } from "../listings/listings.service.js";
 import { users, type User } from "../users/users.model.js";
+import type { WishlistInput } from "./wishlist.validation.js";
 
 // What the wishlist page shows. Its count uses the same filter, so the two always agree (Q-112).
 const shown = (wishlist: ObjectId[]) => ({ _id: { $in: wishlist }, sellerIsBanned: false, deletedAt: null });
@@ -12,10 +12,10 @@ export function countWishlist(wishlist: ObjectId[]) {
   return listings.countDocuments(shown(wishlist));
 }
 
-// Saved listings, newest listing first. One that is waiting for approval or was rejected is not public,
+// Saved listings, newest listing first unless another sort is chosen. One that is waiting for approval or was rejected is not public,
 // so only its id and status are sent; the page shows it as no longer available (Q-80).
-export async function listWishlist(user: User, page: Page) {
-  const { data, meta } = await findPage(shown(user.wishlist), sortBy.newest, page);
+export async function listWishlist(user: User, { sort, ...page }: WishlistInput) {
+  const { data, meta } = await findPage(shown(user.wishlist), sortBy[sort], page);
   return {
     data: data.map((card) =>
       card.status === "approved" || card.status === "sold" ? card : { _id: card._id, status: card.status },
