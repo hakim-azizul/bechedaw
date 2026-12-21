@@ -13,10 +13,10 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { cardGrid, CategoryCard, CategoryCardSkeleton } from "@/components/category-card";
-import { FadeIn } from "@/components/fade-in";
+import { cardGrid, cardHover, CategoryCard, CategoryCardSkeleton } from "@/components/category-card";
 import { ListingCard, ListingCardSkeleton } from "@/components/listings/listing-card";
 import { LoadError } from "@/components/load-error";
+import { FadeIn, StaggerItem } from "@/components/motion";
 import { ReviewCard } from "@/components/reviews/review-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
@@ -45,6 +45,9 @@ const benefits = [
 const container = "mx-auto w-full max-w-7xl px-4 sm:px-6";
 const section = `${container} space-y-8 py-12 lg:py-16`;
 const threeColumns = "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3";
+// The hero appears with CSS instead of Motion, so it shows before the page's JavaScript has loaded. Each
+// part fades in a moment after the one above it; with "reduce motion" switched on it only fades.
+const reveal = "animate-in fade-in fill-mode-backwards duration-300 motion-safe:slide-in-from-bottom-3";
 
 export default function HomePage() {
   return (
@@ -52,18 +55,21 @@ export default function HomePage() {
       <section className="border-b bg-secondary">
         <div className={`${container} grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20`}>
           <div className="space-y-6">
-            <h1 className="text-4xl leading-tight">Give good things a second home</h1>
-            <p className="max-w-xl text-lg text-muted-foreground">
+            <h1 className={`text-4xl leading-tight ${reveal}`}>Give good things a second home</h1>
+            <p className={`max-w-xl text-lg text-muted-foreground ${reveal} animation-delay-75`}>
               Bechedaw.com is the marketplace for pre-owned goods. Buy from verified sellers, sell what
               you no longer need, and pay securely online.
             </p>
-            <div className="flex flex-wrap gap-3">
+            <div className={`flex flex-wrap gap-3 ${reveal} animation-delay-150`}>
               <StartSelling />
               <Button asChild size="lg" variant="outline">
                 <Link href="/listings">Explore Listings</Link>
               </Button>
             </div>
-            <a href="#how-it-works" className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+            <a
+              href="#how-it-works"
+              className={`inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline ${reveal} animation-delay-225`}
+            >
               See how it works
               <ArrowDownIcon className="size-4" aria-hidden />
             </a>
@@ -75,7 +81,7 @@ export default function HomePage() {
               fill
               preload
               sizes="(min-width: 1280px) 600px, (min-width: 1024px) 50vw, 100vw"
-              className="object-cover"
+              className="object-cover duration-400 motion-safe:animate-in motion-safe:zoom-in-105"
             />
           </div>
         </div>
@@ -166,8 +172,10 @@ async function FeaturedListings() {
 
   return (
     <div className={cardGrid}>
-      {listings.map((listing) => (
-        <ListingCard key={listing._id} listing={listing} />
+      {listings.map((listing, index) => (
+        <StaggerItem key={listing._id} index={index}>
+          <ListingCard listing={listing} />
+        </StaggerItem>
       ))}
     </div>
   );
@@ -179,8 +187,10 @@ async function PopularCategories() {
 
   return (
     <div className={threeColumns}>
-      {categories.slice(0, 6).map((category) => (
-        <CategoryCard key={category._id} category={category} />
+      {categories.slice(0, 6).map((category, index) => (
+        <StaggerItem key={category._id} index={index}>
+          <CategoryCard category={category} />
+        </StaggerItem>
       ))}
     </div>
   );
@@ -237,7 +247,7 @@ function SectionTitle({ title, link }: { title: string; link?: { href: string; l
 function InfoCard({ icon: Icon, title, text }: (typeof steps)[number]) {
   return (
     <li>
-      <Card className="h-full transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none">
+      <Card className={`h-full ${cardHover}`}>
         <CardContent className="space-y-3">
           <div className="w-fit rounded-full bg-secondary p-3 text-primary">
             <Icon className="size-6" aria-hidden />

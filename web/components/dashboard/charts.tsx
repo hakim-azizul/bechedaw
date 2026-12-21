@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
+import { Appear } from "@/components/motion";
 import { Card } from "@/components/ui/card";
 import type { PopularCategory, Trend } from "@/lib/analytics";
 import { cn } from "@/lib/utils";
 
 // Charts drawn on the server with plain HTML and SVG. The API calculates every number; the only math
-// here turns a number into a height, a width or an angle.
+// here turns a number into a height, a width or an angle. Bars, lines and rings grow in (Appear) the
+// first time they scroll into view.
 
 export function ChartGrid({ children }: { children: ReactNode }) {
   return <div className="grid gap-4 lg:grid-cols-2">{children}</div>;
@@ -79,22 +81,29 @@ export function TrendChart<Name extends string>({
               ))}
             </div>
             {!bars && (
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
-                <polyline
-                  points={points.map(({ value }, i) => `${((i + 0.5) / points.length) * 100},${100 - percent(value)}`).join(" ")}
-                  vectorEffect="non-scaling-stroke"
-                  strokeLinejoin="round"
-                  strokeLinecap="round"
-                  className="fill-none stroke-primary stroke-2"
-                />
-              </svg>
+              <Appear from={{ opacity: 0, scaleY: 0 }} className="absolute inset-0 origin-bottom">
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
+                  <polyline
+                    points={points.map(({ value }, i) => `${((i + 0.5) / points.length) * 100},${100 - percent(value)}`).join(" ")}
+                    vectorEffect="non-scaling-stroke"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                    className="fill-none stroke-primary stroke-2"
+                  />
+                </svg>
+              </Appear>
             )}
             {/* One column per month. Pointing anywhere in it shows the exact value. */}
             <div className="absolute inset-0 flex">
               {points.map(({ month, value }, i) => (
                 <div key={month} className="group relative flex flex-1 items-end justify-center hover:bg-foreground/5">
                   {bars ? (
-                    <div className="w-3/5 max-w-6 rounded-t-sm bg-primary" style={{ height: `${percent(value)}%` }} />
+                    <Appear
+                      from={{ scaleY: 0 }}
+                      delay={i * 0.02}
+                      className="w-3/5 max-w-6 origin-bottom rounded-t-sm bg-primary"
+                      style={{ height: `${percent(value)}%` }}
+                    />
                   ) : (
                     <div
                       className="absolute size-2.5 translate-y-1/2 rounded-full bg-primary opacity-0 ring-2 ring-card group-hover:opacity-100"
@@ -164,21 +173,23 @@ export function ListingStatusChart({ active, pending, sold }: { active: number; 
   return (
     <ChartCard title="Listing status" text="Active, pending and sold listings right now." empty={!sum && "No listings yet"}>
       <div className="flex flex-1 flex-wrap items-center justify-center gap-8 py-4">
-        <svg viewBox="0 0 100 100" className="size-44 -rotate-90" aria-hidden>
-          {visible.map(({ label, share, start, stroke }) => (
-            <circle
-              key={label}
-              cx="50"
-              cy="50"
-              r="40"
-              pathLength="100"
-              strokeWidth="16"
-              strokeDasharray={`${Math.max(share - gap, 0.5)} 100`}
-              strokeDashoffset={-start}
-              className={cn("fill-none", stroke)}
-            />
-          ))}
-        </svg>
+        <Appear from={{ opacity: 0, rotate: -90, scale: 0.9 }} className="size-44">
+          <svg viewBox="0 0 100 100" className="size-44 -rotate-90" aria-hidden>
+            {visible.map(({ label, share, start, stroke }) => (
+              <circle
+                key={label}
+                cx="50"
+                cy="50"
+                r="40"
+                pathLength="100"
+                strokeWidth="16"
+                strokeDasharray={`${Math.max(share - gap, 0.5)} 100`}
+                strokeDashoffset={-start}
+                className={cn("fill-none", stroke)}
+              />
+            ))}
+          </svg>
+        </Appear>
         <ul className="min-w-32 space-y-3">
           {slices.map(({ label, value, dot }) => (
             <li key={label} className="flex items-center gap-2">
@@ -202,13 +213,18 @@ export function CategoryChart({ categories }: { categories: PopularCategory[] })
       empty={!categories.length && "No active listings yet"}
     >
       <ul className="space-y-3">
-        {categories.slice(0, 8).map(({ name, listingCount }) => (
+        {categories.slice(0, 8).map(({ name, listingCount }, i) => (
           <li key={name} className="space-y-1">
             <p className="flex justify-between gap-4">
               <span className="wrap-anywhere">{name}</span>
               <strong>{listingCount.toLocaleString("en-US")}</strong>
             </p>
-            <div className="h-2.5 rounded-r-sm bg-primary" style={{ width: `${(listingCount / categories[0].listingCount) * 100}%` }} />
+            <Appear
+              from={{ scaleX: 0 }}
+              delay={i * 0.03}
+              className="h-2.5 origin-left rounded-r-sm bg-primary"
+              style={{ width: `${(listingCount / categories[0].listingCount) * 100}%` }}
+            />
           </li>
         ))}
       </ul>

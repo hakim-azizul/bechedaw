@@ -1,11 +1,11 @@
-import { SearchXIcon, XIcon } from "lucide-react";
+import { SearchXIcon } from "lucide-react";
 import Link from "next/link";
 import { Suspense } from "react";
 import { cardGrid } from "@/components/category-card";
 import { ListingCard, ListingCardSkeleton } from "@/components/listings/listing-card";
-import { ListingFilters, SortSelect } from "@/components/listings/listing-filters";
+import { FilterChips, ListingFilters, SortSelect } from "@/components/listings/listing-filters";
+import { StaggerItem } from "@/components/motion";
 import { Pages } from "@/components/pages";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Category } from "@/lib/categories";
@@ -70,8 +70,10 @@ async function Results({ results, path, filters }: SearchResults & Props) {
   return (
     <>
       <div className={cardGrid}>
-        {data.map((listing) => (
-          <ListingCard key={listing._id} listing={listing} />
+        {data.map((listing, index) => (
+          <StaggerItem key={listing._id} index={index}>
+            <ListingCard listing={listing} />
+          </StaggerItem>
         ))}
       </div>
       <Pages {...meta} url={(page) => filtersUrl(path, { ...filters, page: String(page) })} />
@@ -90,33 +92,15 @@ function ActiveFilters({ path, filters, categories }: Props & { categories?: Cat
     ...(maxPrice && { maxPrice: `Up to ${formatPrice(Number(maxPrice))}` }),
     ...(location && { location }),
   };
-  if (!Object.keys(chips).length) return null;
 
   return (
-    <ul aria-label="Active filters" className="flex flex-wrap items-center gap-2">
-      {Object.entries(chips).map(([name, label]) => {
-        const rest = Object.fromEntries(
-          Object.entries(filters).filter(([key]) => key !== name && key !== "page"),
-        );
-        return (
-          <li key={name} className="max-w-full">
-            <Badge asChild variant="secondary" className="h-8 max-w-full px-3">
-              <Link href={filtersUrl(path, rest)} scroll={false} aria-label={`Remove filter: ${label}`}>
-                <span className="truncate">{label}</span>
-                <XIcon aria-hidden />
-              </Link>
-            </Badge>
-          </li>
-        );
+    <FilterChips
+      path={path}
+      chips={Object.entries(chips).map(([name, label]) => {
+        const rest = Object.fromEntries(Object.entries(filters).filter(([key]) => key !== name && key !== "page"));
+        return { name, label, href: filtersUrl(path, rest) };
       })}
-      <li>
-        <Button asChild variant="link" className="px-2">
-          <Link href={path} scroll={false}>
-            Clear all
-          </Link>
-        </Button>
-      </li>
-    </ul>
+    />
   );
 }
 

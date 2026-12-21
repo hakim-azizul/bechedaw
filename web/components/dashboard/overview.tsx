@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { CountUp } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,16 +14,19 @@ export function StatGrid({ isPairs, children }: { isPairs?: boolean; children: R
   return <div className={cn("grid gap-4 sm:grid-cols-2", !isPairs && "xl:grid-cols-3")}>{children}</div>;
 }
 
-// One number. The whole card is a link to the page with the details.
+// One number, which counts up when the card first shows. The whole card is a link to the page with the
+// details. `isPrice` shows the number as BDT.
 export function StatCard({
   label,
   value,
+  isPrice,
   note,
   icon: Icon,
   href,
 }: {
   label: string;
-  value: number | string;
+  value: number;
+  isPrice?: boolean;
   note?: string;
   icon: LucideIcon;
   href: string;
@@ -32,7 +36,9 @@ export function StatCard({
       <Card className="h-full flex-row items-start justify-between px-4 transition-shadow hover:shadow-md">
         <div className="min-w-0 space-y-1">
           <p className="text-muted-foreground">{label}</p>
-          <p className="text-2xl font-semibold wrap-anywhere">{value.toLocaleString("en-US")}</p>
+          <p className="text-2xl font-semibold wrap-anywhere">
+            <CountUp value={value} isPrice={isPrice} />
+          </p>
           {note && <p className="text-muted-foreground">{note}</p>}
         </div>
         <span className="rounded-md bg-secondary p-2 text-secondary-foreground">

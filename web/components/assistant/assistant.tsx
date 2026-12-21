@@ -1,7 +1,9 @@
 "use client";
 
-import { ArrowLeftRightIcon, BotIcon, RefreshCwIcon, SendIcon } from "lucide-react";
+import { ArrowLeftRightIcon, BotIcon, RefreshCwIcon, SendIcon, XIcon } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
+import { Dialog } from "radix-ui";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,7 +11,6 @@ import { Input } from "@/components/ui/input";
 import {
   Sheet,
   SheetClose,
-  SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
@@ -55,6 +56,7 @@ const showNow = (element: HTMLElement | null) => {
 // Floating button and chat panel of the Bechedaw Assistant (docs/product/ai-assistant.md).
 // The chat stays while the visitor changes pages, and is gone after a reload.
 export function Assistant({ isLoggedIn }: { isLoggedIn: boolean }) {
+  const [isOpen, setIsOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -85,74 +87,108 @@ export function Assistant({ isLoggedIn }: { isLoggedIn: boolean }) {
   }
 
   return (
-    <Sheet>
+    <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
         <Button size="icon-lg" className="fixed right-4 bottom-4 z-30 rounded-full shadow-lg" aria-label="Open Bechedaw Assistant">
           <BotIcon className="size-6" aria-hidden />
         </Button>
       </SheetTrigger>
-      <SheetContent className="gap-0 data-[side=right]:w-full data-[side=right]:sm:max-w-md">
-        <SheetHeader className="border-b pr-12">
-          <SheetTitle>Bechedaw Assistant</SheetTitle>
-          <SheetDescription>Finds listings and answers questions about Bechedaw.</SheetDescription>
-        </SheetHeader>
+      {/* The panel springs in and out with Motion instead of the sheet's own CSS animation. forceMount
+          keeps it in the page until Motion has finished sliding it out. */}
+      <AnimatePresence>
+        {isOpen && (
+          <Dialog.Portal forceMount>
+            <Dialog.Overlay asChild forceMount>
+              <motion.div
+                className="fixed inset-0 z-50 bg-black/10 supports-backdrop-filter:backdrop-blur-xs"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+              />
+            </Dialog.Overlay>
+            <Dialog.Content asChild forceMount>
+              <motion.div
+                className="fixed inset-y-0 right-0 z-50 flex h-full w-full flex-col border-l bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg sm:max-w-md"
+                initial={{ x: "100%" }}
+                animate={{ x: 0 }}
+                exit={{ x: "100%" }}
+                transition={{ type: "spring", bounce: 0.15, visualDuration: 0.35 }}
+              >
+                <SheetHeader className="border-b pr-12">
+                  <SheetTitle>Bechedaw Assistant</SheetTitle>
+                  <SheetDescription>Finds listings and answers questions about Bechedaw.</SheetDescription>
+                </SheetHeader>
 
-        <div role="log" aria-label="Chat" className="flex-1 space-y-4 overflow-y-auto p-4">
-          {!turns.length && (
-            <div className="space-y-2">
-              <p className="text-muted-foreground">What are you looking for? You can start with one of these:</p>
-              {STARTERS.map((text) => (
-                <Button
-                  key={text}
-                  variant="outline"
-                  className="h-auto min-h-10 w-full justify-start py-2 text-left whitespace-normal"
-                  onClick={() => ask(text)}
-                >
-                  {text}
-                </Button>
-              ))}
-            </div>
-          )}
-          {turns.map((turn, index) => (
-            <ChatTurn key={index} turn={turn} />
-          ))}
-          {isLoading && <TypingIndicator />}
-          {error !== null && (
-            <div ref={showNow} role="alert" className="scroll-mb-4 space-y-3 rounded-md border border-destructive/30 p-3">
-              <p>{errorMessage(error)}</p>
-              {!isLoggedIn && error instanceof ApiError && error.code === "ERR_RATE_LIMIT" && (
-                <p>
-                  <SheetClose asChild>
-                    <Link href="/login" className="font-medium text-primary underline underline-offset-4">
-                      Log in
-                    </Link>
-                  </SheetClose>{" "}
-                  to ask more questions.
-                </p>
-              )}
-              <Button variant="outline" onClick={() => ask(turns[turns.length - 1].question, turns.slice(0, -1))}>
-                <RefreshCwIcon aria-hidden />
-                Try again
-              </Button>
-            </div>
-          )}
-        </div>
+                <div role="log" aria-label="Chat" className="flex-1 space-y-4 overflow-y-auto p-4">
+                  {!turns.length && (
+                    <div className="space-y-2">
+                      <p className="text-muted-foreground">What are you looking for? You can start with one of these:</p>
+                      {STARTERS.map((text) => (
+                        <Button
+                          key={text}
+                          variant="outline"
+                          className="h-auto min-h-10 w-full justify-start py-2 text-left whitespace-normal"
+                          onClick={() => ask(text)}
+                        >
+                          {text}
+                        </Button>
+                      ))}
+                    </div>
+                  )}
+                  {turns.map((turn, index) => (
+                    <ChatTurn key={index} turn={turn} />
+                  ))}
+                  {isLoading && <TypingIndicator />}
+                  {error !== null && (
+                    <div ref={showNow} role="alert" className="scroll-mb-4 space-y-3 rounded-md border border-destructive/30 p-3">
+                      <p>{errorMessage(error)}</p>
+                      {!isLoggedIn && error instanceof ApiError && error.code === "ERR_RATE_LIMIT" && (
+                        <p>
+                          <SheetClose asChild>
+                            <Link href="/login" className="font-medium text-primary underline underline-offset-4">
+                              Log in
+                            </Link>
+                          </SheetClose>{" "}
+                          to ask more questions.
+                        </p>
+                      )}
+                      <Button variant="outline" onClick={() => ask(turns[turns.length - 1].question, turns.slice(0, -1))}>
+                        <RefreshCwIcon aria-hidden />
+                        Try again
+                      </Button>
+                    </div>
+                  )}
+                </div>
 
-        <form onSubmit={submit} className="space-y-2 border-t p-4">
-          <div className="flex gap-2">
-            <Input name="message" maxLength={500} autoComplete="off" placeholder="Ask a question..." aria-label="Your question" />
-            <Button type="submit" size="icon" disabled={isLoading} aria-label="Send">
-              <SendIcon aria-hidden />
-            </Button>
-          </div>
-          <p className="text-xs text-muted-foreground">
-            AI answers can be wrong. Check the price and availability on the listing page.
-          </p>
-        </form>
-      </SheetContent>
+                <form onSubmit={submit} className="space-y-2 border-t p-4">
+                  <div className="flex gap-2">
+                    <Input name="message" maxLength={500} autoComplete="off" placeholder="Ask a question..." aria-label="Your question" />
+                    <Button type="submit" size="icon" disabled={isLoading} aria-label="Send">
+                      <SendIcon aria-hidden />
+                    </Button>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    AI answers can be wrong. Check the price and availability on the listing page.
+                  </p>
+                </form>
+                <SheetClose asChild>
+                  <Button variant="ghost" size="icon-sm" className="absolute top-3 right-3">
+                    <XIcon />
+                    <span className="sr-only">Close</span>
+                  </Button>
+                </SheetClose>
+              </motion.div>
+            </Dialog.Content>
+          </Dialog.Portal>
+        )}
+      </AnimatePresence>
     </Sheet>
   );
 }
+
+// A new message slides up into the chat.
+const slideIn = { initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.25, ease: "easeOut" } } as const;
 
 function ChatTurn({ turn: { question, answer } }: { turn: Turn }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -165,13 +201,13 @@ function ChatTurn({ turn: { question, answer } }: { turn: Turn }) {
   }, [answer]);
 
   return (
-    <div ref={ref} className="scroll-mt-4 space-y-4">
+    <motion.div ref={ref} className="scroll-mt-4 space-y-4" {...slideIn}>
       <p className="ml-auto w-fit max-w-[85%] rounded-lg bg-primary px-3 py-2 wrap-anywhere text-primary-foreground">
         <span className="sr-only">You: </span>
         {question}
       </p>
       {answer && (
-        <div className="space-y-2">
+        <motion.div className="space-y-2" {...slideIn}>
           {/* Plain text on purpose: React escapes it, so HTML in a reply is never run. */}
           <p className="w-fit max-w-[85%] rounded-lg bg-muted px-3 py-2 wrap-anywhere whitespace-pre-line">
             <span className="sr-only">Assistant: </span>
@@ -180,9 +216,9 @@ function ChatTurn({ turn: { question, answer } }: { turn: Turn }) {
           {answer.listings.map((listing) => (
             <SuggestionLink key={listing.listingId} listing={listing} />
           ))}
-        </div>
+        </motion.div>
       )}
-    </div>
+    </motion.div>
   );
 }
 
@@ -222,11 +258,14 @@ function TypingIndicator() {
   return (
     <div ref={showNow} role="status" className="flex w-fit scroll-mb-4 items-center gap-1 rounded-lg bg-muted px-3 py-3">
       {isSlow ? <span className="mr-1">Still thinking…</span> : <span className="sr-only">The assistant is typing</span>}
-      {[0, 150, 300].map((delay) => (
-        <span
+      {/* Three dots that rise and brighten one after another until the answer comes. With "reduce
+          motion" switched on they only brighten. */}
+      {[0, 0.15, 0.3].map((delay) => (
+        <motion.span
           key={delay}
-          className="size-2 animate-bounce rounded-full bg-muted-foreground"
-          style={{ animationDelay: `${delay}ms` }}
+          className="size-2 rounded-full bg-muted-foreground"
+          animate={{ y: [0, -3, 0], opacity: [0.4, 1, 0.4] }}
+          transition={{ duration: 0.9, delay, repeat: Infinity, ease: "easeInOut" }}
           aria-hidden
         />
       ))}

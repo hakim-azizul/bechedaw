@@ -67,7 +67,8 @@ async function Overview() {
         />
         <StatCard
           label="Total revenue"
-          value={formatPrice(totalRevenue)}
+          value={totalRevenue}
+          isPrice
           note="Without refunded orders"
           icon={BanknoteIcon}
           href={`${PATH}/transactions`}

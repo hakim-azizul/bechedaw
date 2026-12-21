@@ -1,6 +1,7 @@
 "use client";
 
 import { HeartIcon } from "lucide-react";
+import { motion } from "motion/react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -34,7 +35,10 @@ export function WishlistButton({
 
   return (
     <Button variant="outline" size="lg" className="w-full" disabled={pending} onClick={handleClick}>
-      <HeartIcon className={isSaved ? "fill-current text-primary" : ""} aria-hidden />
+      {/* The heart pops once when the listing is saved. */}
+      <motion.span className="inline-flex" initial={false} animate={{ scale: isSaved ? [1, 1.3, 1] : 1 }} transition={{ duration: 0.3 }}>
+        <HeartIcon className={isSaved ? "fill-current text-primary" : ""} aria-hidden />
+      </motion.span>
       {isSaved ? "Remove from Wishlist" : "Add to Wishlist"}
     </Button>
   );

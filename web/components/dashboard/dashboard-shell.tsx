@@ -59,7 +59,8 @@ export function DashboardShell({ session, children }: { session: Session; childr
             <AccountMenu session={session} />
           </div>
         </header>
-        <div className="flex flex-1 flex-col gap-6 p-4 pb-20 sm:p-6 sm:pb-20">{children}</div>
+        {/* Each part of a page fades in when it arrives, also when it replaces a loading skeleton. */}
+        <div className="flex flex-1 flex-col gap-6 p-4 pb-20 *:animate-in *:fade-in *:duration-300 sm:p-6 sm:pb-20">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );

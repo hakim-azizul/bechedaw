@@ -1,8 +1,11 @@
 "use client";
 
-import { SearchIcon } from "lucide-react";
+import { SearchIcon, XIcon } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition, type FormEvent, type ReactNode } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -110,6 +113,55 @@ export function SortSelect({ path, filters }: Props) {
         <Options of={SORTS} />
       </NativeSelect>
     </label>
+  );
+}
+
+type Chip = { name: string; label: string; href: string };
+
+// The active filters as chips; clicking one removes that filter. Chips fade in and out, and the others
+// slide into their new place. This stays mounted while the URL changes, so it sees which chip went away.
+export function FilterChips({ path, chips }: { path: string; chips: Chip[] }) {
+  return (
+    <AnimatePresence initial={false}>
+      {chips.length > 0 && (
+        <motion.ul
+          aria-label="Active filters"
+          className="relative flex flex-wrap items-center gap-2"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
+        >
+          <AnimatePresence initial={false} mode="popLayout">
+            {chips.map(({ name, label, href }) => (
+              <motion.li
+                key={name}
+                layout
+                className="max-w-full"
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9 }}
+                transition={{ duration: 0.2 }}
+              >
+                <Badge asChild variant="secondary" className="h-8 max-w-full px-3">
+                  <Link href={href} scroll={false} aria-label={`Remove filter: ${label}`}>
+                    <span className="truncate">{label}</span>
+                    <XIcon aria-hidden />
+                  </Link>
+                </Badge>
+              </motion.li>
+            ))}
+            <motion.li key="clear" layout transition={{ duration: 0.2 }}>
+              <Button asChild variant="link" className="px-2">
+                <Link href={path} scroll={false}>
+                  Clear all
+                </Link>
+              </Button>
+            </motion.li>
+          </AnimatePresence>
+        </motion.ul>
+      )}
+    </AnimatePresence>
   );
 }
 

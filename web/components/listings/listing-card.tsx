@@ -1,6 +1,7 @@
 import { ClockIcon, MapPinIcon, TagIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { cardHover, imageZoom } from "@/components/category-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardTitle } from "@/components/ui/card";
@@ -11,14 +12,14 @@ import { CONDITIONS, type Listing } from "@/lib/listings";
 // Used on Browse, category pages and the home page. Show it in `cardGrid` for equal heights.
 export function ListingCard({ listing }: { listing: Listing }) {
   return (
-    <Card className="group relative h-full pt-0 transition hover:-translate-y-0.5 hover:shadow-md motion-reduce:transform-none">
-      <div className="relative aspect-[4/3] bg-secondary">
+    <Card className={`group relative h-full pt-0 ${cardHover}`}>
+      <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
         <Image
           src={listing.images[0]}
           alt=""
           fill
           sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          className="object-cover"
+          className={`object-cover ${imageZoom}`}
         />
         {listing.isReserved && (
           <Badge variant="warning" className="absolute top-3 left-3">
@@ -50,8 +51,10 @@ export function ListingCard({ listing }: { listing: Listing }) {
       <CardFooter>
         <Button asChild variant="outline" className="w-full">
           {/* after:inset-0 makes the whole card clickable with this one link. Without prefetch, because
-              Next.js would load every listing on the screen and the API would count that as a view. */}
-          <Link href={`/listings/${listing._id}`} prefetch={false} className="after:absolute after:inset-0">
+              Next.js would load every listing on the screen and the API would count that as a view.
+              No press effect: a scaled link would shrink its ::after to the button, and a click on the
+              rest of the card would then be lost. */}
+          <Link href={`/listings/${listing._id}`} prefetch={false} className="after:absolute after:inset-0 active:scale-none!">
             View Details
             <span className="sr-only">: {listing.title}</span>
           </Link>

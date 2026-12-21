@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cardGrid, CategoryCard, CategoryCardSkeleton } from "@/components/category-card";
+import { StaggerItem } from "@/components/motion";
 import { getCategories } from "@/lib/categories";
 
 export const metadata: Metadata = {
@@ -26,8 +27,10 @@ async function CategoryGrid() {
 
   return (
     <div className={cardGrid}>
-      {categories.map((category) => (
-        <CategoryCard key={category._id} category={category} />
+      {categories.map((category, index) => (
+        <StaggerItem key={category._id} index={index}>
+          <CategoryCard category={category} />
+        </StaggerItem>
       ))}
     </div>
   );

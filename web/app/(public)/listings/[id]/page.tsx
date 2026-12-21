@@ -43,7 +43,7 @@ export default async function ListingPage({ params }: Props) {
   const { title, price, condition, category, seller } = listing;
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-8 px-4 py-12 sm:px-6">
+    <div className="mx-auto w-full max-w-7xl animate-in space-y-8 px-4 py-12 duration-300 fade-in sm:px-6">
       {listing.preview && <PreviewBanner listing={listing} />}
       <div className="grid gap-8 lg:grid-cols-2">
         <ListingGallery images={listing.images} title={title} />

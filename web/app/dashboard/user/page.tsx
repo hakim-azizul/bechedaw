@@ -7,7 +7,6 @@ import { EmptyState } from "@/components/empty-state";
 import { OrderTable } from "@/components/orders/order-list";
 import { MyReviewCard } from "@/components/reviews/my-review-card";
 import type { BuyerOverview } from "@/lib/analytics";
-import { formatPrice } from "@/lib/format";
 import { apiGet } from "@/lib/server-api";
 import { guardDashboard } from "@/lib/session";
 
@@ -37,7 +36,8 @@ async function Overview() {
         <StatCard label="Total orders" value={totalOrders} icon={PackageIcon} href={orders} />
         <StatCard
           label="Total amount spent"
-          value={formatPrice(amountSpent)}
+          value={amountSpent}
+          isPrice
           note="Without refunded orders"
           icon={BanknoteIcon}
           href={`${orders}?tab=payments`}

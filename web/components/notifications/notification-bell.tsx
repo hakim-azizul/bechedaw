@@ -1,8 +1,9 @@
 "use client";
 
 import { BellIcon, CheckCheckIcon, RefreshCwIcon } from "lucide-react";
+import { useAnimate, useReducedMotion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,8 +27,19 @@ const getUnread = () => backgroundApi<{ unread: number }>("/notifications/unread
 export function NotificationBell({ userId }: { userId: string }) {
   const router = useRouter();
   const pathname = usePathname();
-  const [unread, setUnread] = useState(0);
+  const [unread, setUnread] = useState<number>(); // undefined until the first count arrives
   const [list, setList] = useState<Notification[] | "loading" | "error">("loading");
+  const [badge, animate] = useAnimate<HTMLSpanElement>();
+  const shouldReduceMotion = useReducedMotion();
+  const previous = useRef(unread);
+
+  // The badge bounces once when the count goes up, but not for the first count after a page load.
+  useEffect(() => {
+    if (previous.current !== undefined && unread !== undefined && unread > previous.current && !shouldReduceMotion) {
+      animate(badge.current, { y: [0, -5, 0] }, { duration: 0.4, ease: "easeOut" });
+    }
+    previous.current = unread;
+  }, [unread, animate, badge, shouldReduceMotion]);
 
   // Counts again on every page. When that fails, the old number stays.
   useEffect(() => {
@@ -56,7 +68,7 @@ export function NotificationBell({ userId }: { userId: string }) {
     try {
       if (!notification.isRead) {
         await api(`/notifications/${notification._id}/read`, "POST");
-        setUnread((count) => Math.max(0, count - 1));
+        setUnread((count = 1) => Math.max(0, count - 1));
       }
       const path = await getPath(notification, userId);
       if (path) router.push(path);
@@ -86,14 +98,16 @@ export function NotificationBell({ userId }: { userId: string }) {
           aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
         >
           <BellIcon className="size-5" aria-hidden />
-          {unread > 0 && (
-            <Badge className="absolute top-0 right-0 h-4 min-w-4 px-1 text-[0.625rem]">{unread > 99 ? "99+" : unread}</Badge>
+          {!!unread && (
+            <Badge ref={badge} className="absolute top-0 right-0 h-4 min-w-4 px-1 text-[0.625rem]">
+              {unread > 99 ? "99+" : unread}
+            </Badge>
           )}
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" collisionPadding={8} className="w-80 max-w-[calc(100vw-1rem)]">
         <DropdownMenuLabel className="text-sm text-foreground">Notifications</DropdownMenuLabel>
-        {unread > 0 && (
+        {!!unread && (
           <DropdownMenuItem
             onSelect={(event) => {
               event.preventDefault(); // keeps the menu open
@@ -134,7 +148,11 @@ export function NotificationBell({ userId }: { userId: string }) {
         )}
         {Array.isArray(list) &&
           list.map((notification) => (
-            <DropdownMenuItem key={notification._id} className="items-start" onSelect={() => open(notification)}>
+            <DropdownMenuItem
+              key={notification._id}
+              className="items-start animate-in duration-300 fade-in"
+              onSelect={() => open(notification)}
+            >
               <span
                 className={`mt-1.5 size-2 shrink-0 rounded-full ${notification.isRead ? "" : "bg-primary"}`}
                 aria-hidden

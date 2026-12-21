@@ -63,7 +63,7 @@ export default async function CheckoutPage({ params }: PageProps<"/checkout/[lis
   const profile = await apiGet<{ name: string; phone: string | null; address: string | null }>("/users/me");
 
   return (
-    <div className="mx-auto w-full max-w-5xl space-y-8 px-4 py-12 sm:px-6">
+    <div className="mx-auto w-full max-w-5xl animate-in space-y-8 px-4 py-12 duration-300 fade-in sm:px-6">
       <h1 className="text-3xl">Checkout</h1>
       <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
         <Card>

@@ -45,8 +45,8 @@ Charts: `--primary` for lines and bars; the listing status ring uses `--primary`
 - Card image aspect ratios: listing card `4:3` (`aspect-[4/3] object-cover`); category card `1:1` or `4:3` consistent per grid; avatar `1:1`.
 
 ## Motion
-- Durations: 150ms hover, 200-250ms enter/exit.
-- Easing: standard ease-out.
+- Durations: 150-200ms hover and press, 200-400ms enter/exit (see [motion-and-interaction.md](motion-and-interaction.md)).
+- Easing: standard ease-out; the assistant panel uses a spring with little bounce.
 
 ## Related docs
 

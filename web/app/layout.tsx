@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Inter } from "next/font/google";
 import { Suspense } from "react";
 import { Assistant } from "@/components/assistant/assistant";
+import { MotionProvider } from "@/components/motion";
 import { Toaster } from "@/components/ui/sonner";
 import { getSession } from "@/lib/session";
 import "./globals.css";
@@ -26,10 +27,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${fraunces.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        {children}
-        <Suspense>
-          <SessionAssistant />
-        </Suspense>
+        <MotionProvider>
+          {children}
+          <Suspense>
+            <SessionAssistant />
+          </Suspense>
+        </MotionProvider>
         <Toaster />
       </body>
     </html>
