@@ -50,6 +50,19 @@ export async function backgroundApi<T>(path: string, method = "GET", body?: obje
   return (await read(res)).data;
 }
 
+// For public routes that also know logged-in users. Guests send no token, and neither does someone
+// whose login has ended.
+export async function publicApi<T>(path: string, isLoggedIn: boolean, method = "GET", body?: object): Promise<T> {
+  if (isLoggedIn) {
+    try {
+      return await backgroundApi<T>(path, method, body);
+    } catch (err) {
+      if (!(err instanceof ApiError && err.code === LOGIN_REQUIRED)) throw err;
+    }
+  }
+  return (await read(await send(`${process.env.NEXT_PUBLIC_API_URL}/api${path}`, method, body))).data;
+}
+
 export async function login(body: { email: string; password: string }) {
   const res = await send("/api/auth/login", "POST", body);
   token = null; // it may belong to another account
