@@ -11,7 +11,7 @@ Purpose: Specify public page layouts and wireframes.
 
 ## Home (`/`)
 ```text
-Hero:               [Heading + text + Start Selling | Explore Listings] [Image]
+Hero:               [Heading + text + Start Selling | Explore Listings] [Category carousel]   (carousel below the text on mobile)
 Featured listings:  [Listing][Listing][Listing][Listing]
 How it works:       [1] [2] [3] [4]
 Popular categories: [Card][Card][Card]

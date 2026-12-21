@@ -8,7 +8,7 @@ Purpose: Specify the Home page sections and data sources.
 
 | # | Section | Content | Data source |
 |---|---|---|---|
-| 1 | Hero | Banner about buying and selling pre-owned goods, heading, description, relevant image. Primary CTA **"Start Selling"**, secondary CTA **"Explore Listings"** (to `/listings`). | Static |
+| 1 | Hero | Banner about buying and selling pre-owned goods, heading, description, relevant image: a carousel of four category images, each linking to its category (Q-117). Primary CTA **"Start Selling"**, secondary CTA **"Explore Listings"** (to `/listings`). | Static |
 | 2 | Featured Listings | Cards with image, title, short description, price, category, condition badge, seller location, **View Details** button. | API-LISTING-02 |
 | 3 | How Bechedaw.com Works | Four steps with icons: 1. Create your account (as Buyer or Seller). 2. List your product or browse listings. 3. Complete a secure transaction. 4. Receive your product and leave a review. | Static |
 | 4 | Popular Categories | Interactive cards: Electronics, Furniture, Vehicles, Books, Fashion, Home Appliances. Each links to `/categories/[slug]`. | API-CATEGORY-01 |

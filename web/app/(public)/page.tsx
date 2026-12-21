@@ -10,10 +10,10 @@ import {
   TagIcon,
   UserPlusIcon,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { cardGrid, cardHover, CategoryCard, CategoryCardSkeleton } from "@/components/category-card";
+import { HeroCarousel } from "@/components/hero-carousel";
 import { ListingCard, ListingCardSkeleton } from "@/components/listings/listing-card";
 import { LoadError } from "@/components/load-error";
 import { FadeIn, StaggerItem } from "@/components/motion";
@@ -74,16 +74,7 @@ export default function HomePage() {
               <ArrowDownIcon className="size-4" aria-hidden />
             </a>
           </div>
-          <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border">
-            <Image
-              src="/hero.jpg"
-              alt="A bright second-hand shop filled with furniture, clothes and lamps"
-              fill
-              preload
-              sizes="(min-width: 1280px) 600px, (min-width: 1024px) 50vw, 100vw"
-              className="object-cover duration-400 motion-safe:animate-in motion-safe:zoom-in-105"
-            />
-          </div>
+          <HeroCarousel />
         </div>
       </section>
 
