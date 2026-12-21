@@ -11,7 +11,7 @@ Purpose: Define motion and interaction patterns.
 | Where | What | How |
 |---|---|---|
 | Home hero | Heading, text, buttons and link fade up one after another; the first carousel image settles from 105% to 100% | CSS (tw-animate-css), so it shows before JavaScript loads |
-| Home hero carousel | Four category slides cross-fade (700 ms) every 5 s; paused while pointed at or focused. Reduced motion: no autoplay, slides change without a fade (Q-117) | Swiper `EffectFade`, `Autoplay` |
+| Home hero carousel | Four category slides cross-fade (700 ms) every 5 s; paused while pointed at or focused, and stopped by its pause button until play is pressed (WCAG 2.2.2). Reduced motion: no autoplay (the button offers play), slides change without a fade (Q-117) | Swiper `EffectFade`, `Autoplay` |
 | Page sections, listing and category cards | Fade and slide up once when scrolled into view; cards 50 ms apart, four at most | Motion `FadeIn`, `StaggerItem` |
 | Cards on hover | Lift 4px with a soft shadow; the image zooms to 104% | CSS, only on devices that can hover |
 | Buttons | Scale to 0.97 while pressed (not menu buttons, not the stretched "View Details" link of a listing card) | CSS in `button.tsx` |

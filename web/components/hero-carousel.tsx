@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { ArrowRightIcon, ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { A11y, Autoplay, EffectFade, Pagination } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
 import type { Swiper as SwiperType } from "swiper/types";
@@ -33,19 +33,40 @@ const control =
 // focus. With "reduce motion" switched on they never change by themselves and change without a fade.
 export function HeroCarousel() {
   const swiper = useRef<SwiperType>(null);
+  const [playing, setPlaying] = useState(true);
 
   function setup(instance: SwiperType) {
     swiper.current = instance;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
       instance.autoplay.stop();
       instance.params.speed = 0;
+      setPlaying(false);
     }
+  }
+
+  // The pause button stops autoplay until the visitor presses play (WCAG 2.2.2). After play, the slides
+  // still wait while the button keeps focus, like any other focus inside the carousel.
+  function togglePlaying(button: HTMLButtonElement) {
+    const autoplay = swiper.current?.autoplay;
+    if (!autoplay) return;
+    if (playing) autoplay.stop();
+    else {
+      autoplay.start();
+      if (document.activeElement === button) autoplay.pause();
+    }
+    setPlaying(!playing);
   }
 
   return (
     <div
       className="relative aspect-[4/3] overflow-hidden rounded-2xl border bg-secondary"
       onFocus={() => swiper.current?.autoplay.running && swiper.current.autoplay.pause()}
+      // Swiper resumes when the pointer leaves; keep waiting if focus is still inside.
+      onMouseLeave={(event) => {
+        if (event.currentTarget.contains(document.activeElement) && swiper.current?.autoplay.running) {
+          swiper.current.autoplay.pause();
+        }
+      }}
       onBlur={(event) => {
         const leftCarousel = !event.currentTarget.contains(event.relatedTarget);
         if (leftCarousel && swiper.current?.autoplay.running && !event.currentTarget.matches(":hover")) {
@@ -101,6 +122,14 @@ export function HeroCarousel() {
           <div className={dots} style={{ width: 106 }} />
           <button type="button" aria-label="Next slide" className={control} onClick={() => swiper.current?.slideNext()}>
             <ChevronRightIcon className="size-4" aria-hidden />
+          </button>
+          <button
+            type="button"
+            aria-label={playing ? "Pause slides" : "Play slides"}
+            className={control}
+            onClick={(event) => togglePlaying(event.currentTarget)}
+          >
+            {playing ? <PauseIcon className="size-4" aria-hidden /> : <PlayIcon className="size-4" aria-hidden />}
           </button>
         </div>
       </Swiper>
