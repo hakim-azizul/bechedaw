@@ -7,26 +7,30 @@ Use CSS variables (ShadCN-compatible) mapped to [visual-identity.md](visual-iden
 
 | Token | Value |
 |---|---|
-| `--background` | #FAFAF7 |
-| `--foreground` | #1F2A37 |
-| `--card` | #FFFFFF |
-| `--primary` | #0F766E |
-| `--primary-hover` | #115E59 |
+| `--background` | #F6F1E7 (cream) |
+| `--foreground` | #1F2A24 |
+| `--card`, `--popover` | #FFFFFF |
+| `--primary` | #2F4B3C (forest green) |
+| `--primary-hover` | #243A2E |
 | `--primary-foreground` | #FFFFFF |
-| `--secondary` | #F0FDFA |
-| `--muted` | #F3F4F6 |
-| `--muted-foreground` | #4B5563 |
-| `--secondary-foreground` | #115E59 |
-| `--brand-accent` | #C2410C (orange highlight) |
-| `--accent` | #F3F4F6 (ShadCN's hover background in menus; not the orange highlight) |
+| `--secondary` | #E4EADF (light sage surface) |
+| `--secondary-foreground` | #2F4B3C |
+| `--muted` | #EDE6D8 |
+| `--muted-foreground` | #4A5A50 |
+| `--brand-accent` | #E4683F (terracotta for icons and chart shapes; never text) |
+| `--brand-accent-strong` | #B84A26 (terracotta text, and the `accent` button with white text) |
+| `--sage` | #7B8F70 (chart shapes) |
+| `--accent` | #EDE6D8 (ShadCN's hover background in menus; not the terracotta highlight) |
 | `--success` | #166534 |
-| `--warning` | #B45309 |
+| `--warning` | #8A5A00 |
 | `--destructive` | #B91C1C |
-| `--border`, `--input` | #E5E7EB |
-| `--ring` | #0F766E |
+| `--border`, `--input` | #E2DBCC |
+| `--ring` | #2F4B3C |
+
+Charts: `--primary` for lines and bars; the listing status ring uses `--primary` (active), `--brand-accent` (pending) and `--sage` (sold). Contrast ratios are in [visual-identity.md](visual-identity.md) (Q-116).
 
 ## Typography
-- Font families: heading `Plus Jakarta Sans`, body `Inter`, fallback sans.
+- Font families: heading `Fraunces` (serif fallback), body `Inter` (sans fallback).
 - Sizes: `xs 12`, `sm 14`, `base 16`, `lg 18`, `xl 20`, `2xl 24`, `3xl 30`, `4xl 36`.
 - Line heights: 1.25 headings, 1.5 body.
 

@@ -7,28 +7,30 @@
 
 /* Values come from docs/design/design-tokens.md; change them there first. */
 :root {
-  --background: #fafaf7;
-  --foreground: #1f2a37;
+  --background: #f6f1e7;
+  --foreground: #1f2a24;
   --card: #ffffff;
-  --card-foreground: #1f2a37;
+  --card-foreground: #1f2a24;
   --popover: #ffffff;
-  --popover-foreground: #1f2a37;
-  --primary: #0f766e;
-  --primary-hover: #115e59;
+  --popover-foreground: #1f2a24;
+  --primary: #2f4b3c;
+  --primary-hover: #243a2e;
   --primary-foreground: #ffffff;
-  --secondary: #f0fdfa;
-  --secondary-foreground: #115e59;
-  --muted: #f3f4f6;
-  --muted-foreground: #4b5563;
-  --accent: #f3f4f6; /* ShadCN's hover background; the orange highlight is brand-accent */
-  --accent-foreground: #1f2a37;
-  --brand-accent: #c2410c;
+  --secondary: #e4eadf;
+  --secondary-foreground: #2f4b3c;
+  --muted: #ede6d8;
+  --muted-foreground: #4a5a50;
+  --accent: #ede6d8; /* ShadCN's hover background; the terracotta highlight is brand-accent */
+  --accent-foreground: #1f2a24;
+  --brand-accent: #e4683f; /* icons and chart shapes only, too light for text */
+  --brand-accent-strong: #b84a26; /* terracotta text, and buttons with white text */
+  --sage: #7b8f70;
   --success: #166534;
-  --warning: #b45309;
+  --warning: #8a5a00;
   --destructive: #b91c1c;
-  --border: #e5e7eb;
-  --input: #e5e7eb;
-  --ring: #0f766e;
+  --border: #e2dbcc;
+  --input: #e2dbcc;
+  --ring: #2f4b3c;
 }
 
 /* Makes the tokens usable as classes: bg-primary, text-muted-foreground, rounded-md... */
@@ -49,6 +51,8 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-brand-accent: var(--brand-accent);
+  --color-brand-accent-strong: var(--brand-accent-strong);
+  --color-sage: var(--sage);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-destructive: var(--destructive);
@@ -64,7 +68,7 @@
   --color-sidebar-ring: var(--ring);
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-fraunces), ui-serif, Georgia, serif;
 
   --radius-sm: 6px;
   --radius-md: 10px;

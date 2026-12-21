@@ -2,40 +2,48 @@ Purpose: Define the approved Bechedaw.com visual identity (colors, type, logo).
 
 # Visual identity
 
-> Approved by the owner on 2026-12-18 (Q-87). Changes need a new Q-ID.
+> Approved by the owner on 2026-12-18 (Q-87). Colors and heading font changed on 2026-12-21 (Q-116). Changes need a new Q-ID.
 
 ## Brand direction
 - Name feel: "Bechedaw" (buy/sell exchange) - friendly, trustworthy, local.
-- Tone: warm, practical, modern.
-- Must NOT resemble Bikroy, OLX, eBay, or Facebook Marketplace (no green/orange classifieds clone, no eBay multicolor block logo, no Facebook blue).
+- Tone: warm, calm, practical; forest green, cream and terracotta.
+- Must NOT resemble Bikroy, OLX, eBay, or Facebook Marketplace (no bright classifieds green, no eBay multicolor block logo, no Facebook blue). The green is a deep, muted forest green and the orange a soft terracotta.
 
 ## Color palette (hex) and contrast
 
-| Token | Hex | Use | Contrast (on white #FFFFFF) |
-|---|---:|---|---:|
-| `brand-ink` | #1F2A37 | Primary text/logo | 14.36:1 (AAA) |
-| `brand-primary` | #0F766E | Primary actions/links | 5.47:1 (AA) |
-| `brand-primary-dark` | #115E59 | Hover/active | 7.08:1 (AAA) |
-| `brand-accent` | #C2410C | Accent/featured highlight | 5.18:1 (AA) |
-| `brand-bg` | #FAFAF7 | Page background | 1.03:1 (bg only) |
-| `brand-surface` | #FFFFFF | Cards/surfaces | - |
-| `brand-muted` | #6B7280 | Secondary text | 4.83:1 (AA for large; use #4B5563 for body) |
-| `brand-border` | #E5E7EB | Borders | - |
-| `success` | #166534 | Success | 7.13:1 (AAA) |
-| `warning` | #B45309 | Warning | 5.02:1 (AA) |
-| `danger` | #B91C1C | Error/destructive | 6.47:1 (AA/AAA large) |
+Ratios follow WCAG 2.x. Text needs 4.5:1 (AA); icons, chart shapes and focus rings need 3:1.
 
-Notes: body text uses `brand-ink` or #374151 on white/surface. Buttons using `brand-primary` background use white text (check: white on #0F766E = 5.47:1 AA).
+| Token | Hex | Use | Contrast |
+|---|---:|---|---|
+| `brand-ink` (foreground) | #1F2A24 | Text, logo wordmark | 14.84:1 on white, 13.18:1 on cream |
+| `brand-primary` | #2F4B3C | Primary buttons, links, dark sections, logo mark | white on it 9.58:1; on cream 8.51:1 |
+| `brand-primary-dark` | #243A2E | Primary hover | white on it 12.21:1 |
+| `brand-bg` | #F6F1E7 | Page background (cream) | - |
+| `brand-surface` | #FFFFFF | Cards, navbar, footer, dialogs | - |
+| `brand-accent` | #E4683F | Terracotta for icons (stars), chart shapes, badge borders. Never text | 3.31:1 on white (shapes only) |
+| `brand-accent-strong` | #B84A26 | Terracotta text (".com", Featured badge) and calls to action with white text (Start Selling) | 5.19:1 on white, 4.61:1 on cream; white on it 5.19:1 |
+| `sage-surface` (secondary) | #E4EADF | Quiet surfaces: hero, image placeholders, icon circles | ink 12.11:1, primary 7.81:1, muted text 5.97:1 on it |
+| `sage` | #7B8F70 | Chart shapes ("Sold") | 3.50:1 on white |
+| `brand-muted` | #4A5A50 | Secondary text | 7.32:1 on white, 6.50:1 on cream, 5.89:1 on #EDE6D8 |
+| `brand-border` | #E2DBCC | Borders | - |
+| `success` | #166534 | Success | 7.13:1 on white, 6.33:1 on cream |
+| `warning` | #8A5A00 | Warning (ochre, so it differs from terracotta) | 5.93:1 on white, 5.27:1 on cream |
+| `danger` | #B91C1C | Error/destructive | 6.47:1 on white, 5.45:1 on its 10% tint |
+
+Notes:
+- The reference sage #A9B8A0 is too light for text or chart shapes (2.09:1 on white), so it is used only as the base of the light `sage-surface` tint and the darker `sage`.
+- On a dark section (`brand-primary` background) the text is white (9.58:1) or white at 85% (7.86:1).
+- Status badges always have text and an icon, so color is never the only signal.
 
 ## Typography
-- Headings: "Plus Jakarta Sans" (600-700) - modern, friendly, readable.
+- Headings: "Fraunces" (600) - a free, warm serif, loaded with `next/font`.
 - Body/UI: "Inter" (400-500-600) - clear for dashboards/forms.
 - Bangla fallback: "Noto Sans Bengali" (for future/localized content).
 - Scale: 12/14/16/18/20/24/30/36 px.
 
 ## Logo concept
 - Wordmark: `bechedaw` in lowercase/Title case with a simple two-arrow exchange mark (one arrow pointing left, one right) forming a subtle "b/d" negative space.
-- Color: `brand-ink` wordmark + `brand-primary` exchange mark.
+- Color: `brand-ink` wordmark with ".com" in `brand-accent-strong`; `brand-primary` square with cream (`brand-bg`) arrows as the exchange mark.
 - Usage: full logo on navbar/footer/auth; icon mark for favicon/app icon.
 - No marketplace-cart/bag cliché; no resemblance to existing marketplace logos.
 

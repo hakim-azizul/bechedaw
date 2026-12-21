@@ -124,9 +124,9 @@ export default function HomePage() {
       </Suspense>
 
       <FadeIn className={section}>
-        <div className="flex flex-col items-center gap-5 rounded-2xl bg-secondary px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-5 rounded-2xl bg-primary px-6 py-12 text-center text-primary-foreground">
           <h2 className="text-3xl">Have something you no longer use?</h2>
-          <p className="max-w-xl text-muted-foreground">
+          <p className="max-w-xl text-primary-foreground/85">
             Turn it into money and make someone else happy. Adding a listing takes only a few minutes.
           </p>
           <StartSelling />
@@ -153,7 +153,7 @@ async function StartSellingForVisitor() {
 
 function StartSellingButton({ href }: { href: string }) {
   return (
-    <Button asChild size="lg">
+    <Button asChild size="lg" variant="accent">
       <Link href={href}>Start Selling</Link>
     </Button>
   );

@@ -8,13 +8,15 @@ export function Logo() {
         <rect width="32" height="32" rx="8" className="fill-primary" />
         <path
           d="M8 12h15m-5-5 5 5-5 5M24 20H9m5-5-5 5 5 5"
-          stroke="#fff"
+          className="stroke-background"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
       </svg>
-      Bechedaw.com
+      <span>
+        Bechedaw<span className="text-brand-accent-strong">.com</span>
+      </span>
     </Link>
   );
 }

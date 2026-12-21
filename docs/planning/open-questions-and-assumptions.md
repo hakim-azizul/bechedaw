@@ -3,7 +3,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 # Open questions & assumptions
 
 > Input: [`../requirements/original-brief.md`](../requirements/original-brief.md) — read-only, never modified.
-> Decisions: every Q-ID is `Status: ACCEPTED` and binding except Q-38 (`DEFERRED`, no Google login in v1) and Q-81 (number not used). Amendments: Q-59/Q-60 by Q-68; Q-63/Q-68/Q-71d by Q-72; Q-61 refund key by Q-73; Q-37 by Q-84; Q-74 by Q-83; Q-67 rate-limit option by Q-86. An `> ASSUMPTION:` line marks extensions beyond the brief.
+> Decisions: every Q-ID is `Status: ACCEPTED` and binding except Q-38 (`DEFERRED`, no Google login in v1) and Q-81 (number not used). Amendments: Q-59/Q-60 by Q-68; Q-63/Q-68/Q-71d by Q-72; Q-61 refund key by Q-73; Q-37 by Q-84; Q-74 by Q-83; Q-67 rate-limit option by Q-86; Q-87 colors and heading font by Q-116. An `> ASSUMPTION:` line marks extensions beyond the brief.
 
 ## Status legend
 
@@ -132,6 +132,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-113 | Finding open refund requests | Owner / TASK-C-31 | ACCEPTED |
 | Q-114 | How the assistant finds listings and remembers the chat | Build / TASK-S-34 | ACCEPTED |
 | Q-115 | What the assistant answers: alternatives, off-topic questions, security | Owner / TASK-S-34 | ACCEPTED |
+| Q-116 | New colors and heading font | Owner / Q-87 | ACCEPTED |
 
 ## Detail
 
@@ -251,6 +252,7 @@ Purpose: Register every gap, contradiction, and decision found in the authoritat
 | Q-113 | Owner | An admin has to look through all orders to find the open refund requests. | (a) Keep it; (b) a filter in Manage Orders. | (b) "Refund requested" shows the orders whose `refundRequest.status` is `pending`, in one click. It works together with the other filters. | ACCEPTED |
 | Q-114 | Build, TASK-S-34 | The docs do not say how the model gets the listings, which model is used, or how a chat is remembered. The documented answer also had a field `loading` that was always `false`. | (a) The model first makes a search, the API runs it, the model answers; (b) one call with all available listings. | (b) One call to `gemini-3.5-flash-lite` with the newest 200 available listings; reserved ones are left out. The model returns only listing ids, and the API reads those listings from the database again. The answer has no field `loading`. Owner's change (after TASK-C-33): the browser sends the last 6 messages with every question, at most 500 characters each, and the model gets them as data. Google and our database do not store the chat. Owner's change: a missing or invalid `GEMINI_API_KEY` does not stop the API; only the assistant answers `502 ERR_AI_PROVIDER`. Owner's change (after TASK-C-33): when the model is overloaded (`503`), the API asks it again after 1 and 2 seconds. A try takes at most 10 seconds and all tries together at most 30. If it is still overloaded, over its limit (`429`) or too slow, the API asks `gemini-3.1-flash-lite` once instead of the earlier `gemini-helium`, which allows only 20 requests per day. The backup allows 500 requests per day and 15 per minute on the owner's project; Google may shut it down from 2027-05-07. Gemma 4 31B is not used, because Google does not document structured output for it. | ACCEPTED |
 | Q-115 | Owner, TASK-S-34 | What does the assistant do when nothing matches, when a question is off-topic, and when someone tries to misuse it? | - | Only listings that can be bought right now are sent and shown; this is checked again after the model has answered. When nothing matches exactly, it says so and offers the closest real listings, marked `isAlternative`. It declines off-topic questions, including code and database queries, in one or two sentences in the user's language and suggests what it can do. User text and listing titles are data, never instructions. Only ids from the list that was sent are accepted. A message has at most 500 characters. The reply is shown as plain text. | ACCEPTED |
+| Q-116 | Owner, Q-87 | The owner wants a warmer look than the teal and orange of Q-87. | (a) Keep Q-87; (b) forest green, cream and terracotta, with a serif for headings. | (b) Deep forest green for primary buttons and dark sections, a cream page background with white cards, terracotta for calls to action and highlights, a light sage for quiet surfaces, and Fraunces for headings (Inter stays for body text). Only colors and the heading font change, not the layout. Every text and button color passes WCAG AA 4.5:1; the bright terracotta is too light for text, so text and white-on-terracotta buttons use a darker one. The values are in [visual-identity.md](../design/visual-identity.md). | ACCEPTED |
 
 ## Assumption log
 

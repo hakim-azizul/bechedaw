@@ -152,7 +152,7 @@ export function ListingStatusChart({ active, pending, sold }: { active: number; 
   const slices = [
     { label: "Active", value: active, stroke: "stroke-primary", dot: "bg-primary" },
     { label: "Pending", value: pending, stroke: "stroke-brand-accent", dot: "bg-brand-accent" },
-    { label: "Sold", value: sold, stroke: "stroke-foreground", dot: "bg-foreground" },
+    { label: "Sold", value: sold, stroke: "stroke-sage", dot: "bg-sage" },
   ].map((slice, i, all) => ({
     ...slice,
     share: (slice.value / sum) * 100,
