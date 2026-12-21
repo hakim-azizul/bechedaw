@@ -17,7 +17,7 @@ Purpose: Define motion and interaction patterns.
 | Buttons | Scale to 0.97 while pressed (not menu buttons, not the stretched "View Details" link of a listing card) | CSS in `button.tsx` |
 | Wishlist heart | Pops to 130% once when saved | Motion |
 | Notification badge | Bounces once when the unread count goes up, not on the first count after a page load | Motion `useAnimate` |
-| Assistant | Panel springs in and out from the right; messages slide up; three typing dots rise and brighten while waiting | Motion, with Radix `forceMount` |
+| Assistant | The "Ask AI" pill (icon only below 768 px) lifts 2px on hover. On the first visit only, the hint "Need help finding something?" fades in above it and goes after 6 s or at the first click; nothing pulses. From 768 px the chat is a 380 × 560 px panel (at most 80vh) that springs up from the pill, with no overlay, so the page stays usable; below, a full-screen sheet springs in from the right. Messages slide up; three typing dots rise and brighten while waiting | Motion, with Radix `forceMount`; the hint is remembered in `localStorage` |
 | Browse filter chips | Fade and scale in or out; the other chips slide into place | Motion `AnimatePresence`, `layout` |
 | Dashboard | Stat numbers count up once; chart bars, lines and rings grow in once when seen | Motion `CountUp`, `Appear` |
 | After a skeleton | The content fades in (dashboard pages, listing details, checkout, card grids, notifications) | CSS or Motion |

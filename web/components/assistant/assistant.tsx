@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRightIcon, BotIcon, RefreshCwIcon, SendIcon, XIcon } from "lucide-react";
+import { ArrowLeftRightIcon, RefreshCwIcon, SendIcon, SparklesIcon, XIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { Dialog } from "radix-ui";
@@ -16,6 +16,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { ApiError, errorMessage, publicApi } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import { CONDITIONS, type Listing } from "@/lib/listings";
@@ -53,6 +54,9 @@ const showNow = (element: HTMLElement | null) => {
   element?.scrollIntoView({ block: "nearest" });
 };
 
+// Remembers in the browser that the "Need help finding something?" hint was shown once.
+const HINT_KEY = "bechedaw-assistant-hint-seen";
+
 // Floating button and chat panel of the Bechedaw Assistant (docs/product/ai-assistant.md).
 // The chat stays while the visitor changes pages, and is gone after a reload.
 export function Assistant({ isLoggedIn }: { isLoggedIn: boolean }) {
@@ -60,6 +64,31 @@ export function Assistant({ isLoggedIn }: { isLoggedIn: boolean }) {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<unknown>(null);
+  const [showHint, setShowHint] = useState(false);
+  // Below 768 px the chat is a full-screen sheet that blocks the page. Above, a small panel that
+  // leaves the page usable.
+  const isMobile = useIsMobile();
+
+  // On the first visit only, a hint appears after 1.5 s and goes after 6 s or at the first click.
+  useEffect(() => {
+    if (localStorage.getItem(HINT_KEY)) return;
+    const hide = () => {
+      timers.forEach(clearTimeout);
+      setShowHint(false);
+    };
+    const timers = [
+      setTimeout(() => {
+        localStorage.setItem(HINT_KEY, "1");
+        setShowHint(true);
+      }, 1500),
+      setTimeout(hide, 7500),
+    ];
+    document.addEventListener("pointerdown", hide);
+    return () => {
+      timers.forEach(clearTimeout);
+      document.removeEventListener("pointerdown", hide);
+    };
+  }, []);
 
   // `earlier` are the turns before this question. A retry asks the last question again.
   async function ask(question: string, earlier = turns) {
@@ -87,32 +116,43 @@ export function Assistant({ isLoggedIn }: { isLoggedIn: boolean }) {
   }
 
   return (
-    <Sheet open={isOpen} onOpenChange={setIsOpen}>
+    <Sheet open={isOpen} onOpenChange={setIsOpen} modal={isMobile}>
       <SheetTrigger asChild>
-        <Button size="icon-lg" className="fixed right-4 bottom-4 z-30 rounded-full shadow-lg" aria-label="Open Bechedaw Assistant">
-          <BotIcon className="size-6" aria-hidden />
+        {/* Green pill with a terracotta sparkle; the label shows from 768 px, screen readers always hear it. */}
+        <Button className="fixed right-4 bottom-4 z-30 size-12 rounded-full px-0 text-base shadow-lg hover:shadow-xl motion-safe:hover:-translate-y-0.5 md:w-auto md:pr-5 md:pl-2">
+          <span className="flex size-8 items-center justify-center rounded-full bg-brand-accent-strong text-white">
+            <SparklesIcon aria-hidden />
+          </span>
+          <span className="sr-only md:not-sr-only">Ask AI</span>
         </Button>
       </SheetTrigger>
+      <AnimatePresence>
+        {showHint && !isOpen && (
+          <motion.p
+            role="status"
+            className="fixed right-4 bottom-20 z-30 rounded-lg border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-lg"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+          >
+            Need help finding something?
+            <span aria-hidden className="absolute right-5 -bottom-1.5 size-3 rotate-45 border-r border-b bg-popover" />
+          </motion.p>
+        )}
+      </AnimatePresence>
       {/* The panel springs in and out with Motion instead of the sheet's own CSS animation. forceMount
-          keeps it in the page until Motion has finished sliding it out. */}
+          keeps it in the page until Motion has finished moving it out. No overlay: on a phone the sheet
+          covers the page, and on a computer the page stays usable, so a click on it does not close the chat. */}
       <AnimatePresence>
         {isOpen && (
           <Dialog.Portal forceMount>
-            <Dialog.Overlay asChild forceMount>
+            <Dialog.Content asChild forceMount onInteractOutside={(event) => event.preventDefault()}>
               <motion.div
-                className="fixed inset-0 z-50 bg-black/10 supports-backdrop-filter:backdrop-blur-xs"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-              />
-            </Dialog.Overlay>
-            <Dialog.Content asChild forceMount>
-              <motion.div
-                className="fixed inset-y-0 right-0 z-50 flex h-full w-full flex-col border-l bg-popover bg-clip-padding text-sm text-popover-foreground shadow-lg sm:max-w-md"
-                initial={{ x: "100%" }}
-                animate={{ x: 0 }}
-                exit={{ x: "100%" }}
+                className="fixed inset-0 z-50 flex flex-col bg-popover bg-clip-padding text-sm text-popover-foreground md:inset-auto md:right-4 md:bottom-20 md:h-140 md:max-h-[80vh] md:w-95 md:origin-bottom-right md:overflow-hidden md:rounded-2xl md:border md:shadow-2xl"
+                initial={isMobile ? { x: "100%" } : { opacity: 0, y: 16, scale: 0.95 }}
+                animate={isMobile ? { x: 0 } : { opacity: 1, y: 0, scale: 1 }}
+                exit={isMobile ? { x: "100%" } : { opacity: 0, y: 16, scale: 0.95 }}
                 transition={{ type: "spring", bounce: 0.15, visualDuration: 0.35 }}
               >
                 <SheetHeader className="border-b pr-12">
