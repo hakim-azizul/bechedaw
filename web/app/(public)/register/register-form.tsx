@@ -1,5 +1,6 @@
 "use client";
 
+import { InfoIcon, ShoppingBagIcon, StoreIcon, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -71,9 +72,21 @@ export function RegisterForm({ defaultIntent }: { defaultIntent: "buy" | "sell" 
       <FieldGroup>
         <FieldSet>
           <FieldLegend variant="label">What do you want to do?</FieldLegend>
-          <RadioGroup name="intent" value={intent} onValueChange={setIntent} className="grid-cols-2">
-            <IntentOption value="buy" title="Buy" text="Find and order pre-owned goods" />
-            <IntentOption value="sell" title="Sell" text="Also sell, after admin approval" />
+          <RadioGroup name="intent" value={intent} onValueChange={setIntent} className="sm:grid-cols-2">
+            <IntentOption
+              value="buy"
+              icon={ShoppingBagIcon}
+              label="I want to buy"
+              title="Find pre-loved treasures"
+              text="Shop verified second-hand deals near you, and pay securely."
+            />
+            <IntentOption
+              value="sell"
+              icon={StoreIcon}
+              label="I want to sell"
+              title="Turn your extras into cash"
+              text="List what you no longer need and reach buyers across Bangladesh."
+            />
           </RadioGroup>
         </FieldSet>
         <TextField name="name" label="Full name" autoComplete="name" error={errors.name} />
@@ -87,12 +100,19 @@ export function RegisterForm({ defaultIntent }: { defaultIntent: "buy" | "sell" 
           error={errors.password}
         />
         {intent === "sell" && (
-          <TextField
-            name="businessName"
-            label="Business name"
-            autoComplete="organization"
-            error={errors.businessName}
-          />
+          <>
+            <TextField
+              name="businessName"
+              label="Business name"
+              autoComplete="organization"
+              error={errors.businessName}
+            />
+            <p className="flex gap-2 rounded-lg bg-secondary p-3 text-sm text-secondary-foreground">
+              <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+              An admin approves every seller before they can list. After signing up, upload your NID or a business
+              document on your seller status page. You can shop while you wait.
+            </p>
+          </>
         )}
         <ImageField name="profileImage" label="Profile image" error={errors.profileImage} />
         <Button type="submit" disabled={pending}>
@@ -104,15 +124,37 @@ export function RegisterForm({ defaultIntent }: { defaultIntent: "buy" | "sell" 
   );
 }
 
-function IntentOption({ value, title, text }: { value: string; title: string; text: string }) {
+// A large selectable card. The selected one gets a green border.
+function IntentOption({
+  value,
+  icon: Icon,
+  label,
+  title,
+  text,
+}: {
+  value: string;
+  icon: LucideIcon;
+  label: string;
+  title: string;
+  text: string;
+}) {
   return (
-    <FieldLabel htmlFor={value}>
-      <Field orientation="horizontal">
+    <FieldLabel
+      htmlFor={value}
+      className="bg-card has-data-checked:border-primary has-data-checked:ring-1 has-data-checked:ring-primary"
+    >
+      <Field className="gap-3 p-4!">
+        <div className="flex items-center justify-between">
+          <span className="grid size-10 place-items-center rounded-full bg-secondary text-primary">
+            <Icon aria-hidden className="size-5" />
+          </span>
+          <RadioGroupItem value={value} id={value} />
+        </div>
         <FieldContent>
-          <FieldTitle>{title}</FieldTitle>
+          <FieldTitle className="text-base">{label}</FieldTitle>
+          <span className="font-medium text-brand-accent-strong">{title}</span>
           <FieldDescription>{text}</FieldDescription>
         </FieldContent>
-        <RadioGroupItem value={value} id={value} />
       </Field>
     </FieldLabel>
   );

@@ -50,7 +50,7 @@ Below 1024 px the sidebar is hidden and a Filters button beside the search box o
 ```
 
 ## Auth pages
-Centered card, brand mark, form, helper links.
+Split layout (Q-121). From 1024 px: a forest green panel on the left with a faint collage of category photos, the heading "Give good things a second home" and three trust points (Verified sellers, Secure payments, Community reviews); it stays in view while the form scrolls. Right: a cream form card on light sage dots, with Log in / Register tabs (the Log in tab keeps a safe `?next`). Below 1024 px the green panel is a small banner above the form. Register shows two large selectable cards, "I want to buy" and "I want to sell", with icons (`?intent=sell` preselects Sell); Sell adds the business name and a note that an admin approves sellers before they can list. No social login (Q-38).
 
 ## Banned page (/banned) (Q-77/Q-78)
 Centered message explaining account is banned and contact/support info.
