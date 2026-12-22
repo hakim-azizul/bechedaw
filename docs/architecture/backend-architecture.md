@@ -7,7 +7,7 @@ Purpose: Define the Express modular pattern, module list, middleware chain, and 
 ```text
 src/
 ├── modules/
-│   ├── auth/          { routes, controller, service, model, validation }
+│   ├── auth/          { routes, controller, service, validation }
 │   ├── users/         { routes, controller, service, model, validation }
 │   ├── seller-applications/ { routes, controller, service, model, validation }
 │   ├── categories/    { routes, controller, service, model, validation }
@@ -15,10 +15,10 @@ src/
 │   ├── orders/        { routes, controller, service, model, validation }
 │   ├── payments/      { routes, controller, service, model, validation }
 │   ├── reviews/       { routes, controller, service, model, validation }
-│   ├── wishlist/      { routes, controller, service, model, validation }
-│   ├── notifications/ { routes, controller, service, model, validation }
-│   ├── admin/         { routes, controller, service, model, validation }
-│   ├── analytics/     { routes, controller, service, model, validation }
+│   ├── wishlist/      { routes, controller, service, validation }
+│   ├── notifications/ { routes, controller, service, validation }
+│   ├── admin/         { routes, controller, service }
+│   ├── analytics/     { routes, controller, service, validation }
 │   ├── uploads/       { routes, controller, service, validation }
 │   └── ai-assistant/  { routes, controller, service, validation }
 ├── middleware/        { auth (requireUser, optionalAuth, requireRole, requireApprovedSeller, ownedBy), validate, rateLimit, errors }
@@ -36,6 +36,8 @@ src/
 | `service` | Business rules, DB reads/writes, transactions, gateway calls. |
 | `model` | TypeScript type and typed collection of the native `mongodb` driver (Q-93); fields from `docs/database/collections/`. |
 | `validation` | Zod schemas shared with client where practical. |
+
+A module has a `model` file only when it owns a collection. `admin`, `analytics`, `auth`, `ai-assistant` and `uploads` own none: they read the collections of other modules, and BetterAuth keeps its own ([../database/collections/betterauth-internal.md](../database/collections/betterauth-internal.md)). `wishlist` lives inside `users` ([../database/collections/users.md](../database/collections/users.md)). `notifications` owns a collection, but its typed collection is declared in `notifications.service.ts`. `admin` has no `validation` file, because it reuses the schemas of the modules it reads.
 
 ## Middleware chain
 
