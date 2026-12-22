@@ -18,6 +18,7 @@ import { SectionHeader } from "@/components/section-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { accents } from "@/lib/accents";
 import { getCategories } from "@/lib/categories";
 import { getFeaturedListings } from "@/lib/listings";
 import { startSellingPath } from "@/lib/redirects";
@@ -32,12 +33,20 @@ const steps = [
   { title: "Receive your product and leave a review", text: "Tell others how it went and help good sellers stand out." },
 ];
 
+// Each benefit has its own accent color (Q-122). Only the assistant has a tag, because it is the one
+// benefit that works differently.
 const benefits = [
-  { icon: BadgeCheckIcon, title: "Verified Sellers", text: "Our team approves every seller first." },
-  { icon: ListChecksIcon, title: "Moderated Listings", text: "We check each listing before it goes live." },
-  { icon: ShieldCheckIcon, title: "Secure Payments", text: "Stripe handles your card details, not us." },
-  { icon: StarIcon, title: "Community Reviews", text: "Only real buyers can review a seller." },
-  { icon: BotIcon, title: "AI Shopping Assistant", text: "Describe what you want and get real listings." },
+  { icon: BadgeCheckIcon, title: "Verified Sellers", text: "Our team approves every seller first.", accent: accents.teal },
+  { icon: ListChecksIcon, title: "Moderated Listings", text: "We check each listing before it goes live.", accent: accents.mustard },
+  { icon: ShieldCheckIcon, title: "Secure Payments", text: "Stripe handles your card details, not us.", accent: accents.sage },
+  { icon: StarIcon, title: "Community Reviews", text: "Only real buyers can review a seller.", accent: accents.coral },
+  {
+    icon: BotIcon,
+    title: "AI Shopping Assistant",
+    text: "Describe what you want and get real listings.",
+    accent: accents.plum,
+    tag: "AI-powered",
+  },
 ];
 
 const threeColumns = "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3";
@@ -57,9 +66,10 @@ const blob = "pointer-events-none absolute rounded-[42%_58%_63%_37%/41%_44%_56%_
 export default function HomePage() {
   return (
     <>
-      <section className="relative overflow-hidden border-b bg-secondary">
-        <div className={`${blob} -top-32 -left-40 size-[26rem] bg-card/50`} aria-hidden />
-        <div className={`${blob} -right-40 -bottom-48 size-[30rem] rotate-45 bg-primary/5`} aria-hidden />
+      <section className="relative overflow-hidden border-b bg-hero">
+        <div className={`${blob} -top-32 -left-40 size-[26rem] bg-mustard-tint`} aria-hidden />
+        <div className={`${blob} top-1/3 left-[38%] size-40 rotate-12 bg-coral-tint`} aria-hidden />
+        <div className={`${blob} -right-40 -bottom-48 size-[30rem] rotate-45 bg-teal-tint`} aria-hidden />
         <div className="relative page-container section-y grid items-center gap-12 lg:grid-cols-2">
           <div className="space-y-6">
             <h1 className={`text-h1 ${reveal}`}>Give good things a second home</h1>
@@ -87,7 +97,6 @@ export default function HomePage() {
 
       <Section tone="cream">
         <SectionHeader
-          eyebrow="Fresh picks"
           title="Featured Listings"
           text="Hand-checked items from verified sellers, newest first."
           link={{ href: "/listings", label: "All listings" }}
@@ -99,7 +108,6 @@ export default function HomePage() {
 
       <Section tone="white" id="how-it-works">
         <SectionHeader
-          eyebrow="How it works"
           title="How Bechedaw.com Works"
           text="From sign-up to review in four simple steps."
         />
@@ -112,7 +120,6 @@ export default function HomePage() {
 
       <Section tone="cream">
         <SectionHeader
-          eyebrow="Shop by category"
           title="Popular Categories"
           text="Find what you need faster by starting from a category."
           link={{ href: "/categories", label: "All categories" }}
@@ -124,17 +131,23 @@ export default function HomePage() {
 
       <Section tone="sage">
         <SectionHeader
-          eyebrow="Why Bechedaw.com"
           title="Why Choose Bechedaw.com?"
           text="A marketplace built on trust, for buyers and sellers alike."
         />
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {benefits.map(({ icon: Icon, title, text }) => (
+          {benefits.map(({ icon: Icon, title, text, accent, tag }) => (
             <li key={title}>
               <Card className="h-full">
                 <CardContent className="space-y-3">
-                  <div className="w-fit rounded-full bg-secondary p-3 text-primary">
-                    <Icon className="size-6" aria-hidden />
+                  <div className="flex items-center justify-between gap-2">
+                    <div className={cn("w-fit rounded-full p-3", accent.tint, accent.ink)}>
+                      <Icon className="size-6" aria-hidden />
+                    </div>
+                    {tag && (
+                      <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", accent.tint, accent.ink)}>
+                        {tag}
+                      </span>
+                    )}
                   </div>
                   <h3 className="text-h3">{title}</h3>
                   <p className="text-muted-foreground">{text}</p>
@@ -159,7 +172,6 @@ export default function HomePage() {
         <div className={`${blob} -top-40 -right-24 size-[28rem] bg-primary-foreground/5`} aria-hidden />
         <FadeIn className="relative page-container section-y">
           <SectionHeader
-            eyebrow="Start selling"
             title="Have something you no longer use?"
             text="Turn it into money and make someone else happy. Adding a listing takes only a few minutes."
             isDark
@@ -254,7 +266,7 @@ async function PopularCategories() {
     <div className={threeColumns}>
       {categories.slice(0, 6).map((category, index) => (
         <StaggerItem key={category._id} index={index}>
-          <CategoryCard category={category} />
+          <CategoryCard category={category} index={index} />
         </StaggerItem>
       ))}
     </div>
@@ -286,7 +298,7 @@ async function Testimonials() {
 function TestimonialSection({ children }: { children: ReactNode }) {
   return (
     <Section tone="white">
-      <SectionHeader eyebrow="Reviews" title="What Our Buyers Say" text="Real reviews from buyers after their order arrived." />
+      <SectionHeader title="What Our Buyers Say" text="Real reviews from buyers after their order arrived." />
       {children}
     </Section>
   );

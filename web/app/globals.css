@@ -31,6 +31,20 @@
   --border: #e2dbcc;
   --input: #e2dbcc;
   --ring: #2f4b3c;
+  /* Four accents (Q-122). The base is for shapes only; text and icons on the tint use the ink. */
+  --mustard: #e0a526;
+  --mustard-tint: #fbf0d5;
+  --mustard-ink: #7a5300;
+  --teal: #2a7f7a;
+  --teal-tint: #ddefec;
+  --teal-ink: #1d625e;
+  --coral: #e26d5a;
+  --coral-tint: #fbe5df;
+  --coral-ink: #a13a27;
+  --plum: #7d4a75;
+  --plum-tint: #f1e4ee;
+  --plum-ink: #6a3862;
+  --hero: #fbebda; /* warm peach cream behind the home hero */
 }
 
 /* Makes the tokens usable as classes: bg-primary, text-muted-foreground, rounded-md... */
@@ -59,6 +73,19 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-mustard: var(--mustard);
+  --color-mustard-tint: var(--mustard-tint);
+  --color-mustard-ink: var(--mustard-ink);
+  --color-teal: var(--teal);
+  --color-teal-tint: var(--teal-tint);
+  --color-teal-ink: var(--teal-ink);
+  --color-coral: var(--coral);
+  --color-coral-tint: var(--coral-tint);
+  --color-coral-ink: var(--coral-ink);
+  --color-plum: var(--plum);
+  --color-plum-tint: var(--plum-tint);
+  --color-plum-ink: var(--plum-ink);
+  --color-hero: var(--hero);
   /* The ShadCN sidebar asks for its own names. */
   --color-sidebar: var(--card);
   --color-sidebar-foreground: var(--foreground);
@@ -69,6 +96,7 @@
 
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-logo: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: 6px;
   --radius-md: 10px;

@@ -15,7 +15,6 @@ export default async function ListingsPage({ searchParams }: PageProps<"/listing
   return (
     <>
       <PageHeader
-        eyebrow="Marketplace"
         title="Browse Listings"
         text="Every listing is checked by our team before it appears here."
       />

@@ -2,6 +2,7 @@ import { BadgeCheckIcon, ShieldCheckIcon, StarIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LogoMark } from "@/components/layout/logo";
 import { cn } from "@/lib/utils";
 
 // Four seeded category photos, the same Cloudinary images as the home hero.
@@ -68,6 +69,7 @@ export function AuthLayout({
             className="absolute inset-0 hidden bg-linear-to-t from-primary via-primary/80 to-primary/40 lg:block"
           />
           <div className="relative px-4 py-6 sm:px-6 lg:flex lg:h-full lg:flex-col lg:justify-center lg:p-12 xl:p-16">
+            <LogoMark isLight className="mb-8 hidden size-14 lg:block" />
             <p className="font-heading text-xl font-semibold lg:max-w-md lg:text-h1">Give good things a second home</p>
             <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm lg:mt-8 lg:grid lg:gap-5 lg:text-base">
               {trustPoints.map(({ icon: Icon, title, text }) => (

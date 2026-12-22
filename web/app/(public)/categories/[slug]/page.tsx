@@ -21,7 +21,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   return (
     <>
-      <PageHeader eyebrow="Category" title={category.name} text={category.description} />
+      <PageHeader title={category.name} text={category.description} />
       <div className="page-container pt-10 pb-14 lg:pt-12 lg:pb-24">
         <ListingBrowser path={`/categories/${category.slug}`} filters={filters} categoryId={category._id} />
       </div>

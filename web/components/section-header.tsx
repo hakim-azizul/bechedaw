@@ -4,10 +4,9 @@ import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-// The one header of every page section: a small eyebrow label, the heading and a subtitle, always left
+// The one header of every page section: the heading and a subtitle, always left
 // aligned (design-tokens.md). `as="h1"` makes it the page title. `isDark` is for the dark green band.
 export function SectionHeader({
-  eyebrow,
   title,
   text,
   link,
@@ -15,7 +14,6 @@ export function SectionHeader({
   isDark,
   children,
 }: {
-  eyebrow?: string;
   title: string;
   text?: ReactNode;
   link?: { href: string; label: string };
@@ -26,17 +24,6 @@ export function SectionHeader({
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
       <div className="max-w-2xl space-y-3">
-        {eyebrow && (
-          <p
-            className={cn(
-              "flex items-center gap-2 text-eyebrow uppercase",
-              isDark ? "text-primary-foreground/85" : "text-primary",
-            )}
-          >
-            <span className="h-0.5 w-6 rounded-full bg-brand-accent" aria-hidden />
-            {eyebrow}
-          </p>
-        )}
         <Heading className={Heading === "h1" ? "text-h1" : "text-h2"}>{title}</Heading>
         {text && (
           <p className={cn("max-w-prose text-lg", isDark ? "text-primary-foreground/85" : "text-muted-foreground")}>

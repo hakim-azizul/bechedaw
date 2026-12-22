@@ -7,12 +7,12 @@ import {
   HeartIcon,
   MapPinIcon,
   StarIcon,
-  TagIcon,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ConditionBadge } from "@/components/listings/condition-badge";
 import { ListingGallery } from "@/components/listings/listing-gallery";
 import { LoadError } from "@/components/load-error";
 import { ReviewCard } from "@/components/reviews/review-card";
@@ -23,7 +23,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { formatDate, formatPrice } from "@/lib/format";
 import { getListing, type ListingDetails } from "@/lib/listing-details";
-import { CONDITIONS } from "@/lib/listings";
 import { blockedText, getOpenOrder } from "@/lib/orders";
 import { loginPath } from "@/lib/redirects";
 import { getSellerReviews } from "@/lib/reviews";
@@ -53,10 +52,7 @@ export default async function ListingPage({ params }: Props) {
               <Button asChild variant="link" className="h-auto p-0">
                 <Link href={`/categories/${category.slug}`}>{category.name}</Link>
               </Button>
-              <Badge variant="secondary">
-                <TagIcon aria-hidden />
-                {CONDITIONS[condition]}
-              </Badge>
+              <ConditionBadge condition={condition} />
               {listing.status === "sold" && (
                 <Badge>
                   <CircleCheckIcon aria-hidden />
@@ -65,7 +61,7 @@ export default async function ListingPage({ params }: Props) {
               )}
             </div>
             <h1 className="text-h2 break-words">{title}</h1>
-            <p className="text-2xl font-semibold">{formatPrice(price)}</p>
+            <p className="text-2xl font-semibold text-brand-accent-strong">{formatPrice(price)}</p>
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground [&_li]:flex [&_li]:items-center [&_li]:gap-1.5 [&_svg]:size-4 [&_svg]:shrink-0">
               <li>
                 <MapPinIcon aria-hidden />

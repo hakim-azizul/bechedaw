@@ -37,7 +37,7 @@ const socials = [
   },
 ];
 
-// Small labels above the footer columns, in the eyebrow style of the section headers.
+// Small labels above the footer columns, small, uppercase and spaced out.
 const columnTitle = "font-sans text-eyebrow text-primary uppercase";
 
 export function Footer() {

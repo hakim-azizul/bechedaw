@@ -24,13 +24,15 @@ Use CSS variables (ShadCN-compatible) mapped to [visual-identity.md](visual-iden
 | `--success` | #166534 |
 | `--warning` | #8A5A00 |
 | `--destructive` | #B91C1C |
+| `--mustard`, `--teal`, `--coral`, `--plum` | Accent bases, plus `-tint` and `-ink` for each ([visual-identity.md](visual-identity.md), Q-122) |
+| `--hero` | #FBEBDA (home hero) |
 | `--border`, `--input` | #E2DBCC |
 | `--ring` | #2F4B3C |
 
 Charts: `--primary` for lines and bars; the listing status ring uses `--primary` (active), `--brand-accent` (pending) and `--sage` (sold). Contrast ratios are in [visual-identity.md](visual-identity.md) (Q-116).
 
 ## Typography
-- Font families: heading `Fraunces` (serif fallback), body `Inter` (sans fallback).
+- Font families: heading `Fraunces` (serif fallback), body `Inter` (sans fallback), wordmark only `Outfit` 700 (`font-logo`, Q-122).
 - Type scale (Q-120), as Tailwind classes in `web/app/globals.css`. Headings are Fraunces 600; the rest is Inter.
 
 | Class | Use | Size | Line height | Letter spacing |
@@ -38,12 +40,12 @@ Charts: `--primary` for lines and bars; the listing status ring uses `--primary`
 | `text-h1` | Page title (one per page) | 32 px phone to 44 px desktop | 1.12 | -0.02em |
 | `text-h2` | Section title, dashboard page title, listing title | 26 px to 34 px | 1.2 | -0.015em |
 | `text-h3` | Step, benefit and sub-section titles | 20 px | 1.35 | -0.01em |
-| `text-eyebrow` | Small uppercase label above a section title (Inter 600) | 13 px | 1.2 | 0.08em |
+| `text-eyebrow` | Small uppercase label: footer column titles only (Inter 600) | 13 px | 1.2 | 0.08em |
 | `text-base` / `text-lg` | Body / subtitle | 16 / 18 px | 1.6 | 0 |
 | `text-sm` | Small text, meta, labels | 14 px | 1.5 | 0 |
 
 - Prose is at most 65 characters wide (`max-w-prose`). Headings use balanced line breaks.
-- Section header: eyebrow (with a short terracotta bar), heading, subtitle and an optional link on the right; always left aligned (`web/components/section-header.tsx`).
+- Section header: heading, subtitle and an optional link on the right, no eyebrow (Q-122); always left aligned (`web/components/section-header.tsx`).
 
 ## Spacing / radius / shadow
 - Spacing scale: 4/8/12/16/24/32/48/64 px.

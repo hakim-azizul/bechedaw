@@ -14,7 +14,7 @@ Components come from the official ShadCN CLI (`web/components.json`, Radix base)
 | Section header | Eyebrow, heading, subtitle, optional link; left aligned; also the h1 of a page header band ([design-tokens.md](design-tokens.md)) | default, on the dark band |
 | Listing card | Image `aspect-[4/3] object-cover`, title 2-line clamp, price, condition badge, location, CTA; equal height via flex/grid | loading skeleton, available, reserved/sold badge |
 | Category card | Image/icon `aspect-[4/3]`, name, count optional; equal height | loading, default |
-| Badge | Status badges use text+color+icon (not color only) | status variants map to UI labels |
+| Badge | Status badges use text+color+icon (not color only); the condition badge has one accent tint per condition (Q-122) | status variants map to UI labels |
 | Table | Sortable header visuals only when API supports; sticky header optional; mobile card fallback | loading, empty, error |
 | Dialog/AlertDialog | Confirm destructive actions (delete listing, cancel order, ban, refund decisions) | open/close |
 | Toast | Success/error/info; auto-dismiss | show/hide |

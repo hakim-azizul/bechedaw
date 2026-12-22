@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function CategoriesPage() {
   return (
     <>
-      <PageHeader eyebrow="Shop by category" title="Categories" text="Choose a category to see what is for sale." />
+      <PageHeader title="Categories" text="Choose a category to see what is for sale." />
       <div className="page-container pt-10 pb-14 lg:pt-12 lg:pb-24">
         <Suspense fallback={<LoadingGrid />}>
           <CategoryGrid />
@@ -31,7 +31,7 @@ async function CategoryGrid() {
     <div className={cardGrid}>
       {categories.map((category, index) => (
         <StaggerItem key={category._id} index={index}>
-          <CategoryCard category={category} />
+          <CategoryCard category={category} index={index} />
         </StaggerItem>
       ))}
     </div>

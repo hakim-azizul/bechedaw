@@ -2,7 +2,7 @@ Purpose: Define the approved Bechedaw.com visual identity (colors, type, logo).
 
 # Visual identity
 
-> Approved by the owner on 2026-12-18 (Q-87). Colors and heading font changed on 2026-12-21 (Q-116); type scale and Fraunces settings on 2026-12-23 (Q-120). Changes need a new Q-ID.
+> Approved by the owner on 2026-12-18 (Q-87). Colors and heading font changed on 2026-12-21 (Q-116); type scale and Fraunces settings on 2026-12-23 (Q-120); logo and accent colors on 2026-12-23 (Q-122). Changes need a new Q-ID.
 
 ## Brand direction
 - Name feel: "Bechedaw" (buy/sell exchange) - friendly, trustworthy, local.
@@ -30,6 +30,20 @@ Ratios follow WCAG 2.x. Text needs 4.5:1 (AA); icons, chart shapes and focus rin
 | `warning` | #8A5A00 | Warning (ochre, so it differs from terracotta) | 5.93:1 on white, 5.27:1 on cream |
 | `danger` | #B91C1C | Error/destructive | 6.47:1 on white, 5.45:1 on its 10% tint |
 
+### Accent colors (Q-122)
+
+Used on purpose: benefit icons, category captions, condition badges and the home hero. The base is for shapes only; text and icons on a tint use the ink.
+
+| Accent | Base | Tint | Ink | Contrast |
+|---|---:|---:|---:|---|
+| `mustard` | #E0A526 | #FBF0D5 | #7A5300 | ink on tint 6.04:1 |
+| `teal` | #2A7F7A | #DDEFEC | #1D625E | ink on tint 5.95:1, base on tint 3.99:1 |
+| `coral` | #E26D5A | #FBE5DF | #A13A27 | ink on tint 5.52:1 |
+| `plum` | #7D4A75 | #F1E4EE | #6A3862 | ink on tint 7.25:1 |
+| `hero` | - | #FBEBDA | - | ink 12.72:1, muted text 6.27:1 on it |
+
+On every tint `brand-ink` is at least 12.07:1 and `brand-muted` at least 5.95:1. Condition badges: New teal, Like new plum, Used mustard, Refurbished coral. Prices use `brand-accent-strong` (5.19:1 on white, 4.61:1 on cream).
+
 Notes:
 - The reference sage #A9B8A0 is too light for text or chart shapes (2.09:1 on white), so it is used only as the base of the light `sage-surface` tint and the darker `sage`.
 - On a dark section (`brand-primary` background) the text is white (9.58:1) or white at 85% (7.86:1).
@@ -41,10 +55,11 @@ Notes:
 - Bangla fallback: "Noto Sans Bengali" (for future/localized content).
 - Scale: one type scale for headings, body and small text, in [design-tokens.md](design-tokens.md).
 
-## Logo concept
-- Wordmark: `bechedaw` in lowercase/Title case with a simple two-arrow exchange mark (one arrow pointing left, one right) forming a subtle "b/d" negative space.
-- Color: `brand-ink` wordmark with ".com" in `brand-accent-strong`; `brand-primary` square with cream (`brand-bg`) arrows as the exchange mark.
-- Usage: full logo on navbar/footer/auth; icon mark for favicon/app icon.
+## Logo (Q-122)
+- Mark "b-loop": a lowercase b whose bowl is an arrow going round and back into its shoulder: one person's item goes round to the next and gets a second life. Inspired by the idea of recycling, not the three-arrow symbol.
+- Drawing: flat, round-ended 4 px strokes on a 32 px grid, no gradient; stem `brand-primary`, bowl `brand-accent-strong` (4.61:1 on cream). One-color version: all white on `brand-primary` (login and register panel, favicon, Apple icon).
+- Wordmark: `bechedaw` in lowercase, Outfit Bold (a geometric sans), slightly tight letter spacing, `brand-ink`; no ".com" in the logo.
+- Usage: mark and wordmark on navbar, footer, dashboard sidebar and receipts (`web/components/layout/logo.tsx`); mark alone for `web/app/icon.svg` and `web/app/apple-icon.png`.
 - No marketplace-cart/bag cliché; no resemblance to existing marketplace logos.
 
 ## Iconography / illustration

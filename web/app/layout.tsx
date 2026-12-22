@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Fraunces, Inter, Outfit } from "next/font/google";
 import { Suspense } from "react";
 import { Assistant } from "@/components/assistant/assistant";
 import { MotionProvider } from "@/components/motion";
@@ -10,6 +10,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 // The extra axes let globals.css turn off the soft and "wonky" shapes and follow the optical size.
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axes: ["opsz", "SOFT", "WONK"] });
+// A bold geometric sans for the "bechedaw" wordmark only.
+const outfit = Outfit({ subsets: ["latin"], weight: "700", variable: "--font-outfit" });
 
 export const metadata: Metadata = {
   title: {
@@ -25,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${fraunces.variable} h-full antialiased`}
+      className={`${inter.variable} ${fraunces.variable} ${outfit.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
         <MotionProvider>

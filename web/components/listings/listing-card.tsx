@@ -1,13 +1,14 @@
-import { ClockIcon, MapPinIcon, TagIcon } from "lucide-react";
+import { ClockIcon, MapPinIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { cardHover, imageZoom } from "@/components/category-card";
+import { ConditionBadge } from "@/components/listings/condition-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatPrice } from "@/lib/format";
-import { CONDITIONS, type Listing } from "@/lib/listings";
+import type { Listing } from "@/lib/listings";
 
 // Used on Browse, category pages and the home page. Show it in `cardGrid` for equal heights.
 export function ListingCard({ listing }: { listing: Listing }) {
@@ -31,17 +32,14 @@ export function ListingCard({ listing }: { listing: Listing }) {
       <CardContent className="flex flex-1 flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <span className="truncate text-sm text-muted-foreground">{listing.category.name}</span>
-          <Badge variant="secondary">
-            <TagIcon aria-hidden />
-            {CONDITIONS[listing.condition]}
-          </Badge>
+          <ConditionBadge condition={listing.condition} />
         </div>
         <CardTitle>
           <h2 className="line-clamp-2 break-words">{listing.title}</h2>
         </CardTitle>
         <p className="line-clamp-2 text-sm break-words text-muted-foreground">{listing.description}</p>
         <div className="mt-auto pt-1">
-          <p className="text-lg font-semibold">{formatPrice(listing.price)}</p>
+          <p className="text-lg font-semibold text-brand-accent-strong">{formatPrice(listing.price)}</p>
           <p className="flex items-center gap-1 text-sm text-muted-foreground">
             <MapPinIcon className="size-4 shrink-0" aria-hidden />
             <span className="truncate">{listing.location}</span>
