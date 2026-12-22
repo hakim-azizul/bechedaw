@@ -8,7 +8,8 @@ import { getSession } from "@/lib/session";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
+// The extra axes let globals.css turn off the soft and "wonky" shapes and follow the optical size.
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axes: ["opsz", "SOFT", "WONK"] });
 
 export const metadata: Metadata = {
   title: {

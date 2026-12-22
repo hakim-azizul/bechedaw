@@ -64,12 +64,12 @@ export default async function CheckoutPage({ params }: PageProps<"/checkout/[lis
 
   return (
     <div className="mx-auto w-full max-w-5xl animate-in space-y-8 px-4 py-12 duration-300 fade-in sm:px-6">
-      <h1 className="text-3xl">Checkout</h1>
+      <h1 className="text-h1">Checkout</h1>
       <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem]">
         <Card>
           <CardHeader>
             <CardTitle>
-              <h2 className="text-xl">Delivery details</h2>
+              <h2 className="text-h3">Delivery details</h2>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -91,7 +91,7 @@ export default async function CheckoutPage({ params }: PageProps<"/checkout/[lis
           </div>
           <CardContent className="space-y-4">
             <div>
-              <h2 className="text-lg font-semibold break-words">{listing.title}</h2>
+              <h2 className="text-h3 break-words">{listing.title}</h2>
               <p className="text-sm break-words text-muted-foreground">Sold by {listing.seller.name}</p>
             </div>
             <p className="flex items-center justify-between gap-4 border-t pt-4 font-semibold">

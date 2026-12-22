@@ -1,8 +1,8 @@
 export function PageTitle({ title, text }: { title: string; text?: string }) {
   return (
-    <div>
-      <h1 className="text-2xl">{title}</h1>
-      {text && <p className="mt-1 text-muted-foreground">{text}</p>}
+    <div className="space-y-2">
+      <h1 className="text-h2">{title}</h1>
+      {text && <p className="max-w-prose text-muted-foreground">{text}</p>}
     </div>
   );
 }

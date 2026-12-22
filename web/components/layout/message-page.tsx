@@ -19,7 +19,7 @@ export function MessagePage({
   return (
     <div className="m-auto flex max-w-md flex-col items-center gap-4 px-4 py-24 text-center">
       <div className="rounded-full bg-secondary p-4 text-primary [&_svg]:size-8">{icon}</div>
-      <h1 className="text-3xl">{title}</h1>
+      <h1 className="text-h1">{title}</h1>
       <p className="text-muted-foreground">{text}</p>
       <div className="flex flex-wrap justify-center gap-3">
         {children}

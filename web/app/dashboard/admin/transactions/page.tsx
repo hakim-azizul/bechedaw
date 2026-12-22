@@ -45,13 +45,13 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/das
     <>
       <PageTitle title="Transactions" text="Every payment on the site, and the refunds that Stripe did not accept." />
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Refunds that need attention</h2>
+        <h2 className="text-h3">Refunds that need attention</h2>
         <Suspense fallback={<Skeleton className="h-24 rounded-xl" />}>
           <FailedRefunds filters={filters} />
         </Suspense>
       </section>
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold">All payments</h2>
+        <h2 className="text-h3">All payments</h2>
         <ListToolbar path={PATH} values={{ status, from, to, sort }} sorts={LIST_SORTS.amount} apply>
           <ToolbarSelect name="status" label="Status" value={status} options={STATUSES} any="Any" />
           <ToolbarInput name="from" label="From" type="date" defaultValue={from} />

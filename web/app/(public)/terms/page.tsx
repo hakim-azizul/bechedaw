@@ -51,9 +51,9 @@ const sections = [
 
 export default function TermsPage() {
   return (
-    <div className="mx-auto w-full max-w-3xl space-y-8 px-4 py-12 sm:px-6">
+    <div className="mx-auto w-full max-w-3xl space-y-8 px-4 section-y sm:px-6 lg:px-8">
       <div className="space-y-2">
-        <h1 className="text-3xl">Terms</h1>
+        <h1 className="text-h1">Terms</h1>
         <p className="text-muted-foreground">
           The rules for using Bechedaw.com. This is a demo project: payments run in test mode and no
           real money is charged.
@@ -61,7 +61,7 @@ export default function TermsPage() {
       </div>
       {sections.map(({ title, rules }) => (
         <section key={title} className="space-y-3">
-          <h2 className="text-xl">{title}</h2>
+          <h2 className="text-h3">{title}</h2>
           <ul className="list-disc space-y-2 pl-5">
             {rules.map((rule) => (
               <li key={rule}>{rule}</li>

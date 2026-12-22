@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cardGrid, CategoryCard, CategoryCardSkeleton } from "@/components/category-card";
 import { StaggerItem } from "@/components/motion";
+import { PageHeader } from "@/components/section-header";
 import { getCategories } from "@/lib/categories";
 
 export const metadata: Metadata = {
@@ -11,13 +12,14 @@ export const metadata: Metadata = {
 
 export default function CategoriesPage() {
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
-      <h1 className="text-3xl">Categories</h1>
-      <p className="mt-2 mb-8 text-muted-foreground">Choose a category to see what is for sale.</p>
-      <Suspense fallback={<LoadingGrid />}>
-        <CategoryGrid />
-      </Suspense>
-    </div>
+    <>
+      <PageHeader eyebrow="Shop by category" title="Categories" text="Choose a category to see what is for sale." />
+      <div className="page-container pt-10 pb-14 lg:pt-12 lg:pb-24">
+        <Suspense fallback={<LoadingGrid />}>
+          <CategoryGrid />
+        </Suspense>
+      </div>
+    </>
   );
 }
 

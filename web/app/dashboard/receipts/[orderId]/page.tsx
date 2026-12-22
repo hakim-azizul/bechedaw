@@ -49,7 +49,7 @@ export default async function ReceiptPage({ params }: PageProps<"/dashboard/rece
       <Card className="print:shadow-none print:ring-0">
         <CardContent className="space-y-6">
           <Logo />
-          <h1 className="text-2xl">Payment receipt</h1>
+          <h1 className="text-h2">Payment receipt</h1>
           <dl className="divide-y border-y">
             {Object.entries(rows).map(([label, value]) => (
               <div key={label} className="grid gap-x-4 py-3 sm:grid-cols-[9rem_1fr] print:grid-cols-[9rem_1fr]">

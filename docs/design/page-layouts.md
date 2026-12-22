@@ -13,12 +13,12 @@ Purpose: Specify public page layouts and wireframes.
 ```text
 Hero:               [Heading + text + Start Selling | Explore Listings] [Category carousel]   (carousel below the text on mobile)
 Featured listings:  [Listing][Listing][Listing][Listing]
-How it works:       [1] [2] [3] [4]
+How it works:       (1)---(2)---(3)---(4)   numbered steps joined by a line; down the left side on mobile
 Popular categories: [Card][Card][Card]
                     [Card][Card][Card]
 Why choose:         [1][2][3][4][5]
 Testimonials:       [Quote][Quote][Quote]   (hidden when none)
-Start selling CTA
+Start selling CTA   (the one dark green band, Q-120)
 Footer
 ```
 

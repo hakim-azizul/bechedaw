@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { PageHeader } from "@/components/section-header";
 import { ListingBrowser } from "@/components/listings/listing-browser";
 import { getCategory } from "@/lib/categories";
 import { readFilters } from "@/lib/listings";
@@ -19,10 +20,11 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const filters = readFilters({ ...(await searchParams), categoryId: "" });
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
-      <h1 className="text-3xl">{category.name}</h1>
-      <p className="mt-2 mb-8 text-muted-foreground">{category.description}</p>
-      <ListingBrowser path={`/categories/${category.slug}`} filters={filters} categoryId={category._id} />
-    </div>
+    <>
+      <PageHeader eyebrow="Category" title={category.name} text={category.description} />
+      <div className="page-container pt-10 pb-14 lg:pt-12 lg:pb-24">
+        <ListingBrowser path={`/categories/${category.slug}`} filters={filters} categoryId={category._id} />
+      </div>
+    </>
   );
 }

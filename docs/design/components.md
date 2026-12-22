@@ -10,7 +10,8 @@ Components come from the official ShadCN CLI (`web/components.json`, Radix base)
 |---|---|---|
 | Button | Primary/secondary/outline/destructive/ghost; min height 40px; icon+label | default, hover, focus, loading, disabled |
 | Input/Textarea/Select | Label, helper, error text; 40px control height | default, focus, error, disabled |
-| Card | Rounded surface, border/shadow-sm, consistent padding | default, hover (listing/category) |
+| Card | Rounded surface (14 px), border and one `shadow-card` (Q-120), consistent padding | default, hover (only cards that are links) |
+| Section header | Eyebrow, heading, subtitle, optional link; left aligned; also the h1 of a page header band ([design-tokens.md](design-tokens.md)) | default, on the dark band |
 | Listing card | Image `aspect-[4/3] object-cover`, title 2-line clamp, price, condition badge, location, CTA; equal height via flex/grid | loading skeleton, available, reserved/sold badge |
 | Category card | Image/icon `aspect-[4/3]`, name, count optional; equal height | loading, default |
 | Badge | Status badges use text+color+icon (not color only) | status variants map to UI labels |

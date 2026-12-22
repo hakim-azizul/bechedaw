@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/section-header";
 import { ListingBrowser } from "@/components/listings/listing-browser";
 import { getCategories } from "@/lib/categories";
 import { readFilters } from "@/lib/listings";
@@ -12,10 +13,15 @@ export default async function ListingsPage({ searchParams }: PageProps<"/listing
   const categories = await getCategories({ activeOnly: true });
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6">
-      <h1 className="text-3xl">Browse Listings</h1>
-      <p className="mt-2 mb-8 text-muted-foreground">Every listing is checked by our team before it appears here.</p>
-      <ListingBrowser path="/listings" filters={readFilters(await searchParams)} categories={categories} />
-    </div>
+    <>
+      <PageHeader
+        eyebrow="Marketplace"
+        title="Browse Listings"
+        text="Every listing is checked by our team before it appears here."
+      />
+      <div className="page-container pt-10 pb-14 lg:pt-12 lg:pb-24">
+        <ListingBrowser path="/listings" filters={readFilters(await searchParams)} categories={categories} />
+      </div>
+    </>
   );
 }

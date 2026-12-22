@@ -31,16 +31,30 @@ Charts: `--primary` for lines and bars; the listing status ring uses `--primary`
 
 ## Typography
 - Font families: heading `Fraunces` (serif fallback), body `Inter` (sans fallback).
-- Sizes: `xs 12`, `sm 14`, `base 16`, `lg 18`, `xl 20`, `2xl 24`, `3xl 30`, `4xl 36`.
-- Line heights: 1.25 headings, 1.5 body.
+- Type scale (Q-120), as Tailwind classes in `web/app/globals.css`. Headings are Fraunces 600; the rest is Inter.
+
+| Class | Use | Size | Line height | Letter spacing |
+|---|---|---|---|---|
+| `text-h1` | Page title (one per page) | 32 px phone to 44 px desktop | 1.12 | -0.02em |
+| `text-h2` | Section title, dashboard page title, listing title | 26 px to 34 px | 1.2 | -0.015em |
+| `text-h3` | Step, benefit and sub-section titles | 20 px | 1.35 | -0.01em |
+| `text-eyebrow` | Small uppercase label above a section title (Inter 600) | 13 px | 1.2 | 0.08em |
+| `text-base` / `text-lg` | Body / subtitle | 16 / 18 px | 1.6 | 0 |
+| `text-sm` | Small text, meta, labels | 14 px | 1.5 | 0 |
+
+- Prose is at most 65 characters wide (`max-w-prose`). Headings use balanced line breaks.
+- Section header: eyebrow (with a short terracotta bar), heading, subtitle and an optional link on the right; always left aligned (`web/components/section-header.tsx`).
 
 ## Spacing / radius / shadow
 - Spacing scale: 4/8/12/16/24/32/48/64 px.
 - Radius: `sm 6px`, `md 10px` (buttons, form controls), `lg 14px` (cards, dialogs; `xl` has the same value), `full`.
-- Shadows: `sm` subtle, `md` cards, none for dense tables.
+- Shadows: one resting `shadow-card` on every card (Q-120). Cards that are links (listing, category, dashboard stat) also lift 4 px with a larger soft shadow on hover; other cards do not move.
 
 ## Layout
-- Container max width: 1280px (content), 1440px shell.
+- One page container (`page-container`): 1280 px wide, side padding 16 px, 24 px from 640 px, 32 px from 1024 px; navbar, sections and footer all use it (Q-120).
+- Section padding (`section-y`): 56 px top and bottom on phones, 96 px from 1024 px. A section title sits 40 px above its content.
+- Section backgrounds on the home page take turns: cream (`--background`), white (`--card`), light sage (`--secondary` with a light dot pattern, `bg-dots`), and one dark green band (`--primary`) for the closing call to action. Soft rounded shapes sit behind the hero and that band. No heavy gradients.
+- Browse, Categories and category pages open with the section header as their h1, on a light sage band.
 - Grid: 12-col desktop, 8 tablet, 4 mobile.
 - Card image aspect ratios: listing card `4:3` (`aspect-[4/3] object-cover`); category card `1:1` or `4:3` consistent per grid; avatar `1:1`.
 

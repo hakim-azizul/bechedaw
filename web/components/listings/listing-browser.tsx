@@ -28,8 +28,8 @@ export function ListingBrowser({
   return (
     // From 1024 px the filters are a sticky sidebar of 260 px; below, the Filters button opens them.
     <div className="grid items-start gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
-      <aside aria-label="Filters" className="sticky top-24 hidden rounded-xl border bg-card p-4 lg:block">
-        <h2 className="mb-4 text-lg">Filters</h2>
+      <aside aria-label="Filters" className="sticky top-24 hidden rounded-xl border bg-card p-5 shadow-card lg:block">
+        <h2 className="mb-4 text-h3">Filters</h2>
         <FilterPanel path={path} filters={filters} categories={categories} />
       </aside>
       <div className="min-w-0 space-y-6">

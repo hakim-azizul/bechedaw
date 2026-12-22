@@ -20,7 +20,7 @@ export function AuthCard({
         <CardHeader className="justify-items-center text-center">
           <Logo />
           <CardTitle>
-            <h1 className="mt-4 text-2xl">{title}</h1>
+            <h1 className="mt-4 text-h2">{title}</h1>
           </CardTitle>
           <CardDescription>{text}</CardDescription>
         </CardHeader>

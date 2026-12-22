@@ -118,7 +118,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
     <Card>
       <CardHeader>
         <CardTitle>
-          <h2 className="text-lg">{title}</h2>
+          <h2 className="text-h3">{title}</h2>
         </CardTitle>
       </CardHeader>
       <CardContent>{children}</CardContent>

@@ -29,9 +29,9 @@ export default async function BecomeSellerInfoPage() {
   if (await getSession()) redirect(FORM);
 
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-12 px-4 py-12 sm:px-6">
+    <div className="page-container section-y space-y-16">
       <div className="max-w-3xl space-y-4">
-        <h1 className="text-3xl">Become a Seller</h1>
+        <h1 className="text-h1">Become a Seller</h1>
         <p className="text-lg text-muted-foreground">
           Turn the things you no longer use into money. Buyers trust Bechedaw.com because we check
           every seller first.
@@ -47,7 +47,7 @@ export default async function BecomeSellerInfoPage() {
       </div>
 
       <section className="space-y-6">
-        <h2 className="text-2xl">How it works</h2>
+        <h2 className="text-h2">How it works</h2>
         <ol className="grid gap-6 md:grid-cols-3">
           {steps.map(({ icon: Icon, title, text }) => (
             <li key={title}>

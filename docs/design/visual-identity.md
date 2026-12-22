@@ -2,7 +2,7 @@ Purpose: Define the approved Bechedaw.com visual identity (colors, type, logo).
 
 # Visual identity
 
-> Approved by the owner on 2026-12-18 (Q-87). Colors and heading font changed on 2026-12-21 (Q-116). Changes need a new Q-ID.
+> Approved by the owner on 2026-12-18 (Q-87). Colors and heading font changed on 2026-12-21 (Q-116); type scale and Fraunces settings on 2026-12-23 (Q-120). Changes need a new Q-ID.
 
 ## Brand direction
 - Name feel: "Bechedaw" (buy/sell exchange) - friendly, trustworthy, local.
@@ -36,10 +36,10 @@ Notes:
 - Status badges always have text and an icon, so color is never the only signal.
 
 ## Typography
-- Headings: "Fraunces" (600) - a free, warm serif, loaded with `next/font`.
+- Headings: "Fraunces" (600) - a free, warm serif, loaded with `next/font` with its `opsz`, `SOFT` and `WONK` axes. `SOFT` and `WONK` are 0 (no soft corners or leaning letters) and the optical size follows the font size (Q-120).
 - Body/UI: "Inter" (400-500-600) - clear for dashboards/forms.
 - Bangla fallback: "Noto Sans Bengali" (for future/localized content).
-- Scale: 12/14/16/18/20/24/30/36 px.
+- Scale: one type scale for headings, body and small text, in [design-tokens.md](design-tokens.md).
 
 ## Logo concept
 - Wordmark: `bechedaw` in lowercase/Title case with a simple two-arrow exchange mark (one arrow pointing left, one right) forming a subtle "b/d" negative space.

@@ -37,13 +37,16 @@ const socials = [
   },
 ];
 
+// Small labels above the footer columns, in the eyebrow style of the section headers.
+const columnTitle = "font-sans text-eyebrow text-primary uppercase";
+
 export function Footer() {
   return (
     <footer className="border-t bg-card">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
-        <div className="space-y-4">
+      <div className="page-container grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:py-16">
+        <div className="space-y-4 sm:col-span-2 lg:col-span-4">
           <Logo />
-          <p className="text-sm text-muted-foreground">
+          <p className="max-w-xs text-sm text-muted-foreground">
             A community marketplace for pre-owned goods, with verified sellers and secure payments.
           </p>
           <ul className="flex gap-2">
@@ -54,7 +57,7 @@ export function Footer() {
                   aria-label={label}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex size-10 items-center justify-center rounded-md border transition-colors hover:bg-muted"
+                  className="flex size-10 items-center justify-center rounded-full border text-muted-foreground transition-colors hover:bg-secondary hover:text-primary"
                 >
                   <svg viewBox="0 0 24 24" fill="currentColor" className="size-4" aria-hidden>
                     <path d={path} />
@@ -66,9 +69,9 @@ export function Footer() {
         </div>
 
         {columns.map(({ title, links }) => (
-          <nav key={title} aria-label={title}>
-            <h2 className="text-base">{title}</h2>
-            <ul className="mt-2">
+          <nav key={title} aria-label={title} className="lg:col-span-2">
+            <h2 className={columnTitle}>{title}</h2>
+            <ul className="mt-3">
               {links.map(({ href, label }) => (
                 <li key={href}>
                   <Link href={href} className="inline-block py-1.5 text-sm text-muted-foreground hover:text-primary">
@@ -80,17 +83,19 @@ export function Footer() {
           </nav>
         ))}
 
-        <div className="space-y-4">
+        <div className="space-y-6 sm:col-span-2 lg:col-span-4">
           <div className="space-y-3">
-            <h2 className="text-base">Contact</h2>
+            <h2 className={columnTitle}>Contact</h2>
             <ContactDetails />
           </div>
           <NewsletterForm />
         </div>
       </div>
-      <p className="border-t px-4 py-4 text-center text-sm text-muted-foreground">
-        &copy; {new Date().getFullYear()} Bechedaw.com. All rights reserved.
-      </p>
+      <div className="border-t">
+        <p className="page-container py-5 text-sm text-muted-foreground">
+          &copy; {new Date().getFullYear()} Bechedaw.com. All rights reserved.
+        </p>
+      </div>
     </footer>
   );
 }

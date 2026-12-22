@@ -43,9 +43,9 @@ export default async function ListingPage({ params }: Props) {
   const { title, price, condition, category, seller } = listing;
 
   return (
-    <div className="mx-auto w-full max-w-7xl animate-in space-y-8 px-4 py-12 duration-300 fade-in sm:px-6">
+    <div className="page-container animate-in space-y-14 pt-10 pb-14 duration-300 fade-in lg:space-y-16 lg:pt-12 lg:pb-24">
       {listing.preview && <PreviewBanner listing={listing} />}
-      <div className="grid gap-8 lg:grid-cols-2">
+      <div className="grid gap-10 lg:grid-cols-2 lg:gap-12">
         <ListingGallery images={listing.images} title={title} />
         <div className="min-w-0 space-y-6">
           <div className="space-y-3">
@@ -64,7 +64,7 @@ export default async function ListingPage({ params }: Props) {
                 </Badge>
               )}
             </div>
-            <h1 className="text-3xl break-words">{title}</h1>
+            <h1 className="text-h2 break-words">{title}</h1>
             <p className="text-2xl font-semibold">{formatPrice(price)}</p>
             <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground [&_li]:flex [&_li]:items-center [&_li]:gap-1.5 [&_svg]:size-4 [&_svg]:shrink-0">
               <li>
@@ -91,14 +91,14 @@ export default async function ListingPage({ params }: Props) {
             </CardContent>
           </Card>
           <section className="space-y-2">
-            <h2 className="text-xl">Description</h2>
-            <p className="break-words whitespace-pre-line text-muted-foreground">{listing.description}</p>
+            <h2 className="text-h3">Description</h2>
+            <p className="max-w-prose break-words whitespace-pre-line text-muted-foreground">{listing.description}</p>
           </section>
         </div>
       </div>
       {seller.trustScore.reviewCount > 0 && (
         <section className="space-y-4">
-          <h2 className="text-xl">Seller reviews</h2>
+          <h2 className="text-h3">Seller reviews</h2>
           <Suspense fallback={<Skeleton className="h-40 rounded-xl" />}>
             <SellerReviews sellerId={seller._id} />
           </Suspense>

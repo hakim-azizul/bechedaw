@@ -36,7 +36,7 @@ function Status({ application }: { application: Application }) {
   return (
     <div className="space-y-2">
       <StatusBadge status={status} />
-      <h2 className="text-xl wrap-anywhere">{businessName}</h2>
+      <h2 className="text-h3 wrap-anywhere">{businessName}</h2>
       {status === "pending" && (
         <p>
           {nidOrDocument

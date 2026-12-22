@@ -44,9 +44,9 @@ const features = [
 
 export default function AboutPage() {
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-12 px-4 py-12 sm:px-6">
+    <div className="page-container section-y space-y-16">
       <div className="max-w-3xl space-y-4">
-        <h1 className="text-3xl">About Bechedaw.com</h1>
+        <h1 className="text-h1">About Bechedaw.com</h1>
         <p className="text-lg text-muted-foreground">
           Bechedaw.com is a community marketplace for pre-owned goods. We bring buyers and sellers
           together in one organized, searchable place.
@@ -59,7 +59,7 @@ export default function AboutPage() {
       </div>
 
       <section className="space-y-6">
-        <h2 className="text-2xl">What makes us different</h2>
+        <h2 className="text-h2">What makes us different</h2>
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ icon: Icon, title, text }) => (
             <li key={title}>
@@ -79,7 +79,7 @@ export default function AboutPage() {
 
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-secondary p-6">
         <div>
-          <h2 className="text-xl">Ready to look around?</h2>
+          <h2 className="text-h3">Ready to look around?</h2>
           <p className="mt-1 text-muted-foreground">Find something you need, or ask us a question.</p>
         </div>
         <div className="flex flex-wrap gap-3">

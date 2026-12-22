@@ -2,36 +2,34 @@ import {
   ArrowDownIcon,
   BadgeCheckIcon,
   BotIcon,
-  CreditCardIcon,
   ListChecksIcon,
-  PackageCheckIcon,
   ShieldCheckIcon,
   StarIcon,
-  TagIcon,
-  UserPlusIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
-import { cardGrid, cardHover, CategoryCard, CategoryCardSkeleton } from "@/components/category-card";
+import { cardGrid, CategoryCard, CategoryCardSkeleton } from "@/components/category-card";
 import { HeroCarousel } from "@/components/hero-carousel";
 import { ListingCard, ListingCardSkeleton } from "@/components/listings/listing-card";
 import { LoadError } from "@/components/load-error";
 import { FadeIn, StaggerItem } from "@/components/motion";
 import { ReviewCard } from "@/components/reviews/review-card";
+import { SectionHeader } from "@/components/section-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getCategories } from "@/lib/categories";
 import { getFeaturedListings } from "@/lib/listings";
 import { startSellingPath } from "@/lib/redirects";
 import { getTestimonials } from "@/lib/reviews";
 import { getSession } from "@/lib/session";
+import { cn } from "@/lib/utils";
 
 const steps = [
-  { icon: UserPlusIcon, title: "Create your account", text: "Join as a buyer or a seller. It is free." },
-  { icon: TagIcon, title: "List your product or browse listings", text: "Add photos and a price, or search for what you need." },
-  { icon: CreditCardIcon, title: "Complete a secure transaction", text: "Pay safely online with your card through Stripe." },
-  { icon: PackageCheckIcon, title: "Receive your product and leave a review", text: "Tell others how it went and help good sellers stand out." },
+  { title: "Create your account", text: "Join as a buyer or a seller. It is free." },
+  { title: "List your product or browse listings", text: "Add photos and a price, or search for what you need." },
+  { title: "Complete a secure transaction", text: "Pay safely online with your card through Stripe." },
+  { title: "Receive your product and leave a review", text: "Tell others how it went and help good sellers stand out." },
 ];
 
 const benefits = [
@@ -42,25 +40,34 @@ const benefits = [
   { icon: BotIcon, title: "AI Shopping Assistant", text: "Describe what you want and get real listings." },
 ];
 
-const container = "mx-auto w-full max-w-7xl px-4 sm:px-6";
-const section = `${container} space-y-8 py-12 lg:py-16`;
 const threeColumns = "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3";
+// The section backgrounds take turns, so each section stands apart (design-tokens.md).
+const tones = {
+  cream: "bg-background",
+  white: "bg-card",
+  sage: "bg-secondary bg-dots",
+  dark: "bg-primary text-primary-foreground",
+};
 // The hero appears with CSS instead of Motion, so it shows before the page's JavaScript has loaded. Each
 // part fades in a moment after the one above it; with "reduce motion" switched on it only fades.
 const reveal = "animate-in fade-in fill-mode-backwards duration-300 motion-safe:slide-in-from-bottom-3";
+// A soft, rounded shape behind a band. Decoration only.
+const blob = "pointer-events-none absolute rounded-[42%_58%_63%_37%/41%_44%_56%_59%]";
 
 export default function HomePage() {
   return (
     <>
-      <section className="border-b bg-secondary">
-        <div className={`${container} grid items-center gap-10 py-12 lg:grid-cols-2 lg:py-20`}>
+      <section className="relative overflow-hidden border-b bg-secondary">
+        <div className={`${blob} -top-32 -left-40 size-[26rem] bg-card/50`} aria-hidden />
+        <div className={`${blob} -right-40 -bottom-48 size-[30rem] rotate-45 bg-primary/5`} aria-hidden />
+        <div className="relative page-container section-y grid items-center gap-12 lg:grid-cols-2">
           <div className="space-y-6">
-            <h1 className={`text-4xl leading-tight ${reveal}`}>Give good things a second home</h1>
-            <p className={`max-w-xl text-lg text-muted-foreground ${reveal} animation-delay-75`}>
+            <h1 className={`text-h1 ${reveal}`}>Give good things a second home</h1>
+            <p className={`max-w-prose text-lg text-muted-foreground ${reveal} animation-delay-75`}>
               Bechedaw.com is the marketplace for pre-owned goods. Buy from verified sellers, sell what
               you no longer need, and pay securely online.
             </p>
-            <div className={`flex flex-wrap gap-3 ${reveal} animation-delay-150`}>
+            <div className={`flex flex-wrap gap-3 pt-2 ${reveal} animation-delay-150`}>
               <StartSelling />
               <Button asChild size="lg" variant="outline">
                 <Link href="/listings">Explore Listings</Link>
@@ -78,37 +85,65 @@ export default function HomePage() {
         </div>
       </section>
 
-      <FadeIn className={section}>
-        <SectionTitle title="Featured Listings" link={{ href: "/listings", label: "All listings" }} />
+      <Section tone="cream">
+        <SectionHeader
+          eyebrow="Fresh picks"
+          title="Featured Listings"
+          text="Hand-checked items from verified sellers, newest first."
+          link={{ href: "/listings", label: "All listings" }}
+        />
         <Suspense fallback={<Skeletons count={4} grid={cardGrid} Card={ListingCardSkeleton} />}>
           <FeaturedListings />
         </Suspense>
-      </FadeIn>
+      </Section>
 
-      <FadeIn id="how-it-works" className={`${section} scroll-mt-16`}>
-        <SectionTitle title="How Bechedaw.com Works" />
-        <ol className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <Section tone="white" id="how-it-works">
+        <SectionHeader
+          eyebrow="How it works"
+          title="How Bechedaw.com Works"
+          text="From sign-up to review in four simple steps."
+        />
+        <ol className="grid gap-10 lg:grid-cols-4 lg:gap-8">
           {steps.map((step, index) => (
-            <InfoCard key={step.title} {...step} title={`${index + 1}. ${step.title}`} />
+            <Step key={step.title} {...step} number={index + 1} isLast={index === steps.length - 1} />
           ))}
         </ol>
-      </FadeIn>
+      </Section>
 
-      <FadeIn className={section}>
-        <SectionTitle title="Popular Categories" link={{ href: "/categories", label: "All categories" }} />
+      <Section tone="cream">
+        <SectionHeader
+          eyebrow="Shop by category"
+          title="Popular Categories"
+          text="Find what you need faster by starting from a category."
+          link={{ href: "/categories", label: "All categories" }}
+        />
         <Suspense fallback={<Skeletons count={6} grid={threeColumns} Card={CategoryCardSkeleton} />}>
           <PopularCategories />
         </Suspense>
-      </FadeIn>
+      </Section>
 
-      <FadeIn className={section}>
-        <SectionTitle title="Why Choose Bechedaw.com?" />
+      <Section tone="sage">
+        <SectionHeader
+          eyebrow="Why Bechedaw.com"
+          title="Why Choose Bechedaw.com?"
+          text="A marketplace built on trust, for buyers and sellers alike."
+        />
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {benefits.map((benefit) => (
-            <InfoCard key={benefit.title} {...benefit} />
+          {benefits.map(({ icon: Icon, title, text }) => (
+            <li key={title}>
+              <Card className="h-full">
+                <CardContent className="space-y-3">
+                  <div className="w-fit rounded-full bg-secondary p-3 text-primary">
+                    <Icon className="size-6" aria-hidden />
+                  </div>
+                  <h3 className="text-h3">{title}</h3>
+                  <p className="text-muted-foreground">{text}</p>
+                </CardContent>
+              </Card>
+            </li>
           ))}
         </ul>
-      </FadeIn>
+      </Section>
 
       <Suspense
         fallback={
@@ -120,16 +155,55 @@ export default function HomePage() {
         <Testimonials />
       </Suspense>
 
-      <FadeIn className={section}>
-        <div className="flex flex-col items-center gap-5 rounded-2xl bg-primary px-6 py-12 text-center text-primary-foreground">
-          <h2 className="text-3xl">Have something you no longer use?</h2>
-          <p className="max-w-xl text-primary-foreground/85">
-            Turn it into money and make someone else happy. Adding a listing takes only a few minutes.
-          </p>
-          <StartSelling />
-        </div>
-      </FadeIn>
+      <section className={`relative overflow-hidden ${tones.dark}`}>
+        <div className={`${blob} -top-40 -right-24 size-[28rem] bg-primary-foreground/5`} aria-hidden />
+        <FadeIn className="relative page-container section-y">
+          <SectionHeader
+            eyebrow="Start selling"
+            title="Have something you no longer use?"
+            text="Turn it into money and make someone else happy. Adding a listing takes only a few minutes."
+            isDark
+          >
+            <StartSelling />
+          </SectionHeader>
+        </FadeIn>
+      </section>
     </>
+  );
+}
+
+// One band of the page: a full-width background, with the content in the page container.
+function Section({ tone, id, children }: { tone: keyof typeof tones; id?: string; children: ReactNode }) {
+  return (
+    <div className={tones[tone]}>
+      <FadeIn id={id} className={cn("page-container section-y space-y-10", id && "scroll-mt-16")}>
+        {children}
+      </FadeIn>
+    </div>
+  );
+}
+
+// A numbered step. A line joins it to the next step: down on phones, across from 1024 px.
+function Step({ title, text, number, isLast }: (typeof steps)[number] & { number: number; isLast: boolean }) {
+  return (
+    <li className="relative flex gap-5 lg:flex-col lg:gap-6">
+      {!isLast && (
+        <span
+          className="absolute top-14 -bottom-8 left-6 w-px bg-primary/25 lg:top-6 lg:-right-6 lg:bottom-auto lg:left-16 lg:h-px lg:w-auto"
+          aria-hidden
+        />
+      )}
+      <span
+        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary font-heading text-lg font-semibold text-primary-foreground"
+        aria-hidden
+      >
+        {number}
+      </span>
+      <div className="space-y-2 pt-2.5 lg:pt-0">
+        <h3 className="text-h3">{title}</h3>
+        <p className="max-w-prose text-muted-foreground">{text}</p>
+      </div>
+    </li>
   );
 }
 
@@ -211,46 +285,15 @@ async function Testimonials() {
 
 function TestimonialSection({ children }: { children: ReactNode }) {
   return (
-    <FadeIn className={section}>
-      <SectionTitle title="What Our Buyers Say" />
+    <Section tone="white">
+      <SectionHeader eyebrow="Reviews" title="What Our Buyers Say" text="Real reviews from buyers after their order arrived." />
       {children}
-    </FadeIn>
+    </Section>
   );
 }
 
 function TestimonialSkeleton() {
   return <Skeleton className="h-40 rounded-xl" />;
-}
-
-function SectionTitle({ title, link }: { title: string; link?: { href: string; label: string } }) {
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <h2 className="text-3xl">{title}</h2>
-      {link && (
-        <Button asChild variant="link" className="px-0">
-          <Link href={link.href}>{link.label}</Link>
-        </Button>
-      )}
-    </div>
-  );
-}
-
-function InfoCard({ icon: Icon, title, text }: (typeof steps)[number]) {
-  return (
-    <li>
-      <Card className={`h-full ${cardHover}`}>
-        <CardContent className="space-y-3">
-          <div className="w-fit rounded-full bg-secondary p-3 text-primary">
-            <Icon className="size-6" aria-hidden />
-          </div>
-          <CardTitle>
-            <h3>{title}</h3>
-          </CardTitle>
-          <p className="text-muted-foreground">{text}</p>
-        </CardContent>
-      </Card>
-    </li>
-  );
 }
 
 function Skeletons({ count, grid, Card }: { count: number; grid: string; Card: () => ReactNode }) {

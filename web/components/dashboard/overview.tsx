@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { cardHover } from "@/components/category-card";
 import { CountUp } from "@/components/motion";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -32,16 +33,16 @@ export function StatCard({
   href: string;
 }) {
   return (
-    <Link href={href} className="rounded-xl">
-      <Card className="h-full flex-row items-start justify-between px-4 transition-shadow hover:shadow-md">
+    <Link href={href} className="rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+      <Card className={`h-full flex-row items-start justify-between px-5 py-5 ${cardHover}`}>
         <div className="min-w-0 space-y-1">
-          <p className="text-muted-foreground">{label}</p>
-          <p className="text-2xl font-semibold wrap-anywhere">
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
+          <p className="font-heading text-h2 wrap-anywhere">
             <CountUp value={value} isPrice={isPrice} />
           </p>
-          {note && <p className="text-muted-foreground">{note}</p>}
+          {note && <p className="text-sm text-muted-foreground">{note}</p>}
         </div>
-        <span className="rounded-md bg-secondary p-2 text-secondary-foreground">
+        <span className="rounded-full bg-secondary p-2.5 text-secondary-foreground">
           <Icon className="size-5" aria-hidden />
         </span>
       </Card>
@@ -54,7 +55,7 @@ export function OverviewSection({ title, href, children }: { title: string; href
   return (
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-lg">{title}</h2>
+        <h2 className="text-h3">{title}</h2>
         <Button asChild variant="link">
           <Link href={href}>
             View all<span className="sr-only">: {title}</span>
