@@ -2,7 +2,7 @@ Purpose: Define the approved Bechedaw.com visual identity (colors, type, logo).
 
 # Visual identity
 
-> Approved by the owner on 2026-12-18 (Q-87). Colors and heading font changed on 2026-12-21 (Q-116); type scale and Fraunces settings on 2026-12-23 (Q-120); logo and accent colors on 2026-12-23 (Q-122). Changes need a new Q-ID.
+> Approved by the owner on 2026-12-18 (Q-87). Colors and heading font changed on 2026-12-21 (Q-116); type scale and Fraunces settings on 2026-12-23 (Q-120); logo and accent colors on 2026-12-23 (Q-122); logo refined on 2026-12-23 (Q-124). Changes need a new Q-ID.
 
 ## Brand direction
 - Name feel: "Bechedaw" (buy/sell exchange) - friendly, trustworthy, local.
@@ -15,8 +15,8 @@ Ratios follow WCAG 2.x. Text needs 4.5:1 (AA); icons, chart shapes and focus rin
 
 | Token | Hex | Use | Contrast |
 |---|---:|---|---|
-| `brand-ink` (foreground) | #1F2A24 | Text, logo wordmark | 14.84:1 on white, 13.18:1 on cream |
-| `brand-primary` | #2F4B3C | Primary buttons, links, dark sections, logo mark | white on it 9.58:1; on cream 8.51:1 |
+| `brand-ink` (foreground) | #1F2A24 | Text | 14.84:1 on white, 13.18:1 on cream |
+| `brand-primary` | #2F4B3C | Primary buttons, links, dark sections, logo mark and wordmark | white on it 9.58:1; on cream 8.51:1 |
 | `brand-primary-dark` | #243A2E | Primary hover | white on it 12.21:1 |
 | `brand-bg` | #F6F1E7 | Page background (cream) | - |
 | `brand-surface` | #FFFFFF | Cards, navbar, footer, dialogs | - |
@@ -55,11 +55,12 @@ Notes:
 - Bangla fallback: "Noto Sans Bengali" (for future/localized content).
 - Scale: one type scale for headings, body and small text, in [design-tokens.md](design-tokens.md).
 
-## Logo (Q-122)
+## Logo (Q-122, Q-124)
 - Mark "b-loop": a lowercase b whose bowl is an arrow going round and back into its shoulder: one person's item goes round to the next and gets a second life. Inspired by the idea of recycling, not the three-arrow symbol.
-- Drawing: flat, round-ended 4 px strokes on a 32 px grid, no gradient; stem `brand-primary`, bowl `brand-accent-strong` (4.61:1 on cream). One-color version: all white on `brand-primary` (favicon, Apple icon) or on terracotta (the Sell banner of the register page, Q-123).
-- Wordmark: `bechedaw` in lowercase, Outfit Bold (a geometric sans), slightly tight letter spacing, `brand-ink`; no ".com" in the logo.
-- Usage: mark and wordmark on navbar, footer, dashboard sidebar and receipts (`web/components/layout/logo.tsx`); mark alone for `web/app/icon.svg` and `web/app/apple-icon.png`.
+- Drawing: flat, round-ended 4.4 px strokes on a 32 px grid, no gradient, two colors: stem and bowl `brand-primary`, the arrow tip `brand-accent-strong` (4.61:1 on cream). One-color version: all white on terracotta (the Sell banner of the register page, Q-123).
+- Small-size version for 32 px and below (navbar, footer, sidebar, receipts, favicon): the same drawing with a lighter (3.4 px), shorter arrowhead, so the tip stays an arrow and not a blob at that size (Q-124).
+- Wordmark: `bechedaw` in lowercase, Outfit Bold (a geometric sans), slightly tight letter spacing, `brand-primary`; no ".com" in the logo.
+- Usage: mark and wordmark on navbar, footer, dashboard sidebar and receipts (`web/components/layout/logo.tsx`); mark alone on the login and register banner (full size), and on a cream tile for `web/app/icon.svg` (small size) and `web/app/apple-icon.png` (full size).
 - No marketplace-cart/bag cliché; no resemblance to existing marketplace logos.
 
 ## Iconography / illustration
