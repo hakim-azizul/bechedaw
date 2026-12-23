@@ -15,15 +15,14 @@ import { LoadError } from "@/components/load-error";
 import { FadeIn, StaggerItem } from "@/components/motion";
 import { ReviewCard } from "@/components/reviews/review-card";
 import { SectionHeader } from "@/components/section-header";
+import { StartSelling } from "@/components/start-selling";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { accents } from "@/lib/accents";
 import { getCategories } from "@/lib/categories";
 import { getFeaturedListings } from "@/lib/listings";
-import { startSellingPath } from "@/lib/redirects";
 import { getTestimonials } from "@/lib/reviews";
-import { getSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 
 const steps = [
@@ -60,16 +59,14 @@ const tones = {
 // The hero appears with CSS instead of Motion, so it shows before the page's JavaScript has loaded. Each
 // part fades in a moment after the one above it; with "reduce motion" switched on it only fades.
 const reveal = "animate-in fade-in fill-mode-backwards duration-300 motion-safe:slide-in-from-bottom-3";
-// A soft, rounded shape behind a band. Decoration only.
-const blob = "pointer-events-none absolute rounded-[42%_58%_63%_37%/41%_44%_56%_59%]";
 
 export default function HomePage() {
   return (
     <>
       <section className="relative overflow-hidden border-b bg-hero">
-        <div className={`${blob} -top-32 -left-40 size-[26rem] bg-mustard-tint`} aria-hidden />
-        <div className={`${blob} top-1/3 left-[38%] size-40 rotate-12 bg-coral-tint`} aria-hidden />
-        <div className={`${blob} -right-40 -bottom-48 size-[30rem] rotate-45 bg-teal-tint`} aria-hidden />
+        <div className="blob -top-32 -left-40 size-[26rem] bg-mustard-tint" aria-hidden />
+        <div className="blob top-1/3 left-[38%] size-40 rotate-12 bg-coral-tint" aria-hidden />
+        <div className="blob -right-40 -bottom-48 size-[30rem] rotate-45 bg-teal-tint" aria-hidden />
         <div className="relative page-container section-y grid items-center gap-12 lg:grid-cols-2">
           <div className="space-y-6">
             <h1 className={`text-h1 ${reveal}`}>Give good things a second home</h1>
@@ -169,7 +166,7 @@ export default function HomePage() {
       </Suspense>
 
       <section className={`relative overflow-hidden ${tones.dark}`}>
-        <div className={`${blob} -top-40 -right-24 size-[28rem] bg-primary-foreground/5`} aria-hidden />
+        <div className="blob -top-40 -right-24 size-[28rem] bg-primary-foreground/5" aria-hidden />
         <FadeIn className="relative page-container section-y">
           <SectionHeader
             title="Have something you no longer use?"
@@ -216,29 +213,6 @@ function Step({ title, text, number, isLast }: (typeof steps)[number] & { number
         <p className="max-w-prose text-muted-foreground">{text}</p>
       </div>
     </li>
-  );
-}
-
-// The first render links to /become-seller, which is right for guests and buyers. Once the visitor is
-// known, sellers get their own page, and for admins the button disappears.
-function StartSelling() {
-  return (
-    <Suspense fallback={<StartSellingButton href="/become-seller" />}>
-      <StartSellingForVisitor />
-    </Suspense>
-  );
-}
-
-async function StartSellingForVisitor() {
-  const href = startSellingPath(await getSession().catch(() => null));
-  return href && <StartSellingButton href={href} />;
-}
-
-function StartSellingButton({ href }: { href: string }) {
-  return (
-    <Button asChild size="lg" variant="accent">
-      <Link href={href}>Start Selling</Link>
-    </Button>
   );
 }
 

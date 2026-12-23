@@ -17,7 +17,7 @@ Components come from the official ShadCN CLI (`web/components.json`, Radix base)
 | Badge | Status badges use text+color+icon (not color only); the condition badge has one accent tint per condition (Q-122) | status variants map to UI labels |
 | Table | Sortable header visuals only when API supports; sticky header optional; mobile card fallback | loading, empty, error |
 | Dialog/AlertDialog | Confirm destructive actions (delete listing, cancel order, ban, refund decisions) | open/close |
-| Toast | Success/error/info; auto-dismiss | show/hide |
+| Toast | Success, error, warning and info/default, each with its own icon, color, left border, tint and a bar for the time left (Q-125); auto-dismiss after 5 s | show/hide, paused on hover |
 | Skeleton | Matches card/table shapes | loading |
 | Pagination | Prev/next + page numbers | disabled/loading |
 | Navbar | Contents per FR-PAGE-01 plus notification bell; logo left; mobile hamburger | guest/auth/banned; an admin's My Orders opens `/dashboard/admin/orders` (Q-77) |

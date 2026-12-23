@@ -57,6 +57,12 @@ const showNow = (element: HTMLElement | null) => {
 // Remembers in the browser that the "Need help finding something?" hint was shown once.
 const HINT_KEY = "bechedaw-assistant-hint-seen";
 
+// Other parts of the site open the chat with a question, such as the quick-help links of the Contact page.
+const OPEN_EVENT = "bechedaw:open-assistant";
+export function openAssistant(question: string) {
+  window.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: question }));
+}
+
 // Floating button and chat panel of the Bechedaw Assistant (docs/product/ai-assistant.md).
 // The chat stays while the visitor changes pages, and is gone after a reload.
 export function Assistant({ isLoggedIn }: { isLoggedIn: boolean }) {
@@ -89,6 +95,16 @@ export function Assistant({ isLoggedIn }: { isLoggedIn: boolean }) {
       document.removeEventListener("pointerdown", hide);
     };
   }, []);
+
+  // No dependency list, so the listener always sees the latest chat.
+  useEffect(() => {
+    function open(event: Event) {
+      setIsOpen(true);
+      if (!isLoading) ask((event as CustomEvent<string>).detail);
+    }
+    window.addEventListener(OPEN_EVENT, open);
+    return () => window.removeEventListener(OPEN_EVENT, open);
+  });
 
   // `earlier` are the turns before this question. A retry asks the last question again.
   async function ask(question: string, earlier = turns) {

@@ -60,7 +60,7 @@ export default function TermsPage() {
         </p>
       </div>
       {sections.map(({ title, rules }) => (
-        <section key={title} className="space-y-3">
+        <section key={title} id={title.toLowerCase().replaceAll(" ", "-")} className="scroll-mt-20 space-y-3">
           <h2 className="text-h3">{title}</h2>
           <ul className="list-disc space-y-2 pl-5">
             {rules.map((rule) => (

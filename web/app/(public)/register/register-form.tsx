@@ -58,6 +58,7 @@ export function RegisterForm({ defaultIntent }: { defaultIntent: Intent }) {
       toast.error("Your account is ready, but the profile image was not saved.", {
         description: errorMessage(err),
         duration: Infinity,
+        className: "toast-sticky",
         action: { label: "Add it now", onClick: () => router.push("/dashboard/user/profile") },
       });
     }
