@@ -251,6 +251,26 @@
   }
 }
 
+/* The assistant launcher shines once, a light band sweeping across it after the page loads (Q-126).
+   Not with reduced motion. */
+.assistant-shine {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(-110%);
+  background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.3) 50%, transparent 70%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .assistant-shine {
+    animation: assistant-shine 1.1s ease-out 1s 1 both;
+  }
+}
+@keyframes assistant-shine {
+  to {
+    transform: translateX(110%);
+  }
+}
+
 /* Printing a page, such as a receipt, leaves out the navbar, the sidebar and all buttons. */
 @media print {
   header,

@@ -7,6 +7,7 @@ Help users find listings, understand categories/conditions, and get marketplace 
 
 ## UX
 - Entry point: floating chat button/panel available on public and dashboard pages, for guests and logged-in users (Q-85).
+- Persona (Q-126): the assistant is called "Bechu", always shown with the subtitle "Bechedaw Assistant" (the brief's name). The panel opens with Bechu's welcome message and four colored starter chips; listings appear as mini cards with photo, title, price and condition, and alternatives are labelled.
 - User can ask natural questions ("laptop under 30000", "what condition is good for phone?").
 - Assistant responds with concise answer and listing suggestions (links) when applicable.
 - Disclaimer: AI suggestions are informational; prices/availability come from live listing pages.

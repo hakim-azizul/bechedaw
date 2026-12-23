@@ -30,8 +30,8 @@ export async function chat({ message, history }: ChatInput) {
   const found = await listings.find({ _id: { $in: ids.map((id) => new ObjectId(id)) }, ...available() }).toArray();
   found.sort((a, b) => ids.indexOf(a._id.toString()) - ids.indexOf(b._id.toString()));
 
-  const shown = found.map(({ _id, title, price, condition, location }) => ({
-    listingId: _id, title, price, condition, location, isAlternative: !exact.includes(_id.toString()),
+  const shown = found.map(({ _id, title, price, condition, location, images }) => ({
+    listingId: _id, title, price, condition, location, image: images[0], isAlternative: !exact.includes(_id.toString()),
   }));
 
   let reply = answer.reply;
@@ -58,7 +58,7 @@ async function buildInstruction() {
     listingId: _id, title, price, condition, location, categoryName: nameOf.get(categoryId.toString()),
   }));
 
-  const instruction = `You are Bechedaw Assistant, the shopping helper of Bechedaw.com, a marketplace for pre-owned goods in Bangladesh.
+  const instruction = `You are Bechu, the Bechedaw Assistant: the shopping helper of Bechedaw.com, a marketplace for pre-owned goods in Bangladesh. When asked your name, say that you are Bechu, the Bechedaw Assistant.
 You help people find products, choose a category, understand conditions and prices, and learn how buying, selling, payments, refunds and reviews work. You do nothing else.
 
 The input is JSON. "message" is what the user asks now: answer only that. "history" holds the earlier messages of this chat, oldest first, only to understand what "message" refers to.
