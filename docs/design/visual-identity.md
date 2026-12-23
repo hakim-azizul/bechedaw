@@ -57,7 +57,7 @@ Notes:
 
 ## Logo (Q-122)
 - Mark "b-loop": a lowercase b whose bowl is an arrow going round and back into its shoulder: one person's item goes round to the next and gets a second life. Inspired by the idea of recycling, not the three-arrow symbol.
-- Drawing: flat, round-ended 4 px strokes on a 32 px grid, no gradient; stem `brand-primary`, bowl `brand-accent-strong` (4.61:1 on cream). One-color version: all white on `brand-primary` (login and register panel, favicon, Apple icon).
+- Drawing: flat, round-ended 4 px strokes on a 32 px grid, no gradient; stem `brand-primary`, bowl `brand-accent-strong` (4.61:1 on cream). One-color version: all white on `brand-primary` (favicon, Apple icon) or on terracotta (the Sell banner of the register page, Q-123).
 - Wordmark: `bechedaw` in lowercase, Outfit Bold (a geometric sans), slightly tight letter spacing, `brand-ink`; no ".com" in the logo.
 - Usage: mark and wordmark on navbar, footer, dashboard sidebar and receipts (`web/components/layout/logo.tsx`); mark alone for `web/app/icon.svg` and `web/app/apple-icon.png`.
 - No marketplace-cart/bag cliché; no resemblance to existing marketplace logos.

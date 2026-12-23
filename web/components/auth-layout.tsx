@@ -1,4 +1,7 @@
-import { BadgeCheckIcon, ShieldCheckIcon, StarIcon } from "lucide-react";
+"use client";
+
+import { BadgeCheckIcon, ShieldCheckIcon, StarIcon, type LucideIcon } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -12,102 +15,182 @@ const photos = [
   "https://res.cloudinary.com/lzszb2ca/image/upload/v1797626248/bechedaw/categories/fashion.jpg",
   "https://res.cloudinary.com/lzszb2ca/image/upload/v1797626246/bechedaw/categories/books.jpg",
 ];
+// Each photo gets its own accent frame and a small tilt.
+const frames = ["ring-mustard -rotate-2", "ring-teal rotate-2", "ring-coral rotate-1", "ring-mustard -rotate-1"];
 
-const trustPoints = [
-  {
-    icon: BadgeCheckIcon,
-    title: "Verified sellers",
-    text: "An admin approves every seller.",
-  },
-  {
-    icon: ShieldCheckIcon,
-    title: "Secure payments",
-    text: "Pay by card through Stripe.",
-  },
-  {
-    icon: StarIcon,
-    title: "Community reviews",
-    text: "Buyers can rate every delivered order.",
-  },
-];
+type Variant = "login" | "buy" | "sell";
 
-// Login and register: a forest green brand panel beside a cream form card with Login / Register tabs.
-// Below 1024 px the green panel shrinks to a small banner above the form.
+const banners: Record<
+  Variant,
+  { title: string; text: string; points?: { icon: LucideIcon; title: string; tone: string }[]; steps?: string[] }
+> = {
+  login: {
+    title: "Give good things a second home",
+    text: "Log in to follow your orders, your wishlist and your listings.",
+  },
+  buy: {
+    title: "Find pre-loved treasures",
+    text: "Shop verified second-hand deals near you, and pay securely.",
+    points: [
+      { icon: BadgeCheckIcon, title: "Verified sellers", tone: "bg-mustard-tint text-mustard-ink" },
+      { icon: ShieldCheckIcon, title: "Secure payments", tone: "bg-teal-tint text-teal-ink" },
+      { icon: StarIcon, title: "Community reviews", tone: "bg-coral-tint text-coral-ink" },
+    ],
+  },
+  sell: {
+    title: "Turn your extras into cash",
+    text: "List what you no longer need and reach buyers across Bangladesh.",
+    steps: ["Create your listing", "Get approved", "Get paid securely"],
+  },
+};
+
+// Background of the banner and the strip: warm accents for login and buying, terracotta for selling.
+const tones: Record<Variant, string> = {
+  login: "bg-linear-to-br from-mustard-tint via-hero to-teal-tint text-foreground",
+  buy: "bg-linear-to-br from-mustard-tint via-hero to-coral-tint text-foreground",
+  sell: "bg-linear-to-br from-brand-accent-strong to-coral-ink text-white",
+};
+
+// Login and register (Q-123): a colorful banner beside the form from 1024 px, a short strip above the
+// form below that. On register the form slides to the left and the banner to the right when Sell is
+// chosen; with "reduce motion" on, they switch at once.
 export function AuthLayout({
-  tab,
-  next,
+  variant,
   title,
   text,
+  top,
   children,
 }: {
-  tab: "login" | "register";
-  next?: string | null;
+  variant: Variant;
   title: string;
   text: string;
+  top?: ReactNode;
   children: ReactNode;
 }) {
-  const query = next ? `?next=${encodeURIComponent(next)}` : "";
-  const tabs = [
-    { id: "login", label: "Log in", href: `/login${query}` },
-    { id: "register", label: "Register", href: "/register" },
-  ];
+  const shouldReduceMotion = useReducedMotion();
+  const transition = { duration: shouldReduceMotion ? 0 : 0.4, ease: "easeInOut" } as const;
+  const banner = banners[variant];
 
   return (
     <div className="grid flex-1 lg:grid-cols-2">
-      <aside className="bg-primary text-primary-foreground">
-        {/* From 1024 px the panel's content stays in view (below the 64 px navbar) while a long form scrolls. */}
-        <div className="relative overflow-hidden lg:sticky lg:top-16 lg:h-[calc(100svh-4rem)]">
-          <div aria-hidden className="absolute inset-0 hidden grid-cols-2 gap-3 p-3 opacity-20 lg:grid">
-            {photos.map((src, i) => (
-              <div key={src} className={cn("relative overflow-hidden rounded-xl", i % 2 === 1 && "translate-y-10")}>
-                <Image src={src} alt="" fill sizes="25vw" className="object-cover grayscale" />
-              </div>
-            ))}
-          </div>
-          <div
-            aria-hidden
-            className="absolute inset-0 hidden bg-linear-to-t from-primary via-primary/80 to-primary/40 lg:block"
-          />
-          <div className="relative px-4 py-6 sm:px-6 lg:flex lg:h-full lg:flex-col lg:justify-center lg:p-12 xl:p-16">
-            <LogoMark isLight className="mb-8 hidden size-14 lg:block" />
-            <p className="font-heading text-xl font-semibold lg:max-w-md lg:text-h1">Give good things a second home</p>
-            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm lg:mt-8 lg:grid lg:gap-5 lg:text-base">
-              {trustPoints.map(({ icon: Icon, title, text }) => (
-                <li key={title} className="flex items-center gap-2 lg:items-start lg:gap-3">
-                  <Icon aria-hidden className="size-4 shrink-0 text-brand-accent lg:mt-0.5 lg:size-5" />
-                  <span>
-                    <span className="font-medium">{title}</span>
-                    <span className="hidden text-primary-foreground/80 lg:block">{text}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
+      <motion.aside layout="position" transition={transition} className={cn("hidden lg:block", variant === "sell" && "lg:order-2")}>
+        {/* The banner stays in view (below the 64 px navbar) while a long form scrolls. */}
+        <div className="sticky top-16 h-[calc(100svh-4rem)] overflow-hidden">
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={variant}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={transition}
+              className={cn("absolute inset-0 flex flex-col gap-8 p-12 xl:p-16", tones[variant])}
+            >
+              <Blobs variant={variant} />
+              <LogoMark isLight={variant === "sell"} className="relative size-12" />
+              {variant === "sell" ? (
+                <div className="relative my-auto">
+                  <BannerText title={banner.title} text={banner.text} />
+                  <ol className="mt-10 grid gap-4">
+                    {banner.steps?.map((step, i) => (
+                      <li key={step} className="flex items-center gap-4 rounded-xl bg-coral-ink/50 p-4 text-lg font-medium">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-coral-tint font-heading text-lg text-coral-ink ring-2 ring-coral">
+                          {i + 1}
+                        </span>
+                        {step}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : (
+                <>
+                  <div aria-hidden className="relative grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-4 p-2">
+                    {photos.map((src, i) => (
+                      <div key={src} className={cn("relative overflow-hidden rounded-2xl shadow-card ring-4", frames[i])}>
+                        <Image src={src} alt="" fill sizes="25vw" className="object-cover" />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="relative">
+                    <BannerText title={banner.title} text={banner.text} />
+                    {banner.points && (
+                      <ul className="mt-6 flex flex-wrap gap-3">
+                        {banner.points.map(({ icon: Icon, title, tone }) => (
+                          <li
+                            key={title}
+                            className="flex items-center gap-2 rounded-full bg-white/80 py-1.5 pr-4 pl-1.5 font-medium shadow-card"
+                          >
+                            <span className={cn("grid size-8 place-items-center rounded-full", tone)}>
+                              <Icon aria-hidden className="size-4" />
+                            </span>
+                            {title}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </>
+              )}
+            </motion.div>
+          </AnimatePresence>
         </div>
-      </aside>
+      </motion.aside>
 
-      <div className="bg-dots flex items-start justify-center bg-muted/60 px-4 py-10 sm:py-14 lg:items-center lg:py-16">
-        <div className="w-full max-w-lg rounded-xl border bg-background p-6 shadow-card sm:p-8">
-          <nav aria-label="Log in or register" className="grid grid-cols-2 rounded-lg bg-muted p-1 text-sm font-medium">
-            {tabs.map(({ id, label, href }) => (
-              <Link
-                key={id}
-                href={href}
-                aria-current={tab === id ? "page" : undefined}
-                className={cn(
-                  "rounded-md px-3 py-2 text-center outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50",
-                  tab === id ? "bg-card text-foreground shadow-card" : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-          <h1 className="mt-6 text-h2">{title}</h1>
+      <motion.div
+        layout="position"
+        transition={transition}
+        className="bg-dots flex items-start justify-center bg-muted/60 sm:px-4 sm:py-14 lg:items-center lg:py-16"
+      >
+        <div className="w-full max-w-lg bg-background p-6 sm:rounded-xl sm:border sm:p-8 sm:shadow-card">
+          <h1 className="text-h2">{title}</h1>
           <p className="mt-1 text-muted-foreground">{text}</p>
+          {top && <div className="mt-6">{top}</div>}
+          {/* Below 1024 px the banner is this short strip above the form. */}
+          <div className={cn("relative mt-6 overflow-hidden rounded-xl p-4 lg:hidden", tones[variant])}>
+            <p className="font-heading text-lg font-semibold">{banner.title}</p>
+            <p className="mt-1 text-sm">{banner.text}</p>
+            <div aria-hidden className="absolute inset-x-0 bottom-0 flex h-1.5">
+              <span className={cn("flex-1", variant === "sell" ? "bg-coral" : "bg-mustard")} />
+              <span className={cn("flex-1", variant === "sell" ? "bg-coral-tint" : "bg-teal")} />
+              <span className={cn("flex-1", variant === "sell" ? "bg-mustard" : "bg-coral")} />
+            </div>
+          </div>
           <div className="mt-6">{children}</div>
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            {variant === "login" ? "New here?" : "Already have an account?"}{" "}
+            <Link
+              href={variant === "login" ? "/register" : "/login"}
+              className="font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {variant === "login" ? "Create an account" : "Log in"}
+            </Link>
+          </p>
         </div>
-      </div>
+      </motion.div>
     </div>
+  );
+}
+
+function BannerText({ title, text }: { title: string; text: string }) {
+  return (
+    <>
+      <p className="max-w-md font-heading text-h1">{title}</p>
+      <p className="mt-3 max-w-md text-lg">{text}</p>
+    </>
+  );
+}
+
+// Soft decorative circles, like the home hero. On terracotta they are darker, so white text stays above 4.5:1.
+function Blobs({ variant }: { variant: Variant }) {
+  const blob = "pointer-events-none absolute rounded-full";
+  return variant === "sell" ? (
+    <>
+      <div aria-hidden className={`${blob} -top-24 -right-24 size-72 bg-coral-ink/60`} />
+      <div aria-hidden className={`${blob} -bottom-32 -left-20 size-80 bg-black/10`} />
+    </>
+  ) : (
+    <>
+      <div aria-hidden className={`${blob} -top-24 -right-20 size-64 bg-mustard/30`} />
+      <div aria-hidden className={`${blob} -bottom-28 -left-16 size-64 bg-coral/25`} />
+    </>
   );
 }
