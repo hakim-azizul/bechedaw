@@ -1,4 +1,5 @@
-import { MongoServerError, type ObjectId } from "mongodb";
+import type { ObjectId } from "mongodb";
+import { isDuplicateKey } from "../../db/duplicateKey.js";
 import type Stripe from "stripe";
 import { env } from "../../config/env.js";
 import { inTransaction } from "../../config/mongo.js";
@@ -18,7 +19,7 @@ type Result = { status: "confirmed" | "refunded" | "pending"; orderId: ObjectId 
 const notPurchasable = new Error("not purchasable");
 
 // The local and the live server share one Stripe test account, so each receives the events of both.
-// The address that we gave Stripe shows which server opened the payment page (Q-106).
+// The address that we gave Stripe shows which server opened the payment page.
 const isOurs = (session: Stripe.Checkout.Session) =>
   session.success_url?.startsWith(`${env.API_URL}/`) ?? false;
 
@@ -51,7 +52,7 @@ export async function confirmSession(sessionId: string): Promise<Result | null> 
     }
     await confirmOrder(order, payment, paymentIntentId);
   } catch (err) {
-    const isDuplicate = err instanceof MongoServerError && err.code === 11000;
+    const isDuplicate = isDuplicateKey(err);
     if (err !== notPurchasable && !isDuplicate) throw err;
 
     const isRecorded = isDuplicate
@@ -68,7 +69,7 @@ function statusOf(payment: Payment): Result["status"] {
   return payment.status === "paid" && !payment.refundError ? "confirmed" : "pending";
 }
 
-// Payment paid, listing sold, order confirmed and both sides notified: all of it or nothing (Q-69).
+// Payment paid, listing sold, order confirmed and both sides notified: all of it or nothing.
 async function confirmOrder(order: Order, payment: Payment, paymentIntentId: string) {
   const now = new Date();
   await inTransaction(async (session) => {
@@ -175,7 +176,7 @@ async function recordDuplicate(payment: Payment, paymentIntentId: string) {
 }
 
 // A payment page closed without a payment. The order is only cancelled when this was its current page,
-// because a retry opens a newer one (Q-68).
+// because a retry opens a newer one.
 export async function handleExpiredSession(sessionId: string) {
   const payment = await payments.findOne({ transactionId: sessionId });
   if (!payment) return;

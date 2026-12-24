@@ -1,4 +1,4 @@
-// Checks the wishlist and notification endpoints (TASK-S-31, Q-112) against the local API.
+// Checks the wishlist and notification endpoints against the local API.
 // Start the API with "npm run dev", then run this in api/:
 //   node --env-file=.env tests/wishlist-notifications.mjs
 // It makes its own accounts and listings in the development database and removes them at the end.
@@ -118,7 +118,7 @@ async function checkWishlist(buyer, other, admin) {
   res = await call("GET", path, other);
   check("another user's wishlist is empty", res.data.length === 0, res);
 
-  // Four ids are still saved, but the listing of the banned seller is not counted (Q-112).
+  // Four ids are still saved, but the listing of the banned seller is not counted.
   res = await call("DELETE", `${path}/${deleted}`, buyer);
   check("removing a deleted listing, count 3", res.status === 200 && res.data.removed && res.data.count === 3, res);
   res = await call("DELETE", `${path}/${deleted}`, buyer);

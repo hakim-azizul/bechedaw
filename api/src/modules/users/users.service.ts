@@ -46,7 +46,6 @@ export async function updateProfile(user: User, input: UpdateProfileInput) {
   return toProfile(updated);
 }
 
-// What an admin sees of an account.
 const summary = {
   name: 1,
   email: 1,
@@ -61,7 +60,7 @@ const summary = {
   createdAt: 1,
 } as const;
 
-// Buyer accounts, newest first unless another sort is chosen. Sellers have their own list (API-ADMIN-02).
+// Buyer accounts, newest first unless another sort is chosen. Sellers have their own list.
 export async function listUsers({ q, sort, page, limit }: UsersInput) {
   const filter = { role: "user" as const, ...(q && { $or: [{ name: contains(q) }, { email: contains(q) }] }) };
   const [data, total] = await Promise.all([
@@ -90,7 +89,7 @@ export async function banUser(_id: ObjectId, reason: string, admin: User) {
   const ban = { isBanned: true, banReason: reason, bannedAt: new Date() };
   await setBan(_id, ban);
 
-  // After the transaction, because Stripe is slow and cannot be rolled back (Q-66). A token that was
+  // After the transaction, because Stripe is slow and cannot be rolled back. A token that was
   // given out before stops working too: requireUser reads isBanned on every request.
   await db.collection("session").deleteMany({ userId: _id });
   await Promise.all([cancelOrdersOf({ sellerId: _id }, admin), cancelPurchasesOf(_id, admin)]);

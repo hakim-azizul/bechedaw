@@ -1,4 +1,4 @@
-// Checks the admin user list, ban and unban (TASK-S-32) against the local API, with Stripe in test mode.
+// Checks the admin user list, ban and unban against the local API, with Stripe in test mode.
 // Start the API with "npm run dev", then run this in api/:
 //   node --env-file=.env tests/user-management.mjs
 // It makes its own accounts, listings and orders in the development database and removes them at the end.

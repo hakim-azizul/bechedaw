@@ -7,7 +7,6 @@ export const usersRoutes = Router();
 usersRoutes.get("/me", requireUser, controller.me);
 usersRoutes.patch("/me", requireUser, controller.updateMe);
 
-// Everything below is only for admins.
 usersRoutes.use(requireUser, requireRole("admin"));
 
 usersRoutes.get("/", controller.list);

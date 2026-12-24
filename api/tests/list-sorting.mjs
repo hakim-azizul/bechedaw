@@ -1,4 +1,4 @@
-// Checks the sort of the dashboard lists (Q-119): only allowed names, the right order, and pages that
+// Checks the sort of the dashboard lists: only allowed names, the right order, and pages that
 // neither repeat nor skip an item. Start the API with "npm run dev", then run this in api/:
 //   node --env-file=.env tests/list-sorting.mjs
 // It makes its own accounts, listings, orders, payments and reviews in the development database, and

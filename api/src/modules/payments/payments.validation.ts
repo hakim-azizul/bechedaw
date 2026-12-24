@@ -11,10 +11,7 @@ export const callbackSchema = z.object({
 // Validates POST /api/payments/retry: which order the buyer wants to pay.
 export const retrySchema = z.strictObject({ orderId: objectId("Unknown order.") });
 
-// Validates the query of GET /api/payments/history. Every filter is optional.
-// - scope: "mine" = what I bought, "sales" = what I sold, "all" = everything (admins)
-// - orderId: only the payments of this order
-// - sort: by date or amount, newest first when left out
+// Validates the query of GET /api/payments/history; scope "all" is for admins.
 export const historySchema = z.strictObject({
   scope: z.enum(["mine", "sales", "all"]).optional(),
   orderId: objectId("Unknown order.").optional(),
@@ -22,8 +19,7 @@ export const historySchema = z.strictObject({
   ...pageFields,
 });
 
-// Validates the query of GET /api/admin/transactions. from and to are days such as 2026-12-21; sort
-// is by date or amount, newest first when left out.
+// Validates the query of GET /api/admin/transactions; from and to are days, both included.
 export const transactionsSchema = z.strictObject({
   status: z.enum(ATTEMPT_STATUSES).optional(),
   method: z.literal("stripe").optional(),

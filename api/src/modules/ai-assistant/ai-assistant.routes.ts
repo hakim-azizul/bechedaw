@@ -5,7 +5,7 @@ import * as controller from "./ai-assistant.controller.js";
 
 export const aiAssistantRoutes = Router();
 
-// Guests may use the assistant too, with a stricter limit per IP address (Q-85).
+// Guests may use the assistant too, with a stricter limit per IP address.
 const limitAi: RequestHandler = async (req, _res, next) => {
   await (req.user ? rateLimit("ai-user", req.user._id.toString()) : rateLimit("ai-guest", req.ip));
   next();

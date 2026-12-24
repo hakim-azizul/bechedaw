@@ -1,4 +1,5 @@
-import { MongoServerError, ObjectId, type Filter } from "mongodb";
+import { ObjectId, type Filter } from "mongodb";
+import { isDuplicateKey } from "../../db/duplicateKey.js";
 import { contains } from "../../db/contains.js";
 import { HttpError } from "../../middleware/errors.js";
 import { pageMeta, sortOrder, type Page, type SortName } from "../../middleware/pagination.js";
@@ -21,8 +22,8 @@ export async function createReview(buyer: User, { orderId, rating, comment }: Cr
   const review = { _id: new ObjectId(), orderId, reviewerId: buyer._id, sellerId, listingId, rating, comment };
   await reviews.insertOne({ ...review, createdAt: new Date(), deletedAt: null }).catch((err) => {
     // A unique index allows one review per order, also after a double click or when an admin removed
-    // the first one (Q-111).
-    if (err instanceof MongoServerError && err.code === 11000) {
+    // the first one.
+    if (isDuplicateKey(err)) {
       throw new HttpError(409, "ERR_REVIEW_EXISTS", "You already reviewed this order.");
     }
     throw err;
@@ -59,7 +60,7 @@ async function matches(q: string): Promise<Filter<Review>> {
   return { $or: [{ comment: contains(q) }, { reviewerId: { $in: ids } }, { sellerId: { $in: ids } }] };
 }
 
-// Soft delete: the document stays, so the buyer cannot review the same order again (Q-111).
+// Soft delete: the document stays, so the buyer cannot review the same order again.
 export async function removeReview(_id: ObjectId) {
   const { matchedCount } = await reviews.updateOne({ _id, deletedAt: null }, { $set: { deletedAt: new Date() } });
   if (!matchedCount) throw new HttpError(404, "ERR_NOT_FOUND", "This review does not exist.");

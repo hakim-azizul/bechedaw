@@ -17,14 +17,12 @@ export const createCategorySchema = z.strictObject({
   isActive: z.boolean().default(true),
 });
 
-// Validates PATCH /api/categories/:id. Every field may be left out; only the ones sent are changed.
-// It has no defaults, because a default would overwrite a field that was not sent.
+// Validates PATCH /api/categories/:id; no defaults, so a field that is not sent stays unchanged.
 export const updateCategorySchema = z
   .strictObject({ name, description, image, isActive: z.boolean() })
   .partial();
 
-// Validates the query of GET /api/categories. Query values are text, so "true" and "false" are
-// turned into a real boolean. Without the parameter only active categories are returned.
+// Validates the query of GET /api/categories; only active categories unless activeOnly=false.
 export const listCategoriesSchema = z.strictObject({
   activeOnly: z.stringbool().default(true),
 });

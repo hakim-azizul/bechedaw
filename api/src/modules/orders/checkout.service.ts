@@ -1,4 +1,5 @@
-import { MongoServerError, ObjectId } from "mongodb";
+import { ObjectId } from "mongodb";
+import { isDuplicateKey } from "../../db/duplicateKey.js";
 import { env } from "../../config/env.js";
 import { inTransaction } from "../../config/mongo.js";
 import { stripe } from "../../config/stripe.js";
@@ -16,7 +17,7 @@ import type { CheckoutInput } from "./orders.validation.js";
 type Delivery = Omit<CheckoutInput, "listingId">;
 
 // Stripe keeps a payment page open for at least 30 minutes. An item is not held that long: after this time
-// the next buyer may have it, and the page is closed first (Q-108).
+// the next buyer may have it, and the page is closed first.
 const RESERVE_MS = 10 * 60_000;
 
 const reserved = () =>
@@ -105,7 +106,7 @@ async function createOrder(buyer: User, listing: Listing, delivery: Delivery, ex
   } catch (err) {
     // A unique index allows one pending order per listing. After a double click the other request
     // has it, and the reservation belongs to that order.
-    if (err instanceof MongoServerError && err.code === 11000) throw busy();
+    if (isDuplicateKey(err)) throw busy();
     await listings.updateOne({ _id: listingId, reservedBy: buyer._id }, { $set: free });
     throw err;
   }
@@ -139,7 +140,7 @@ async function reserve(_id: ObjectId, buyerId: ObjectId) {
   throw new HttpError(409, "ERR_LISTING_UNAVAILABLE", "This listing is no longer available.");
 }
 
-// The buyer comes back to an order that is not paid yet. It is never ordered twice (Q-75).
+// The buyer comes back to an order that is not paid yet. It is never ordered twice.
 async function resume(order: Order, delivery: Delivery) {
   const session = order.sessionId ? await stripe.checkout.sessions.retrieve(order.sessionId) : null;
   if (session?.status === "complete") throw await alreadyPaid(session.id);
@@ -245,7 +246,7 @@ async function openSession(order: Order, email: string, expiresAt: Date) {
 }
 
 // There is no timer: an order that was not paid in time is cancelled when the next buyer comes, or when
-// the seller wants to change the listing (Q-39, Q-108).
+// the seller wants to change the listing.
 export async function cancelAbandoned(listingId: ObjectId) {
   const order = await orders.findOne({ listingId, status: "pending", expiresAt: { $lt: new Date() } });
   if (order) await cancelStale(order);

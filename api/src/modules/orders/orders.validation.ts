@@ -3,8 +3,7 @@ import { pageFields, sortField } from "../../middleware/pagination.js";
 import { objectId } from "../../middleware/validate.js";
 import { ORDER_STATUSES, PAYMENT_STATUSES } from "./orders.model.js";
 
-// Validates POST /api/orders/checkout: what to buy and where to send it. There is no price on
-// purpose: strictObject refuses one, and the server reads it from the database (NFR-SEC-01).
+// Validates POST /api/orders/checkout; no price on purpose, the server reads it from the database.
 export const checkoutSchema = z.strictObject({
   listingId: objectId("Unknown listing."),
   shippingAddress: z.string().trim().min(1, "Address is required.").max(200, "Use at most 200 characters."),
@@ -17,18 +16,14 @@ export const checkoutSchema = z.strictObject({
   }),
 });
 
-// Validates the query of GET /api/orders/mine and /sales: an optional status, the sort (date or
-// amount), plus page and limit.
+// Validates the query of GET /api/orders/mine and /sales: status, sort, page and limit.
 export const orderListSchema = z.strictObject({
   status: z.enum(ORDER_STATUSES).optional(),
   sort: sortField("newest", "oldest", "amount_desc", "amount_asc"),
   ...pageFields,
 });
 
-// Validates the query of GET /api/orders for admins. Every filter is optional.
-// - from, to: days such as 2026-12-21; both days are included
-// - refundStatus: only "pending", the refund requests that wait for a decision
-// - q: an order id, or a part of the name or email of the buyer or seller
+// Validates the query of GET /api/orders for admins; from and to are days, both included.
 export const adminOrdersSchema = orderListSchema.extend({
   paymentStatus: z.enum(PAYMENT_STATUSES).optional(),
   refundStatus: z.literal("pending").optional(),

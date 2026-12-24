@@ -3,7 +3,7 @@ import { db } from "../config/mongo.js";
 let ready: Promise<unknown> | null = null;
 
 // Creates every index of docs/database/indexes.md once per server instance. MongoDB skips the ones
-// that already exist. Each task adds the indexes of its own collections. A failure is logged and
+// that already exist. A failure is logged and
 // tried again on the next request, so one wrong index cannot take the whole API down.
 export function ensureIndexes() {
   ready ??= createAll().catch((err) => {

@@ -16,11 +16,11 @@ import { countCancel, getBlockedUntil } from "./payment-block.js";
 const notFound = () => new HttpError(404, "ERR_NOT_FOUND", "This order does not exist.");
 
 // A seller only sees orders that were really paid, so the address and phone number of someone who
-// never paid stay private (BR-ORDER-15).
+// never paid stay private.
 export const salesOf = (seller: User) =>
   ({ sellerId: seller._id, paymentStatus: { $in: ["paid", "refunded"] } }) satisfies Filter<Order>;
 
-// Which orders someone may open. Any other order is simply not found (BR-SEC-04).
+// Which orders someone may open. Any other order is simply not found.
 export const visibleTo = (user: User): Filter<Order> =>
   user.role === "admin" ? {} : { $or: [{ buyerId: user._id }, salesOf(user)] };
 
@@ -101,7 +101,7 @@ async function findPage(filter: Filter<Order>, { sort, page, limit }: Page & { s
 export async function getOrder(_id: ObjectId, user: User) {
   const filter = { _id, ...visibleTo(user) };
   let order = await orders.findOne(filter);
-  // An order that was not paid in time is cancelled when someone opens it (Q-39). Reading it still
+  // An order that was not paid in time is cancelled when someone opens it. Reading it still
   // works while Stripe cannot be reached.
   if (order?.status === "pending" && order.expiresAt < new Date()) {
     await cancelStale(order).catch((err) => console.error("Stale order not cancelled", String(_id), err));
@@ -128,7 +128,7 @@ export async function getOrder(_id: ObjectId, user: User) {
 }
 
 // The buyer came back from Stripe's page without paying. The item stays reserved for at most 5 more minutes, and
-// after the third time for this listing it is free at once (Q-107).
+// after the third time for this listing it is free at once.
 export async function leavePayment(_id: ObjectId, buyer: User) {
   const current = await orders.findOne({ _id, buyerId: buyer._id });
   if (!current) throw notFound();
@@ -170,7 +170,7 @@ export async function cancelMyOrder(_id: ObjectId, buyer: User) {
   return { status: "cancelled" };
 }
 
-// An admin took a listing offline or banned its seller, so the unpaid orders cannot go on (Q-51). The
+// An admin took a listing offline or banned its seller, so the unpaid orders cannot go on. The
 // buyers are told. Returns how many orders were cancelled.
 export async function cancelOrdersOf(filter: { listingId: ObjectId } | { sellerId: ObjectId }, admin: User) {
   const cancelled = await cancelPending(filter, "The listing was removed", admin);
@@ -186,13 +186,13 @@ export async function cancelOrdersOf(filter: { listingId: ObjectId } | { sellerI
   return cancelled.length;
 }
 
-// The unpaid orders of a buyer who gets banned (Q-70).
+// The unpaid orders of a buyer who gets banned.
 export function cancelPurchasesOf(buyerId: ObjectId, admin: User) {
   return cancelPending({ buyerId }, "Cancelled by an admin", admin);
 }
 
 // Returns the orders that were cancelled. When Stripe fails, the order stays, and a payment for it would
-// be refunded (BR-ORDER-07).
+// be refunded.
 async function cancelPending(filter: Filter<Order>, note: string, admin: User) {
   const pending = await orders.find({ ...filter, status: "pending" }).toArray();
   const by: Actor = { byRole: "admin", byUserId: admin._id };
@@ -218,7 +218,7 @@ export function markShipped(_id: ObjectId, seller: User) {
   return advance({ _id, ...salesOf(seller) }, seller, "confirmed", "shipped");
 }
 
-// Either side may do this; deliveredBy decides whether a refund is still possible (Q-41).
+// Either side may do this; deliveredBy decides whether a refund is still possible.
 export function markDelivered(_id: ObjectId, user: User) {
   return advance({ _id, ...visibleTo(user) }, user, "shipped", "delivered");
 }
@@ -234,7 +234,7 @@ async function advance(filter: Filter<Order>, user: User, from: "confirmed" | "s
 
   await inTransaction(async (session) => {
     // Checked in the same step as the change, so a double click or a refund request at this very
-    // moment cannot slip in between. An open refund request freezes the order (Q-53).
+    // moment cannot slip in between. An open refund request freezes the order.
     const { matchedCount } = await orders.updateOne(
       { _id: order._id, status: from, "refundRequest.status": { $nin: ["pending", "approved"] } },
       {

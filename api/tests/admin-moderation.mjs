@@ -1,5 +1,5 @@
 // Checks the refund request filter, the transactions, the retry of failed refunds and the removal of
-// reviews (TASK-C-31, Q-113) against the local API, with Stripe in test mode.
+// reviews against the local API, with Stripe in test mode.
 // Start the API with "npm run dev", then run this in api/:
 //   node --env-file=.env tests/admin-moderation.mjs
 // It makes its own accounts and orders in the development database and removes them at the end.

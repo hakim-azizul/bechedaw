@@ -10,7 +10,7 @@ import type { RefundDecisionInput } from "./orders.validation.js";
 
 const notFound = () => new HttpError(404, "ERR_NOT_FOUND", "This order does not exist.");
 
-// How long a buyer can still ask after the seller marked the order as delivered (Q-41).
+// How long a buyer can still ask after the seller marked the order as delivered.
 const REFUND_WINDOW_MS = 3 * 24 * 60 * 60_000;
 
 // The buyer asks for the money back, once per order. An admin decides.
@@ -57,7 +57,7 @@ export async function requestRefund(_id: ObjectId, buyer: User, reason: string) 
 }
 
 // An admin decides once. Approving also sends the money back; when that fails the request stays
-// approved, and the admin can try again from the needs-attention list (Q-61).
+// approved, and the admin can try again from the needs-attention list.
 export async function decideRefund(_id: ObjectId, admin: User, { decision, adminNote }: RefundDecisionInput) {
   const now = new Date();
   const isApproved = decision === "approved";

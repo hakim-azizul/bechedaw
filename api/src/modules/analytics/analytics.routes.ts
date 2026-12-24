@@ -8,7 +8,7 @@ analyticsRoutes.use(requireUser);
 analyticsRoutes.use("/seller", requireApprovedSeller);
 analyticsRoutes.use("/admin", requireRole("admin"));
 
-// Every seller can buy too, approved or not (Q-84).
+// Every seller can buy too, approved or not.
 analyticsRoutes.get("/user/overview", requireRole("user", "seller"), controller.buyerOverview);
 analyticsRoutes.get("/seller/overview", controller.sellerOverview);
 analyticsRoutes.get("/seller/revenue-trends", controller.sellerRevenueTrend);

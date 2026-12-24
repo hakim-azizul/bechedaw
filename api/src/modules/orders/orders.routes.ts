@@ -4,7 +4,7 @@ import * as controller from "./orders.controller.js";
 
 export const ordersRoutes = Router();
 
-// Every seller can buy too, approved or not (Q-84).
+// Every seller can buy too, approved or not.
 const buyerOnly = [requireUser, requireRole("user", "seller")];
 
 ordersRoutes.post("/checkout", ...buyerOnly, controller.startCheckout);

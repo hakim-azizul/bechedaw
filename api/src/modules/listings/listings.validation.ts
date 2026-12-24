@@ -5,9 +5,7 @@ import { CONDITIONS, LISTING_STATUSES } from "./listings.model.js";
 
 const categoryId = objectId("Choose a category.");
 
-// Validates POST /api/listings. Every field is required. `status` and `sellerId` are not in the
-// list, so sending them is refused: the server sets them.
-// - price: at least 100 BDT, because Stripe refuses very small payments (Q-104), with at most 2 decimals
+// Validates POST /api/listings; the price is at least 100 BDT, because Stripe refuses smaller payments.
 export const createListingSchema = z.strictObject({
   title: z.string().trim().min(1, "Title is required.").max(100, "Use at most 100 characters."),
   description: z
@@ -39,8 +37,7 @@ export const myListingsSchema = z.strictObject({
   ...pageFields,
 });
 
-// Validates the query of GET /api/listings (the operators are listed in docs/api/listings.md).
-// Every filter is optional. Prices arrive as text, so coerce turns "500" into 500.
+// Validates the query of GET /api/listings; every filter is optional.
 export const searchListingsSchema = z.strictObject({
   q: z.string().trim().max(100).optional(),
   categoryId: categoryId.optional(),
@@ -52,8 +49,7 @@ export const searchListingsSchema = z.strictObject({
   ...pageFields,
 });
 
-// Validates the query of GET /api/admin/listings: everything from the public search, plus three
-// filters for admins. stringbool turns the text "true" or "false" into a boolean.
+// Validates the query of GET /api/admin/listings: the public search plus three admin filters.
 export const adminListingsSchema = searchListingsSchema.extend({
   status: z.enum(LISTING_STATUSES).optional(),
   sellerId: objectId("Unknown seller.").optional(),

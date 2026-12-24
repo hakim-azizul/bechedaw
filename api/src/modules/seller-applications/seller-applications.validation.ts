@@ -2,8 +2,7 @@ import { z } from "zod";
 import { pageFields, sortField } from "../../middleware/pagination.js";
 import { APPLICATION_STATUSES } from "./seller-applications.model.js";
 
-// Validates a new seller application. `nidOrDocument` is the public_id that Cloudinary returned for the
-// uploaded file; it may be added later (Q-44). An empty description is stored as null.
+// Validates a new seller application; the Cloudinary document may be added later.
 export const applySchema = z.strictObject({
   businessName: z
     .string()
@@ -22,8 +21,7 @@ export const applySchema = z.strictObject({
 // Validates adding the document to an application that has none yet.
 export const attachDocumentSchema = z.strictObject({ publicId: z.string() });
 
-// Validates a rejection: the admin must give a reason, because the applicant or
-// seller reads it. Also used for listings, and for bans, where only admins read it.
+// Validates the required reason for rejecting an application or listing, or for a ban.
 export const rejectSchema = z.strictObject({
   reason: z.string().trim().min(1, "Give a reason.").max(300, "Use at most 300 characters."),
 });

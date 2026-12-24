@@ -17,7 +17,7 @@ const NOTHING_FOUND = "I could not find a matching listing right now. Try a high
 const available = () => ({ ...visible, ...notReserved() });
 
 // The model only chooses ids. What the user sees of a listing is read from the database afterwards,
-// so its title, price and availability can never be invented or out of date (FR-AI-04).
+// so its title, price and availability can never be invented or out of date.
 export async function chat({ message, history }: ChatInput) {
   const { instruction, sentIds } = await buildInstruction();
   // As JSON, so that no text can pretend to be another message.
@@ -47,7 +47,7 @@ export async function listCategoryHelp() {
   return categories.map(({ name, description }) => ({ name, description, conditionGuide }));
 }
 
-// Everything the model knows. Only public fields go in: nothing about sellers, buyers or orders (FR-AI-07).
+// Everything the model knows. Only public fields go in: nothing about sellers, buyers or orders.
 async function buildInstruction() {
   const [categories, found] = await Promise.all([
     listCategories(true),

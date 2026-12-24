@@ -1,4 +1,4 @@
-// Checks the AI assistant (TASK-S-34). It starts the API itself, so nothing else may use its port.
+// Checks the AI assistant. It starts the API itself, so nothing else may use its port.
 // Run this in api/:
 //   npx tsx --env-file=.env tests/ai-assistant.mjs
 // Part 1 answers in Gemini's place, to test bad answers and failures. Part 2 asks the real Gemini

@@ -32,7 +32,7 @@ export const refundFailed = () =>
   new HttpError(409, "ERR_PAY_REFUND_FAILED", "Stripe did not refund the payment. You can try again.");
 
 // Refunds a payment and saves the result. A failure is saved in refundError, where the admin sees it
-// and can try again (BR-PAY-16). Returns whether the money went back.
+// and can try again. Returns whether the money went back.
 export async function refundPayment({ _id, orderId }: Payment) {
   const payment = await payments.findOneAndUpdate(
     { _id },
@@ -94,7 +94,7 @@ async function completeRefund(payment: Payment, stripeRefundId: string) {
       );
       return;
     }
-    // A request that is still open is granted when an admin refunds in Stripe's own dashboard (Q-110).
+    // A request that is still open is granted when an admin refunds in Stripe's own dashboard.
     const request = order.refundRequest && {
       "refundRequest.refundError": null,
       ...(order.refundRequest.status === "pending" && {
@@ -112,7 +112,7 @@ async function completeRefund(payment: Payment, stripeRefundId: string) {
       },
       { session },
     );
-    // Only an item that was never shipped can be sold again (BR-PAY-09).
+    // Only an item that was never shipped can be sold again.
     if (order.status === "confirmed") {
       await listings.updateOne(
         { _id: order.listingId, status: "sold" },
@@ -123,7 +123,7 @@ async function completeRefund(payment: Payment, stripeRefundId: string) {
   });
 }
 
-// Refunds that did not work, newest first (BR-PAY-16). The error of an approved request is always saved
+// Refunds that did not work, newest first. The error of an approved request is always saved
 // on its payment too, so the payments are the whole list.
 export async function listFailedRefunds({ page, limit }: Page) {
   const filter = { refundError: { $type: "string" as const } };
@@ -162,7 +162,6 @@ export async function listFailedRefunds({ page, limit }: Page) {
   return { data, meta: pageMeta({ page, limit }, total) };
 }
 
-// An admin tries one refund of that list again.
 export async function retryRefund(_id: ObjectId) {
   const payment = await payments.findOne({ _id, refundError: { $type: "string" } });
   if (!payment) throw new HttpError(404, "ERR_NOT_FOUND", "This refund does not need attention.");

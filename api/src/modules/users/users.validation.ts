@@ -9,8 +9,7 @@ const clearable = (max: number) =>
     .max(max)
     .transform((value) => value || null);
 
-// Validates PATCH /api/users/me. Every field may be left out; only the ones sent are changed.
-// strictObject refuses anything else, so nobody can send `role`, `sellerStatus` or `isBanned`.
+// Validates PATCH /api/users/me; strictObject refuses role, sellerStatus and isBanned.
 export const updateProfileSchema = z
   .strictObject({
     name: z.string().trim().min(1, "Name is required.").max(100),
@@ -22,8 +21,7 @@ export const updateProfileSchema = z
   })
   .partial();
 
-// Validates the query of GET /api/users for admins: an optional part of a name or email, the sort
-// (newest, oldest or name), plus page and limit.
+// Validates the query of GET /api/users for admins: search, sort, page and limit.
 export const usersSchema = z.strictObject({
   q: z.string().trim().max(100).optional(),
   sort: sortField("newest", "oldest", "name"),

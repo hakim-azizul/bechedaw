@@ -2,8 +2,7 @@ import { z } from "zod";
 
 export type Page = { page: number; limit: number };
 
-// Page number and page size of a list, for use inside a query schema. Query values are text, so
-// coerce turns "2" into 2. The default is the first page with 12 items; the maximum is 50 items.
+// Page and page size for a query schema; coerce turns "2" into 2 (12 items by default, 50 at most).
 export const pageFields = {
   page: z.coerce.number().int().min(1).max(10_000).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(12),

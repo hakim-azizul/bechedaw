@@ -1,6 +1,6 @@
 import type { Listing } from "../listings/listings.model.js";
 
-// What each condition means. Shown by API-AI-02 and used by the assistant.
+// What each condition means. Sent with the categories and used by the assistant.
 export const conditionGuide: Record<Listing["condition"], string> = {
   new: "Never used.",
   "like-new": "Used very little, with no or almost no signs of use.",

@@ -4,7 +4,7 @@ import * as controller from "./reviews.controller.js";
 
 export const reviewsRoutes = Router();
 
-// Every seller can buy and review too, approved or not (Q-84).
+// Every seller can buy and review too, approved or not.
 const buyerOnly = [requireUser, requireRole("user", "seller")];
 const adminOnly = [requireUser, requireRole("admin")];
 

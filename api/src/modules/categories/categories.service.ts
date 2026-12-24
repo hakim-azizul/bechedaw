@@ -1,4 +1,5 @@
-import { MongoServerError, ObjectId } from "mongodb";
+import { ObjectId } from "mongodb";
+import { isDuplicateKey } from "../../db/duplicateKey.js";
 import { db } from "../../config/mongo.js";
 import { HttpError } from "../../middleware/errors.js";
 import { verifyImage } from "../uploads/uploads.service.js";
@@ -8,10 +9,6 @@ import type { CreateCategoryInput, UpdateCategoryInput } from "./categories.vali
 const notFound = () => new HttpError(404, "ERR_NOT_FOUND", "This category does not exist.");
 const nameTaken = () =>
   new HttpError(409, "ERR_CATEGORY_EXISTS", "A category with this name already exists.");
-
-// True when MongoDB refused a write because of the unique index on this field.
-const isDuplicate = (err: unknown, field: string) =>
-  err instanceof MongoServerError && err.code === 11000 && field in err.keyPattern;
 
 export function listCategories(activeOnly: boolean) {
   return categories
@@ -39,8 +36,8 @@ export async function createCategory(input: CreateCategoryInput) {
       await categories.insertOne(created);
       return created;
     } catch (err) {
-      if (isDuplicate(err, "name")) throw nameTaken();
-      if (!isDuplicate(err, "slug")) throw err;
+      if (isDuplicateKey(err, "name")) throw nameTaken();
+      if (!isDuplicateKey(err, "slug")) throw err;
     }
   }
 }
@@ -53,7 +50,7 @@ export async function updateCategory(_id: ObjectId, input: UpdateCategoryInput) 
   const category = await categories
     .findOneAndUpdate({ _id }, { $set: changes }, { returnDocument: "after" })
     .catch((err) => {
-      throw isDuplicate(err, "name") ? nameTaken() : err;
+      throw isDuplicateKey(err, "name") ? nameTaken() : err;
     });
   if (!category) throw notFound();
   return category;

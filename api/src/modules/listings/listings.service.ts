@@ -77,7 +77,7 @@ export function listFeatured() {
   return findCards({ ...visible, isFeatured: true }, sortBy.newest, { page: 1, limit: 8 });
 }
 
-// Who sees what is decided in Q-80: approved and sold listings are public. Pending and rejected ones
+// Approved and sold listings are public. Pending and rejected ones
 // are a preview for their seller. Admins can open everything.
 export async function getListing(_id: ObjectId, viewer?: User) {
   const listing = await listings.findOne({ _id });
@@ -105,7 +105,7 @@ export async function getListing(_id: ObjectId, viewer?: User) {
     seller: { ...card.seller, trustScore },
     ...(!isPublic && { preview: true }),
     ...(viewer && { isWishlisted: viewer.wishlist.some((id) => id.equals(_id)) }),
-    ...(blockedUntil && { blockedUntil }), // this buyer cancelled the payment too often (Q-107)
+    ...(blockedUntil && { blockedUntil }), // this buyer cancelled the payment too often
   };
 }
 
@@ -198,7 +198,7 @@ export async function createListing(seller: User, input: CreateListingInput) {
   return { id: listing._id, status: listing.status };
 }
 
-// Rules: docs/api/listings.md, API-LISTING-05. A form may send every field, so only real changes count.
+// Rules: docs/api/listings.md. A form may send every field, so only real changes count.
 export async function updateListing(
   _id: ObjectId,
   seller: User,
@@ -215,7 +215,7 @@ export async function updateListing(
     throw new HttpError(409, "ERR_PRICE_FROZEN", "A buyer is ordering this listing, so the price cannot change.");
   }
 
-  // New content needs a new approval; a new price or location does not (Q-47). Saving a rejected
+  // New content needs a new approval; a new price or location does not. Saving a rejected
   // listing sends it in again.
   const contentChanged = (["title", "description", "images", "categoryId", "condition"] as const).some(changed);
   if (contentChanged && isReserved(listing)) {
@@ -243,7 +243,7 @@ export async function updateListing(
   return { id: _id, status: updated.status };
 }
 
-// Soft delete: the document stays, so old orders and reviews keep working (Q-46).
+// Soft delete: the document stays, so old orders and reviews keep working.
 export async function deleteListing(_id: ObjectId, user: User) {
   const listing = await listings.findOne({ _id, deletedAt: null, ...ownedBy(user, "sellerId") });
   if (!listing) throw notFound();
@@ -279,8 +279,8 @@ export function rejectListing(_id: ObjectId, reason: string) {
   return moderate(_id, "pending", { status: "rejected", rejectionReason: reason });
 }
 
-// Takes an inappropriate listing offline. It stays in the database for old orders (Q-36). Someone may be
-// paying for it right now, so their order is cancelled too (Q-51).
+// Takes an inappropriate listing offline. It stays in the database for old orders. Someone may be
+// paying for it right now, so their order is cancelled too.
 export async function removeListing(_id: ObjectId, admin: User, reason: string) {
   const result = await moderate(_id, "approved", {
     status: "rejected",

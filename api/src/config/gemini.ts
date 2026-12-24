@@ -10,8 +10,7 @@ const RETRY_DELAYS = [1000, 2000]; // in ms, before asking an overloaded model a
 const TRY_MS = 10_000; // the longest wait for one try
 const TOTAL_MS = 30_000; // the longest wait for all tries together
 
-// Validates the parts of Gemini's answer that we use: the steps, of which the last "model_output"
-// holds the text. Other fields are ignored.
+// Validates the part of Gemini's answer that we use: the last "model_output" step holds the text.
 const interactionSchema = z.object({
   status: z.literal("completed"),
   steps: z.array(

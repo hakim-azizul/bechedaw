@@ -26,7 +26,7 @@ export async function countCancel(buyerId: ObjectId, listingId: ObjectId, sessio
   );
 }
 
-// Until when this buyer may not order this listing: 30 minutes after the third cancel (Q-107).
+// Until when this buyer may not order this listing: 30 minutes after the third cancel.
 export async function getBlockedUntil(buyerId: ObjectId, listingId: ObjectId) {
   const found = await cancels.findOne({ _id: key(buyerId, listingId), expiresAt: { $gt: new Date() } });
   return found && found.cancelledAt.length >= MAX_CANCELS ? found.expiresAt : null;

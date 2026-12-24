@@ -1,4 +1,5 @@
-import { MongoServerError, ObjectId, type ClientSession } from "mongodb";
+import { ObjectId, type ClientSession } from "mongodb";
+import { isDuplicateKey } from "../../db/duplicateKey.js";
 import { inTransaction } from "../../config/mongo.js";
 import { HttpError } from "../../middleware/errors.js";
 import { pageMeta, sortOrder } from "../../middleware/pagination.js";
@@ -43,7 +44,7 @@ export async function apply(user: User, input: ApplyInput) {
     });
   } catch (err) {
     // A unique index allows one pending application per user.
-    if (err instanceof MongoServerError && err.code === 11000) {
+    if (isDuplicateKey(err)) {
       throw new HttpError(409, "ERR_APPLICATION_PENDING", "You already have an application in review.");
     }
     throw err;
@@ -115,7 +116,7 @@ export async function listApplications({ status, sort, page, limit }: ListByStat
   return { data, meta: pageMeta({ page, limit }, total) };
 }
 
-// Application, user and notification change together or not at all (Q-49). When two admins decide at
+// Application, user and notification change together or not at all. When two admins decide at
 // the same moment, the second one no longer finds a pending application.
 export async function approve(_id: ObjectId, admin: User) {
   await inTransaction(async (session) => {
@@ -170,7 +171,7 @@ export async function reject(_id: ObjectId, admin: User, reason: string) {
 }
 
 // Makes a user a seller without a review. An open application is closed as approved; otherwise an
-// approved one is added, so every seller has an application on record (Q-17).
+// approved one is added, so every seller has an application on record.
 export async function promote(userId: ObjectId, admin: User) {
   await inTransaction(async (session) => {
     const user = await users.findOne({ _id: userId }, { session });

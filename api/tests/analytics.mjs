@@ -1,4 +1,4 @@
-// Checks the dashboard statistics (TASK-S-33) against the local API.
+// Checks the dashboard statistics against the local API.
 // Start the API with "npm run dev", then run this in api/:
 //   node --env-file=.env tests/analytics.mjs
 // It makes its own accounts, listings and orders in the development database and removes them at the end.

@@ -9,7 +9,7 @@ export type SellerApplication = {
   userId: ObjectId;
   businessName: string;
   businessDescription: string | null;
-  nidOrDocument: string | null; // name of the private file; admins open it with API-UPLOAD-02
+  nidOrDocument: string | null; // name of the private file; only admins can open it
   status: (typeof APPLICATION_STATUSES)[number];
   reviewedBy: ObjectId | null;
   reviewedAt: Date | null;

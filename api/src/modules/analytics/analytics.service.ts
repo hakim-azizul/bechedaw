@@ -9,8 +9,8 @@ import { countWishlist } from "../wishlist/wishlist.service.js";
 
 // The pipelines are explained in docs/database/aggregation-pipelines.md.
 
-const paid = { paymentStatus: "paid" } as const; // neither unpaid nor refunded (BR-ORDER-15)
-const recent = { sort: "newest", page: 1, limit: 5 } as const; // Q-23
+const paid = { paymentStatus: "paid" } as const; // neither unpaid nor refunded
+const recent = { sort: "newest", page: 1, limit: 5 } as const;
 
 // Inside $group: counts the documents whose field has this value.
 const countIf = (field: string, value: string) => ({ $sum: { $cond: [{ $eq: [`$${field}`, value] }, 1, 0] } });
@@ -127,7 +127,7 @@ export async function getApplicationStats() {
   return { pendingCount, byStatus, approvalTrend };
 }
 
-// "Active" is the reporting name of approved (Q-04). The total also contains rejected listings.
+// "Active" is the reporting name of approved. The total also contains rejected listings.
 async function countListings(match: Filter<Listing>) {
   const [counts] = await listings
     .aggregate<{ total: number; active: number; pending: number; sold: number }>([
