@@ -47,7 +47,7 @@ export function SectionHeader({
 // The top band of a public page such as Browse: the same header as the page's h1, on the light sage tint.
 export function PageHeader(props: Omit<Parameters<typeof SectionHeader>[0], "as" | "isDark">) {
   return (
-    <div className="border-b bg-secondary bg-dots">
+    <div className="border-b bg-secondary">
       <div className="page-container py-12 lg:py-16">
         <SectionHeader {...props} as="h1" />
       </div>

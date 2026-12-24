@@ -19,13 +19,14 @@ Use CSS variables (ShadCN-compatible) mapped to [visual-identity.md](visual-iden
 | `--muted-foreground` | #4A5A50 |
 | `--brand-accent` | #E4683F (terracotta for icons and chart shapes; never text) |
 | `--brand-accent-strong` | #B84A26 (terracotta text, and the `accent` button with white text) |
+| `--brand-accent-soft` | #F2A487 (light terracotta text on the dark green, 4.76:1; the home hero highlight, Q-129) |
 | `--sage` | #7B8F70 (chart shapes) |
 | `--accent` | #EDE6D8 (ShadCN's hover background in menus; not the terracotta highlight) |
 | `--success` | #166534 |
 | `--warning` | #8A5A00 |
 | `--destructive` | #B91C1C |
 | `--mustard`, `--teal`, `--coral`, `--plum` | Accent bases, plus `-tint` and `-ink` for each ([visual-identity.md](visual-identity.md), Q-122) |
-| `--hero` | #FBEBDA (home hero) |
+| `--hero` | #FBEBDA (login and buy banners) |
 | `--border`, `--input` | #E2DBCC |
 | `--ring` | #2F4B3C |
 
@@ -55,7 +56,8 @@ Charts: `--primary` for lines and bars; the listing status ring uses `--primary`
 ## Layout
 - One page container (`page-container`): 1280 px wide (1360 px from a 1536 px screen, Q-128), side padding 16 px, 24 px from 640 px, 32 px from 1024 px; navbar, sections and footer all use it (Q-120).
 - Section padding (`section-y`): 56 px top and bottom on phones, 96 px from 1024 px. A section title sits 40 px above its content.
-- Section backgrounds on the home page take turns: cream (`--background`), white (`--card`), light sage (`--secondary` with a light dot pattern, `bg-dots`), and one dark green band (`--primary`) for the closing call to action. Soft rounded shapes sit behind the hero and that band. No heavy gradients.
+- Section backgrounds on the home page take turns: cream (`--background`), white (`--card`), light sage (`--secondary`), and dark green (`--primary`) for the hero and the closing call to action. No decorative shapes or dot patterns, and no heavy gradients (Q-129).
+- Terracotta is the one accent for primary actions: Start Selling is the solid `accent` button. On the dark green, the second action is a white outline button (Q-129).
 - Browse, Categories and category pages open with the section header as their h1, on a light sage band.
 - Grid: 12-col desktop, 8 tablet, 4 mobile.
 - Card image aspect ratios: listing card `4:3` (`aspect-[4/3] object-cover`); category card `1:1` or `4:3` consistent per grid; avatar `1:1`.

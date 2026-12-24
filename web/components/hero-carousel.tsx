@@ -59,7 +59,7 @@ export function HeroCarousel() {
 
   return (
     <div
-      className="relative aspect-[4/3] overflow-hidden rounded-2xl border bg-secondary"
+      className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-secondary"
       onFocus={() => swiper.current?.autoplay.running && swiper.current.autoplay.pause()}
       // Swiper resumes when the pointer leaves; keep waiting if focus is still inside.
       onMouseLeave={(event) => {
@@ -101,7 +101,9 @@ export function HeroCarousel() {
                 sizes="(min-width: 1280px) 600px, (min-width: 1024px) 50vw, 100vw"
                 className={`object-cover transition-transform duration-300 ease-out motion-safe:group-hover:scale-104 ${index === 0 ? "duration-400 motion-safe:animate-in motion-safe:zoom-in-105" : ""}`}
               />
-              <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-primary/95 via-primary/60 to-transparent px-5 pt-16 pb-5 text-primary-foreground sm:px-6 sm:pb-6">
+              {/* A dark caption bar, so the white text stays readable on any photo (at least 7:1). */}
+              <div className="absolute inset-x-0 bottom-0 bg-foreground/80 px-5 py-4 text-primary-foreground backdrop-blur-sm sm:px-6">
+
                 <p className="font-heading text-xl font-semibold sm:text-2xl">{slide.name}</p>
                 <p className="mt-1 flex items-center gap-1.5 text-sm text-primary-foreground/90 sm:text-base">
                   {slide.text}

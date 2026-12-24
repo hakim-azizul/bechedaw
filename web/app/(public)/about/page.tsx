@@ -56,22 +56,14 @@ const features = [
   { icon: UsersIcon, title: "Made for your neighbourhood", text: "Sell to someone nearby, and see where a seller is before you buy." },
 ];
 
-// Each collage tile has its own tint and tilt, and the right column sits lower, so the photos look
-// pinned up by hand.
-const tiles = [
-  { accent: accents.mustard, className: "-rotate-2" },
-  { accent: accents.teal, className: "translate-y-6 rotate-2" },
-  { accent: accents.coral, className: "rotate-1" },
-  { accent: accents.plum, className: "translate-y-6 -rotate-2" },
-];
+// The collage is a 2 x 2 grid of photos.
+const tileCount = 4;
 
 export default function AboutPage() {
   return (
     <>
-      <section className="relative overflow-hidden border-b bg-hero">
-        <div className="blob -top-32 -left-40 size-[26rem] bg-mustard-tint" aria-hidden />
-        <div className="blob -right-40 -bottom-48 size-[30rem] rotate-45 bg-teal-tint" aria-hidden />
-        <div className="relative page-container section-y grid items-center gap-12 lg:grid-cols-2">
+      <section className="border-b">
+        <div className="page-container section-y grid items-center gap-12 lg:grid-cols-2">
           <div className="space-y-5">
             <h1 className="text-h1">About Bechedaw.com</h1>
             <p className="max-w-prose text-lg text-muted-foreground">
@@ -128,9 +120,8 @@ export default function AboutPage() {
         <Stats />
       </Suspense>
 
-      <section className="relative overflow-hidden bg-primary text-primary-foreground">
-        <div className="blob -top-40 -right-24 size-[28rem] bg-primary-foreground/5" aria-hidden />
-        <FadeIn className="relative page-container section-y">
+      <section className="bg-primary text-primary-foreground">
+        <FadeIn className="page-container section-y">
           <SectionHeader
             title="Ready to look around?"
             text="Find something you need, or sell what you no longer use."
@@ -170,24 +161,22 @@ function StoryCard({ title, items, isBefore }: { title: string; items: string[];
 }
 
 // Real photos of the newest listings. Without them (still loading, or the API failed) the tiles stay as
-// colored shapes.
+// plain shapes.
 async function ListingCollage() {
   const latest = await getLatest().catch(() => null);
   const photos = (latest?.data ?? [])
     .filter((listing) => listing.images.length)
-    .slice(0, tiles.length)
+    .slice(0, tileCount)
     .map((listing) => ({ src: listing.images[0], alt: listing.title }));
   return <Collage photos={photos} />;
 }
 
+// Every tile has the card corner and the card shadow.
 function Collage({ photos = [] }: { photos?: { src: string; alt: string }[] }) {
   return (
-    <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-4 pb-6 lg:max-w-lg">
-      {tiles.map(({ accent, className }, index) => (
-        <div
-          key={index}
-          className={cn("relative aspect-square overflow-hidden rounded-2xl border-4 border-card shadow-lg", accent.tint, className)}
-        >
+    <div className="mx-auto grid w-full max-w-md grid-cols-2 gap-4 lg:max-w-lg">
+      {Array.from({ length: tileCount }, (_, index) => (
+        <div key={index} className="relative aspect-square overflow-hidden rounded-xl bg-muted shadow-card">
           {photos[index] && (
             <Image
               src={photos[index].src}
@@ -218,7 +207,7 @@ async function Stats() {
   ];
 
   return (
-    <div className="border-y bg-secondary bg-dots">
+    <div className="border-y bg-secondary">
       <FadeIn className="page-container py-12 lg:py-16">
         <h2 className="sr-only">Bechedaw.com in numbers</h2>
         <ul className="grid gap-6 sm:grid-cols-2">

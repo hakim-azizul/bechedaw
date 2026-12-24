@@ -32,7 +32,7 @@ Ratios follow WCAG 2.x. Text needs 4.5:1 (AA); icons, chart shapes and focus rin
 
 ### Accent colors (Q-122)
 
-Used on purpose: benefit icons, category captions, condition badges and the home hero. The base is for shapes only; text and icons on a tint use the ink.
+Used on purpose: benefit icons, category captions and condition badges. The base is for shapes only; text and icons on a tint use the ink.
 
 | Accent | Base | Tint | Ink | Contrast |
 |---|---:|---:|---:|---|

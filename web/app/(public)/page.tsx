@@ -53,7 +53,7 @@ const threeColumns = "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3";
 const tones = {
   cream: "bg-background",
   white: "bg-card",
-  sage: "bg-secondary bg-dots",
+  sage: "bg-secondary",
   dark: "bg-primary text-primary-foreground",
 };
 // The hero appears with CSS instead of Motion, so it shows before the page's JavaScript has loaded. Each
@@ -63,25 +63,30 @@ const reveal = "animate-in fade-in fill-mode-backwards duration-300 motion-safe:
 export default function HomePage() {
   return (
     <>
-      <section className="relative overflow-hidden border-b bg-hero">
-        <div className="blob -top-32 -left-40 size-[26rem] bg-mustard-tint" aria-hidden />
-        <div className="blob top-1/3 left-[38%] size-40 rotate-12 bg-coral-tint" aria-hidden />
-        <div className="blob -right-40 -bottom-48 size-[30rem] rotate-45 bg-teal-tint" aria-hidden />
-        <div className="relative page-container section-y grid items-center gap-12 lg:grid-cols-2">
+      {/* The hero is on the dark green: white heading, light terracotta highlight, cream subtitle. */}
+      <section className="bg-primary text-primary-foreground">
+        <div className="page-container section-y grid items-center gap-12 lg:grid-cols-2">
           <div className="space-y-6">
-            <h1 className={`text-h1 ${reveal}`}>Give good things a second home</h1>
-            <p className={`max-w-prose text-lg text-muted-foreground ${reveal} animation-delay-75`}>
+            <h1 className={`text-h1 ${reveal}`}>
+              Give good things a <span className="text-brand-accent-soft">second home</span>
+            </h1>
+            <p className={`max-w-prose text-lg text-background ${reveal} animation-delay-75`}>
               Buy and sell pre-owned goods across Bangladesh. Phones, sofas, books and bikes from sellers our team has checked, with safe card payment.
             </p>
             <div className={`flex flex-wrap gap-3 pt-2 ${reveal} animation-delay-150`}>
               <StartSelling />
-              <Button asChild size="lg" variant="outline">
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="border-white bg-transparent text-white hover:bg-white/10 hover:text-white focus-visible:border-white focus-visible:ring-white/50"
+              >
                 <Link href="/listings">Explore Listings</Link>
               </Button>
             </div>
             <a
               href="#how-it-works"
-              className={`inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline ${reveal} animation-delay-225`}
+              className={`inline-flex items-center gap-1.5 text-sm font-medium text-background hover:underline ${reveal} animation-delay-225`}
             >
               See how it works
               <ArrowDownIcon className="size-4" aria-hidden />
@@ -164,9 +169,8 @@ export default function HomePage() {
         <Testimonials />
       </Suspense>
 
-      <section className={`relative overflow-hidden ${tones.dark}`}>
-        <div className="blob -top-40 -right-24 size-[28rem] bg-primary-foreground/5" aria-hidden />
-        <FadeIn className="relative page-container section-y">
+      <section className={tones.dark}>
+        <FadeIn className="page-container section-y">
           <SectionHeader
             title="Got something you no longer use?"
             text="List it in a few minutes with photos and a price. We check it, and buyers can find it by your area."

@@ -85,7 +85,6 @@ export function AuthLayout({
               transition={transition}
               className={cn("absolute inset-0 flex flex-col gap-8 p-12 xl:p-16", tones[variant])}
             >
-              <Blobs variant={variant} />
               <LogoMark isLight={variant === "sell"} className="relative size-12" />
               {variant === "sell" ? (
                 <div className="relative my-auto">
@@ -138,7 +137,7 @@ export function AuthLayout({
       <motion.div
         layout="position"
         transition={transition}
-        className="bg-dots flex items-start justify-center bg-muted/60 sm:px-4 sm:py-14 lg:items-center lg:py-16"
+        className="flex items-start justify-center bg-muted/60 sm:px-4 sm:py-14 lg:items-center lg:py-16"
       >
         <div className="w-full max-w-lg bg-background p-6 sm:rounded-xl sm:border sm:p-8 sm:shadow-card">
           <h1 className="text-h2">{title}</h1>
@@ -175,22 +174,6 @@ function BannerText({ title, text }: { title: string; text: string }) {
     <>
       <p className="max-w-md font-heading text-h1">{title}</p>
       <p className="mt-3 max-w-md text-lg">{text}</p>
-    </>
-  );
-}
-
-// Soft decorative circles, like the home hero. On terracotta they are darker, so white text stays above 4.5:1.
-function Blobs({ variant }: { variant: Variant }) {
-  const blob = "pointer-events-none absolute rounded-full";
-  return variant === "sell" ? (
-    <>
-      <div aria-hidden className={`${blob} -top-24 -right-24 size-72 bg-coral-ink/60`} />
-      <div aria-hidden className={`${blob} -bottom-32 -left-20 size-80 bg-black/10`} />
-    </>
-  ) : (
-    <>
-      <div aria-hidden className={`${blob} -top-24 -right-20 size-64 bg-mustard/30`} />
-      <div aria-hidden className={`${blob} -bottom-28 -left-16 size-64 bg-coral/25`} />
     </>
   );
 }

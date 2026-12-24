@@ -24,6 +24,7 @@
   --accent-foreground: #1f2a24;
   --brand-accent: #e4683f; /* icons and chart shapes only, too light for text */
   --brand-accent-strong: #b84a26; /* terracotta text, and buttons with white text */
+  --brand-accent-soft: #f2a487; /* light terracotta text on the dark green (4.76:1) */
   --sage: #7b8f70;
   --success: #166534;
   --warning: #8a5a00;
@@ -44,7 +45,7 @@
   --plum: #7d4a75;
   --plum-tint: #f1e4ee;
   --plum-ink: #6a3862;
-  --hero: #fbebda; /* warm peach cream behind the home hero */
+  --hero: #fbebda; /* warm peach cream in the login and buy banners */
 }
 
 /* Makes the tokens usable as classes: bg-primary, text-muted-foreground, rounded-md... */
@@ -66,6 +67,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-brand-accent: var(--brand-accent);
   --color-brand-accent-strong: var(--brand-accent-strong);
+  --color-brand-accent-soft: var(--brand-accent-soft);
   --color-sage: var(--sage);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -163,19 +165,6 @@
    so 52ch holds about 70 letters. Outside a layer, so it wins over Tailwind's own 65ch. */
 .max-w-prose {
   max-width: 52ch;
-}
-
-/* A light dot pattern behind a quiet section. Decoration only. */
-@utility bg-dots {
-  background-image: radial-gradient(rgb(47 75 60 / 0.14) 1px, transparent 1px);
-  background-size: 22px 22px;
-}
-
-/* A soft, rounded shape behind a band. Decoration only. */
-@utility blob {
-  pointer-events: none;
-  position: absolute;
-  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
 }
 
 @layer base {
