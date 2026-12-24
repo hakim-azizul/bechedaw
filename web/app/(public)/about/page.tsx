@@ -10,7 +10,6 @@ import {
   UsersIcon,
   XIcon,
 } from "lucide-react";
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { cache, Suspense } from "react";
@@ -24,11 +23,13 @@ import { accents, categoryAccents } from "@/lib/accents";
 import { getCategories } from "@/lib/categories";
 import { searchListings } from "@/lib/listings";
 import { cn } from "@/lib/utils";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "About Us",
   description: "Why Bechedaw.com exists and how it makes buying and selling pre-owned goods safer.",
-};
+  path: "/about",
+});
 
 // The newest approved listings, shared by the photo collage and the stats strip within one request.
 const getLatest = cache(() => searchListings({}));

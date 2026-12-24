@@ -1,15 +1,16 @@
 import { MailIcon, MapPinIcon } from "lucide-react";
-import type { Metadata } from "next";
 import { CONTACT } from "@/components/layout/contact-details";
 import { Card, CardContent } from "@/components/ui/card";
+import { pageMetadata } from "@/lib/seo";
 import { ContactForm } from "./contact-form";
 import { IconBadge } from "./icon-badge";
 import { QuickHelp } from "./quick-help";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Contact",
-  description: "Questions about buying or selling on Bechedaw.com? Get in touch.",
-};
+  description: "Questions about an order, a listing or selling on Bechedaw.com? Write to our team.",
+  path: "/contact",
+});
 
 const details = [
   { icon: MailIcon, label: "Email", value: CONTACT.email, href: `mailto:${CONTACT.email}` },

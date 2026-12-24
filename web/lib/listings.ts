@@ -53,9 +53,9 @@ export function filtersUrl(path: string, filters: Record<string, string | undefi
 }
 
 // Server only. An invalid value in the URL, such as maxPrice=abc, finds nothing.
-// With the token of an admin it searches listings in every status.
+// With the token of an admin it searches listings in every status. `limit` is for the sitemap only.
 export async function searchListings(
-  filters: Filters,
+  filters: Filters & { limit?: string },
   adminToken?: string,
 ): Promise<{ data: Listing[]; meta: PageMeta }> {
   const path = adminToken ? "/api/admin/listings" : "/api/listings";

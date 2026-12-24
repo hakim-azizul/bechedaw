@@ -23,16 +23,69 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { formatDate, formatPrice } from "@/lib/format";
 import { getListing, type ListingDetails } from "@/lib/listing-details";
+import { CONDITIONS } from "@/lib/listings";
 import { blockedText, getOpenOrder } from "@/lib/orders";
 import { loginPath } from "@/lib/redirects";
 import { getSellerReviews } from "@/lib/reviews";
+import { breadcrumbs, JsonLd, noIndex, pageMetadata, shorten, SITE_URL } from "@/lib/seo";
 import { getSession } from "@/lib/session";
 
 type Props = PageProps<"/listings/[id]">;
 
+// The share tags show the first photo; the description starts with the price, condition and area.
+// getListing is cached, so this and the page make one request and count one view.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const listing = await getListing((await params).id);
-  return { title: listing?.title ?? "Listing not found", description: listing?.description.slice(0, 160) };
+  if (!listing) return { title: "Listing not found", robots: noIndex };
+
+  const { _id, title, price, condition, location, description, images } = listing;
+  return {
+    ...pageMetadata({
+      title,
+      description: shorten(`${formatPrice(price)} · ${CONDITIONS[condition]} · ${location}. ${description}`),
+      path: `/listings/${_id}`,
+      image: images[0],
+    }),
+    ...(listing.preview && { robots: noIndex }),
+  };
+}
+
+// schema.org knows three conditions; "Like new" is a used item.
+const itemCondition = {
+  new: "NewCondition",
+  "like-new": "UsedCondition",
+  used: "UsedCondition",
+  refurbished: "RefurbishedCondition",
+};
+
+// The listing as a Product with one Offer in BDT, and the trail Home > Categories > category > listing.
+function structuredData({ _id, title, description, images, price, condition, location, status, category }: ListingDetails) {
+  const url = `${SITE_URL}/listings/${_id}`;
+  return [
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: title,
+      description,
+      image: images,
+      category: category.name,
+      url,
+      offers: {
+        "@type": "Offer",
+        url,
+        price,
+        priceCurrency: "BDT",
+        availability: `https://schema.org/${status === "sold" ? "SoldOut" : "InStock"}`,
+        itemCondition: `https://schema.org/${itemCondition[condition]}`,
+        availableAtOrFrom: { "@type": "Place", name: location },
+      },
+    },
+    breadcrumbs([
+      { name: "Categories", path: "/categories" },
+      { name: category.name, path: `/categories/${category.slug}` },
+      { name: title, path: `/listings/${_id}` },
+    ]),
+  ];
 }
 
 export default async function ListingPage({ params }: Props) {
@@ -43,7 +96,7 @@ export default async function ListingPage({ params }: Props) {
 
   return (
     <div className="page-container animate-in space-y-14 pt-10 pb-14 duration-300 fade-in lg:space-y-16 lg:pt-12 lg:pb-24">
-      {listing.preview && <PreviewBanner listing={listing} />}
+      {listing.preview ? <PreviewBanner listing={listing} /> : <JsonLd data={structuredData(listing)} />}
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-12">
         <ListingGallery images={listing.images} title={title} />
         <div className="min-w-0 space-y-6">

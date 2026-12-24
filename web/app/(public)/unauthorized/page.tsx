@@ -1,8 +1,9 @@
 import { ShieldAlertIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { noIndex } from "@/lib/seo";
 import { MessagePage } from "@/components/layout/message-page";
 
-export const metadata: Metadata = { title: "Access denied" };
+export const metadata: Metadata = { title: "Access denied", robots: noIndex };
 
 export default function UnauthorizedPage() {
   return (

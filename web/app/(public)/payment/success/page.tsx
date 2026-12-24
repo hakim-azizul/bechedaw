@@ -1,5 +1,6 @@
 import { BanknoteXIcon, CircleCheckIcon, Undo2Icon } from "lucide-react";
 import type { Metadata } from "next";
+import { noIndex } from "@/lib/seo";
 import Link from "next/link";
 import { MessagePage } from "@/components/layout/message-page";
 import { PaymentLogin } from "@/components/payment-login";
@@ -8,7 +9,7 @@ import { formatPrice } from "@/lib/format";
 import { getMyOrder } from "@/lib/orders";
 import { VerifyingPayment } from "./verifying-payment";
 
-export const metadata: Metadata = { title: "Payment result" };
+export const metadata: Metadata = { title: "Payment result", robots: noIndex };
 
 // Stripe's buyers land here after the API has checked the payment. Only the order itself decides what is
 // shown; `status` in the address is ignored, because anybody can change it.

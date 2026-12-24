@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import { cardGrid, CategoryCard, CategoryCardSkeleton } from "@/components/category-card";
 import { StaggerItem } from "@/components/motion";
 import { PageHeader } from "@/components/section-header";
 import { getCategories } from "@/lib/categories";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Categories",
-  description: "Browse pre-owned goods by category on Bechedaw.com.",
-};
+  description: "Browse pre-owned goods by category on Bechedaw.com: electronics, furniture, fashion, books and more.",
+  path: "/categories",
+});
 
 export default function CategoriesPage() {
   return (

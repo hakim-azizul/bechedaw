@@ -1,16 +1,17 @@
 import { BadgeCheckIcon, FileTextIcon, TagIcon } from "lucide-react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { loginPath } from "@/lib/redirects";
 import { getSession } from "@/lib/session";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Become a Seller",
   description: "Sell your pre-owned goods on Bechedaw.com. See how to get approved as a seller.",
-};
+  path: "/become-seller",
+});
 
 const FORM = "/dashboard/user/become-seller";
 

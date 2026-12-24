@@ -1,5 +1,6 @@
 import { CircleCheckIcon, CircleXIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { noIndex } from "@/lib/seo";
 import Link from "next/link";
 import { MessagePage } from "@/components/layout/message-page";
 import { PaymentLogin } from "@/components/payment-login";
@@ -7,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { blockedText, getMyOrder, secondsToPay } from "@/lib/orders";
 import { CancelledPayment } from "./cancelled-payment";
 
-export const metadata: Metadata = { title: "Payment cancelled" };
+export const metadata: Metadata = { title: "Payment cancelled", robots: noIndex };
 
 // Where Stripe's back link leads. The item stays reserved for a short time, so the buyer can try again.
 export default async function PaymentCancelPage({ searchParams }: PageProps<"/payment/cancel">) {

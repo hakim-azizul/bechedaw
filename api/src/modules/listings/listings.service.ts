@@ -78,8 +78,8 @@ export function listFeatured() {
 }
 
 // Approved and sold listings are public. Pending and rejected ones
-// are a preview for their seller. Admins can open everything.
-export async function getListing(_id: ObjectId, viewer?: User) {
+// are a preview for their seller. Admins can open everything. A search engine bot does not count as a view.
+export async function getListing(_id: ObjectId, viewer?: User, isBot = false) {
   const listing = await listings.findOne({ _id });
   if (!listing) throw notFound();
 
@@ -96,7 +96,7 @@ export async function getListing(_id: ObjectId, viewer?: User) {
   ]);
   if (!card) throw notFound();
 
-  if (isPublic && listing.status === "approved" && !isOwner && !isAdmin) {
+  if (isPublic && listing.status === "approved" && !isOwner && !isAdmin && !isBot) {
     await listings.updateOne({ _id }, { $inc: { views: 1 } });
     card.views++;
   }

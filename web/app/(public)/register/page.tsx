@@ -1,10 +1,14 @@
-import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { afterLogin } from "@/lib/redirects";
 import { getSession } from "@/lib/session";
+import { pageMetadata } from "@/lib/seo";
 import { RegisterForm } from "./register-form";
 
-export const metadata: Metadata = { title: "Register" };
+export const metadata = pageMetadata({
+  title: "Register",
+  description: "Create a free Bechedaw.com account to buy pre-owned goods from checked sellers or to sell your own.",
+  path: "/register",
+});
 
 export default async function RegisterPage({ searchParams }: PageProps<"/register">) {
   const session = await getSession();

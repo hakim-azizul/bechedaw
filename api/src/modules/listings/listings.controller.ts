@@ -24,8 +24,14 @@ export async function mine(req: Request, res: Response) {
   res.json({ success: true, ...(await service.listMyListings(req.user!, query)) });
 }
 
+// Known search engine, link preview and test bots, by their User-Agent. "bot" alone covers Googlebot,
+// bingbot, Applebot, Twitterbot, GPTBot and many more. The web server passes on its visitor's User-Agent.
+const BOTS =
+  /bot|crawl|spider|slurp|facebookexternalhit|facebookcatalog|embedly|whatsapp|pinterest|mediapartners-google|google-inspectiontool|lighthouse|headlesschrome/i;
+
 export async function getOne(req: Request, res: Response) {
-  res.json({ success: true, data: await service.getListing(parseId(req.params.id), req.user) });
+  const isBot = BOTS.test(req.get("user-agent") ?? "");
+  res.json({ success: true, data: await service.getListing(parseId(req.params.id), req.user, isBot) });
 }
 
 export async function create(req: Request, res: Response) {

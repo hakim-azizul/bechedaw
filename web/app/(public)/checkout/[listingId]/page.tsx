@@ -1,5 +1,6 @@
 import { ClockIcon, PackageXIcon, ShieldCheckIcon } from "lucide-react";
 import type { Metadata } from "next";
+import { noIndex } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -15,7 +16,7 @@ import { apiGet } from "@/lib/server-api";
 import { getSession } from "@/lib/session";
 import { CheckoutForm } from "./checkout-form";
 
-export const metadata: Metadata = { title: "Checkout" };
+export const metadata: Metadata = { title: "Checkout", robots: noIndex };
 
 export default async function CheckoutPage({ params }: PageProps<"/checkout/[listingId]">) {
   const { listingId } = await params;

@@ -1,13 +1,15 @@
-import type { Metadata } from "next";
 import { PageHeader } from "@/components/section-header";
 import { ListingBrowser } from "@/components/listings/listing-browser";
 import { getCategories } from "@/lib/categories";
 import { readFilters } from "@/lib/listings";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+// Filtered and paged addresses all name /listings as their canonical page.
+export const metadata = pageMetadata({
   title: "Browse Listings",
   description: "Search pre-owned phones, furniture, vehicles, books and more on Bechedaw.com.",
-};
+  path: "/listings",
+});
 
 export default async function ListingsPage({ searchParams }: PageProps<"/listings">) {
   const categories = await getCategories({ activeOnly: true });

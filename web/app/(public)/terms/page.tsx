@@ -1,9 +1,10 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Terms",
-  description: "The rules for buying and selling on Bechedaw.com.",
-};
+  description: "The rules for buying and selling on Bechedaw.com: accounts, listings, payment, refunds and reviews.",
+  path: "/terms",
+});
 
 // Plain-language version of the rules in docs/domain/business-rules.md. Keep the two in step.
 const sections = [

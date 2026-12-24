@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Assistant } from "@/components/assistant/assistant";
 import { MotionProvider } from "@/components/motion";
 import { Toaster } from "@/components/ui/sonner";
+import { SITE_NAME, SITE_URL } from "@/lib/seo";
 import { getSession } from "@/lib/session";
 import "./globals.css";
 
@@ -13,13 +14,17 @@ const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axe
 // A bold geometric sans for the "bechedaw" wordmark only.
 const outfit = Outfit({ subsets: ["latin"], weight: "700", variable: "--font-outfit" });
 
+const title = "Bechedaw.com - Buy and sell pre-owned goods";
+const description =
+  "Buy and sell pre-owned goods across Bangladesh. Checked sellers, moderated listings and safe card payment.";
+
+// The defaults of every page. metadataBase turns paths such as "/about" into full URLs in the tags.
 export const metadata: Metadata = {
-  title: {
-    default: "Bechedaw.com - Buy and sell pre-owned goods",
-    template: "%s | Bechedaw.com",
-  },
-  description:
-    "Buy and sell pre-owned goods across Bangladesh. Checked sellers, moderated listings and safe card payment.",
+  metadataBase: new URL(SITE_URL),
+  title: { default: title, template: `%s | ${SITE_NAME}` },
+  description,
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_BD", title, description },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

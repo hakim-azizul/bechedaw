@@ -6,6 +6,7 @@ import {
   ShieldCheckIcon,
   StarIcon,
 } from "lucide-react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { cardGrid, CategoryCard, CategoryCardSkeleton } from "@/components/category-card";
@@ -23,6 +24,7 @@ import { accents } from "@/lib/accents";
 import { getCategories } from "@/lib/categories";
 import { getFeaturedListings } from "@/lib/listings";
 import { getTestimonials } from "@/lib/reviews";
+import { JsonLd, pageMetadata, SITE_NAME, SITE_URL } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 
 const steps = [
@@ -60,9 +62,44 @@ const tones = {
 // part fades in a moment after the one above it; with "reduce motion" switched on it only fades.
 const reveal = "animate-in fade-in fill-mode-backwards duration-300 motion-safe:slide-in-from-bottom-3";
 
+const title = "Bechedaw.com - Buy and sell pre-owned goods";
+
+export const metadata: Metadata = {
+  ...pageMetadata({
+    title,
+    description:
+      "Buy and sell pre-owned goods across Bangladesh. Phones, sofas, books and bikes from checked sellers, with safe card payment.",
+    path: "/",
+  }),
+  title: { absolute: title },
+};
+
+// Who runs the site, and how to search it: search engines can show a search box for Browse.
+const structuredData = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/apple-icon.png`,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: SITE_NAME,
+    url: SITE_URL,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: { "@type": "EntryPoint", urlTemplate: `${SITE_URL}/listings?q={search_term_string}` },
+      "query-input": "required name=search_term_string",
+    },
+  },
+];
+
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={structuredData} />
       {/* The hero is on the dark green: white heading, light terracotta highlight, cream subtitle. */}
       <section className="bg-primary text-primary-foreground">
         <div className="page-container section-y grid items-center gap-12 lg:grid-cols-2">

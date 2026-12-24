@@ -66,6 +66,15 @@ Purpose: Define the full route sitemap, page access rules, and unauthorized beha
 | `/dashboard/admin/reviews` | Manage reviews | Admin | Same |
 | `/dashboard/admin/profile` | Profile | Admin | Same; reuses the profile form (Q-77) |
 
+## Search engines (Q-130)
+
+> ASSUMPTION: the brief has no SEO requirement; this is the owner's request (Q-130).
+
+- Indexed: every page in [Public pages](#public-pages) except the payment pages, `/banned`, `/unauthorized` and the not-found page. Each has its own title ("%s \| Bechedaw.com"), description, canonical URL (Browse with filters names `/listings`), and Open Graph and Twitter tags.
+- Noindex: every `/dashboard/*` page, `/checkout/[listingId]`, `/payment/*`, `/banned`, `/unauthorized`, not found, and a listing shown as a preview.
+- `/sitemap.xml`: home, the static public pages, active categories and approved listings, read from the public API on each request. `/robots.txt` allows everything except `/dashboard`, `/checkout`, `/payment` and `/api`, and links the sitemap.
+- Listing detail, Browse and category pages render their content on the server, so crawlers get it in the HTML.
+
 ## Detail views (no routes, Q-78)
 - Admin order details, user details with their orders, a seller's listings and sales, and seller's buyer information on sales are in-page drawers/dialogs (not routes).
 
