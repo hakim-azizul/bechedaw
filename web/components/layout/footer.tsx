@@ -47,7 +47,7 @@ export function Footer() {
         <div className="space-y-4 sm:col-span-2 lg:col-span-4">
           <Logo />
           <p className="max-w-xs text-sm text-muted-foreground">
-            A community marketplace for pre-owned goods, with verified sellers and secure payments.
+            Pre-owned goods from checked sellers across Bangladesh, with safe card payment.
           </p>
           <ul className="flex gap-2">
             {socials.map(({ href, label, path }) => (

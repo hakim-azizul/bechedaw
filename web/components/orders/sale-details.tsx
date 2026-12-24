@@ -46,7 +46,7 @@ export function SaleDetails({
               <h3 className="font-semibold">Refund request</h3>
               <RefundInfo order={details ?? order} />
               {!isAdmin && order.refundRequest.status === "pending" && (
-                <p className="text-muted-foreground">Please wait for the decision of an admin before you continue.</p>
+                <p className="text-muted-foreground">Please wait until our team decides before you send the item.</p>
               )}
             </section>
           )}

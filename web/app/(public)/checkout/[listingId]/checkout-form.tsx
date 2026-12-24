@@ -50,7 +50,7 @@ export function CheckoutForm({
           label="Phone"
           type="tel"
           autoComplete="tel"
-          hint="The seller uses it to arrange the delivery."
+          hint="The seller uses this number to arrange delivery."
           defaultValue={defaults.phone ?? ""}
           error={errors.phone}
         />

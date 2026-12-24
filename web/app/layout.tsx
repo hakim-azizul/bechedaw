@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     template: "%s | Bechedaw.com",
   },
   description:
-    "A community marketplace for pre-owned goods with verified sellers, moderated listings and secure payments.",
+    "Buy and sell pre-owned goods across Bangladesh. Checked sellers, moderated listings and safe card payment.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

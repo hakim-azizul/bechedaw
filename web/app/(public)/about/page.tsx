@@ -44,7 +44,7 @@ const after = [
   "Our team approves every seller first.",
   "Each listing is reviewed before it goes live.",
   "You pay by card through Stripe and can ask for a refund.",
-  "Search and filter by category, price, condition and place.",
+  "Search and filter by category, price, condition and area.",
 ];
 
 const features = [
@@ -53,7 +53,7 @@ const features = [
   { icon: CreditCardIcon, title: "Secure payments", text: "You pay online through Stripe. We never see or store your card details." },
   { icon: StarIcon, title: "Honest reviews", text: "Only a buyer who received the product can review it, and reviews make up the seller's rating." },
   { icon: SearchIcon, title: "Easy to search", text: "Filter by category, price, condition and location instead of scrolling through group posts." },
-  { icon: UsersIcon, title: "Made for communities", text: "Give the things you no longer need a second life with someone in your area." },
+  { icon: UsersIcon, title: "Made for your neighbourhood", text: "Sell to someone nearby, and see where a seller is before you buy." },
 ];
 
 // Each collage tile has its own tint and tilt, and the right column sits lower, so the photos look
@@ -75,8 +75,7 @@ export default function AboutPage() {
           <div className="space-y-5">
             <h1 className="text-h1">About Bechedaw.com</h1>
             <p className="max-w-prose text-lg text-muted-foreground">
-              Bechedaw.com is a community marketplace for pre-owned goods. We bring buyers and sellers together
-              in one organized, searchable place, so good things find a second home.
+              Bechedaw.com is a marketplace for pre-owned goods in Bangladesh. Instead of scrolling through group posts, you search one place where every seller and every listing has been checked.
             </p>
             <Button asChild size="lg" variant="outline">
               <Link href="/listings">See what is for sale</Link>
@@ -92,7 +91,7 @@ export default function AboutPage() {
         <FadeIn className="page-container section-y space-y-10">
           <SectionHeader
             title="Our story"
-            text="Buying second-hand in social media groups is often a gamble. We built Bechedaw.com to take that worry away."
+            text="Buying second-hand in social media groups is often a gamble. We built Bechedaw.com so you know who you are buying from."
           />
           <div className="grid gap-6 md:grid-cols-2">
             <StoryCard title="Before: social media groups" items={before} isBefore />
@@ -102,7 +101,7 @@ export default function AboutPage() {
       </div>
 
       <FadeIn className="page-container section-y space-y-10">
-        <SectionHeader title="What makes us different" text="Everything we do is about trust between strangers." />
+        <SectionHeader title="What makes us different" text="Small checks that make buying from a stranger safer." />
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {features.map(({ icon: Icon, title, text }, index) => {
             const accent = categoryAccents[index % categoryAccents.length];
@@ -134,7 +133,7 @@ export default function AboutPage() {
         <FadeIn className="relative page-container section-y">
           <SectionHeader
             title="Ready to look around?"
-            text="Find something you need, or give the things you no longer use a second life."
+            text="Find something you need, or sell what you no longer use."
             isDark
           >
             <div className="flex flex-wrap gap-3">

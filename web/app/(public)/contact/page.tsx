@@ -27,7 +27,7 @@ export default function ContactPage() {
           <div className="space-y-3">
             <h1 className="text-h1">Contact us</h1>
             <p className="max-w-prose text-lg text-muted-foreground">
-              Do you have a question about an order, a listing or selling on Bechedaw.com? Tell us here.
+              A question about an order, a listing or selling on Bechedaw.com? Write to us here.
             </p>
           </div>
           <Card>

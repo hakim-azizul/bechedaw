@@ -33,8 +33,7 @@ export default async function BecomeSellerInfoPage() {
       <div className="max-w-3xl space-y-4">
         <h1 className="text-h1">Become a Seller</h1>
         <p className="text-lg text-muted-foreground">
-          Turn the things you no longer use into money. Buyers trust Bechedaw.com because we check
-          every seller first.
+          Sell what you no longer use to buyers across Bangladesh. We check every seller first, so buyers trust what they see here.
         </p>
         <div className="flex flex-wrap gap-3">
           <Button asChild size="lg">

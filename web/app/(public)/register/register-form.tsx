@@ -68,7 +68,7 @@ export function RegisterForm({ defaultIntent }: { defaultIntent: Intent }) {
     <AuthLayout
       variant={intent}
       title="Create your account"
-      text="Join the marketplace for pre-owned goods."
+      text="Free to join. Buy today, or apply to sell."
       top={<IntentToggle value={intent} onChange={setIntent} />}
     >
       <form onSubmit={handleSubmit} onChange={clearError} noValidate>
@@ -94,7 +94,7 @@ export function RegisterForm({ defaultIntent }: { defaultIntent: Intent }) {
               />
               <p className="flex gap-2 rounded-lg bg-secondary p-3 text-sm text-secondary-foreground">
                 <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-                An admin approves every seller before they can list. After signing up, upload your NID or a business
+                Our team approves every seller before they can list. After you sign up, upload your NID or a business
                 document on your seller status page. You can shop while you wait.
               </p>
             </>

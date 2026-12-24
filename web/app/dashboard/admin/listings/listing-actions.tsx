@@ -77,7 +77,7 @@ export function ListingActions({ listing }: { listing: Listing }) {
         open={asking}
         onOpenChange={setAsking}
         title={isPending ? "Reject this listing?" : "Remove this listing?"}
-        text={`Buyers will not see “${title}”. The seller gets to read the reason and can send it in again.`}
+        text={`Buyers will not see “${title}”. The seller will see the reason and can send it in again.`}
         action={isPending ? "Reject" : "Remove"}
         onConfirm={(reason) =>
           isPending ? send("reject", "Listing rejected.", { reason }) : send("remove", "Listing removed.", { reason })

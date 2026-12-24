@@ -27,7 +27,7 @@ export function AdminOrderMenu({ order }: { order: Order }) {
   async function decide(decision: "approved" | "rejected", adminNote: string) {
     try {
       await api(`/orders/${_id}/refund-decision`, "POST", { decision, adminNote });
-      toast.success(decision === "approved" ? "Refund approved. The money is sent back." : "Refund request rejected.");
+      toast.success(decision === "approved" ? "Refund approved. The money is on its way back to the buyer." : "Refund request rejected.");
     } finally {
       router.refresh(); // also after a failure, because the request stays approved when Stripe fails
     }
@@ -67,7 +67,7 @@ export function AdminOrderMenu({ order }: { order: Order }) {
             open={dialog === "approved"}
             onOpenChange={closeDialog}
             title={`Refund ${formatPrice(amount)}?`}
-            text={`The buyer of “${snapshot.title}” wrote: “${refundRequest.reason}” The money goes back at once, and this cannot be undone. The buyer gets to read your reason.`}
+            text={`The buyer of “${snapshot.title}” wrote: “${refundRequest.reason}” The money goes back at once, and this cannot be undone. The buyer will see your reason.`}
             action="Approve refund"
             onConfirm={(note) => decide("approved", note)}
           />
@@ -75,7 +75,7 @@ export function AdminOrderMenu({ order }: { order: Order }) {
             open={dialog === "rejected"}
             onOpenChange={closeDialog}
             title="Reject this refund request?"
-            text={`The buyer of “${snapshot.title}” wrote: “${refundRequest.reason}” The buyer gets to read your reason and cannot ask again.`}
+            text={`The buyer of “${snapshot.title}” wrote: “${refundRequest.reason}” The buyer will see your reason and cannot ask again.`}
             action="Reject refund"
             onConfirm={(note) => decide("rejected", note)}
           />

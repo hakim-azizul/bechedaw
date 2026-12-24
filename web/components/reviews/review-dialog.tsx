@@ -63,7 +63,7 @@ function ReviewForm({ orderId, onDone }: { orderId: string; onDone: () => void }
     setPending(true);
     try {
       await api("/reviews", "POST", { orderId, ...result.data });
-      toast.success("Thank you for your review.");
+      toast.success("Thanks for your review!");
       onDone();
       router.refresh();
     } catch (err) {

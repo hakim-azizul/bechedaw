@@ -17,7 +17,7 @@ export function RetryRefundButton({ refund: { paymentId, orderId, amount } }: { 
   async function retry() {
     try {
       await api(`/payments/${paymentId}/refund/retry`, "POST");
-      toast.success("The money is sent back.");
+      toast.success("Refund sent to the buyer.");
     } finally {
       router.refresh(); // also after a failure, because Stripe may give another reason now
     }
@@ -33,7 +33,7 @@ export function RetryRefundButton({ refund: { paymentId, orderId, amount } }: { 
         open={open}
         onOpenChange={setOpen}
         title={`Refund ${formatPrice(amount)}?`}
-        text="Stripe is asked again to send the money back to the buyer. This cannot be undone."
+        text="We will ask Stripe again to send the money back to the buyer. This cannot be undone."
         action="Retry refund"
         onConfirm={retry}
       />

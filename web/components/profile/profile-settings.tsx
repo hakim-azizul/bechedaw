@@ -8,7 +8,7 @@ import { apiGet } from "@/lib/server-api";
 export function ProfileSettings() {
   return (
     <>
-      <PageTitle title="Profile" text="View and update your details." />
+      <PageTitle title="Profile" text="Keep your contact details up to date." />
       <Card className="w-full max-w-2xl">
         <CardContent>
           <Suspense fallback={<LoadingForm />}>

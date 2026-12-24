@@ -44,7 +44,7 @@ function SearchForm({ className }: { className?: string }) {
           className="pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground"
           aria-hidden
         />
-        <Input name="q" type="search" placeholder="Search..." aria-label="Search products" className="pl-9" />
+        <Input name="q" type="search" placeholder="Search listings" aria-label="Search products" className="pl-9" />
       </div>
     </Form>
   );

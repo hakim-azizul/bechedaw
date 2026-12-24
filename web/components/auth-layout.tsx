@@ -25,12 +25,12 @@ const banners: Record<
   { title: string; text: string; points?: { icon: LucideIcon; title: string; tone: string }[]; steps?: string[] }
 > = {
   login: {
-    title: "Give good things a second home",
-    text: "Log in to follow your orders, your wishlist and your listings.",
+    title: "Pre-owned goods from checked sellers",
+    text: "Phones, furniture, books and more, from sellers across Bangladesh.",
   },
   buy: {
-    title: "Find pre-loved treasures",
-    text: "Shop verified second-hand deals near you, and pay securely.",
+    title: "Find good things for less",
+    text: "Buy from checked sellers near you and pay safely by card.",
     points: [
       { icon: BadgeCheckIcon, title: "Verified sellers", tone: "bg-mustard-tint text-mustard-ink" },
       { icon: ShieldCheckIcon, title: "Secure payments", tone: "bg-teal-tint text-teal-ink" },
@@ -38,9 +38,9 @@ const banners: Record<
     ],
   },
   sell: {
-    title: "Turn your extras into cash",
-    text: "List what you no longer need and reach buyers across Bangladesh.",
-    steps: ["Create your listing", "Get approved", "Get paid securely"],
+    title: "Sell what you no longer use",
+    text: "Add photos and a price, and reach buyers across Bangladesh.",
+    steps: ["Get approved", "List your item", "Get paid by card"],
   },
 };
 

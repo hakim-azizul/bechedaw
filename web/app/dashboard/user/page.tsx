@@ -17,7 +17,7 @@ export default async function OverviewPage() {
 
   return (
     <>
-      <PageTitle title={`Welcome, ${user.name}`} text="Your orders, wishlist and reviews at a glance." />
+      <PageTitle title={`Welcome, ${user.name}`} text="Your orders, saved items and reviews in one place." />
       <Suspense fallback={<OverviewSkeleton cards={3} lists={2} />}>
         <Overview />
       </Suspense>
@@ -38,7 +38,7 @@ async function Overview() {
           label="Total amount spent"
           value={amountSpent}
           isPrice
-          note="Without refunded orders"
+          note="Refunds not counted"
           icon={BanknoteIcon}
           href={`${orders}?tab=payments`}
         />

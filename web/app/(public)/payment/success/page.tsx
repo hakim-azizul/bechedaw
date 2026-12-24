@@ -44,7 +44,7 @@ export default async function PaymentResultPage({ searchParams }: PageProps<"/pa
           : {
               icon: <CircleCheckIcon aria-hidden />,
               title: "Payment successful",
-              text: `You paid ${amount} for "${title}". ${order.seller.name} will now prepare the delivery.`,
+              text: `You paid ${amount} for "${title}". ${order.seller.name} will now get your item ready to send.`,
             };
 
   return (

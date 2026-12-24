@@ -93,7 +93,7 @@ function useOrderActions(order: Order, side: Side) {
 
   async function handleRefund(reason: string) {
     await api(`/orders/${_id}/refund-request`, "POST", { reason });
-    toast.success("Refund requested. An admin will decide.");
+    toast.success("Refund requested. Our team will review it soon.");
     router.refresh();
   }
 
@@ -133,7 +133,7 @@ function useOrderActions(order: Order, side: Side) {
       <ReasonDialog
         {...control("refund")}
         title="Request a refund?"
-        text={`Tell us what is wrong with “${snapshot.title}”. An admin reads this and decides. You can ask only once.`}
+        text={`Tell us what is wrong with “${snapshot.title}”. Our team reads every request. You can ask only once per order.`}
         action="Request refund"
         onConfirm={handleRefund}
       />

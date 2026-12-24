@@ -43,7 +43,7 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/das
 
   return (
     <>
-      <PageTitle title="Transactions" text="Every payment on the site, and the refunds that Stripe did not accept." />
+      <PageTitle title="Transactions" text="Every payment on the site, plus refunds that Stripe could not complete." />
       <section className="space-y-4">
         <h2 className="text-h3">Refunds that need attention</h2>
         <Suspense fallback={<Skeleton className="h-24 rounded-xl" />}>

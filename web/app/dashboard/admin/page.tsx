@@ -18,7 +18,7 @@ export default async function OverviewPage() {
 
   return (
     <>
-      <PageTitle title={`Welcome, ${user.name}`} text="The whole marketplace at a glance." />
+      <PageTitle title={`Welcome, ${user.name}`} text="Users, listings, orders and revenue across the site." />
       <Suspense fallback={<OverviewSkeleton cards={6} charts={6} />}>
         <Overview />
       </Suspense>
@@ -61,7 +61,7 @@ async function Overview() {
         <StatCard
           label="Total orders"
           value={totalOrders}
-          note="Paid, without refunded orders"
+          note="Paid orders, refunds not counted"
           icon={ClipboardListIcon}
           href={`${PATH}/orders?paymentStatus=paid`}
         />
@@ -69,7 +69,7 @@ async function Overview() {
           label="Total revenue"
           value={totalRevenue}
           isPrice
-          note="Without refunded orders"
+          note="Refunds not counted"
           icon={BanknoteIcon}
           href={`${PATH}/transactions`}
         />

@@ -93,7 +93,7 @@ function NextStep({ order }: { order: OrderDetails }) {
 
   const text =
     refundRequest?.status === "pending"
-      ? "You asked for a refund. An admin will decide soon."
+      ? "You asked for a refund. Our team will decide soon."
       : refundRequest?.status === "approved"
         ? "Your refund is approved. The money is on its way."
         : {

@@ -13,7 +13,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (session) redirect(afterLogin(session, next));
 
   return (
-    <AuthLayout variant="login" title="Welcome back" text="Log in to buy, sell and follow your orders.">
+    <AuthLayout variant="login" title="Welcome back" text="Log in to check your orders, wishlist and listings.">
       <LoginForm next={next} />
     </AuthLayout>
   );

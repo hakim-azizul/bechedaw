@@ -31,7 +31,7 @@ export default async function ManageOrdersPage({ searchParams }: PageProps<"/das
 
   return (
     <>
-      <PageTitle title="Manage Orders" text="Every order on the site. Decide about refund requests here." />
+      <PageTitle title="Manage Orders" text="Every order on the site. Refund requests are decided here." />
       <ListToolbar
         path={PATH}
         values={filters}

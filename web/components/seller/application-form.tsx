@@ -46,7 +46,7 @@ export function ApplicationForm({ previous }: { previous?: SellerApplication }) 
       ...business,
       ...(document && { nidOrDocument: await uploadDocument(document) }),
     });
-    toast.success("Application sent.");
+    toast.success("Application sent. We will review it soon.");
     router.refresh();
   }
 

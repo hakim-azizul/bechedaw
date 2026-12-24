@@ -239,7 +239,7 @@ export function Assistant({ isLoggedIn }: { isLoggedIn: boolean }) {
 
                 <div role="log" aria-label="Chat" className="flex-1 space-y-4 overflow-y-auto p-4">
                   <BechuMessage>
-                    Hi! I&apos;m Bechu, your shopping assistant. Tell me what you need and I&apos;ll find real listings for you.
+                    Hi, I&apos;m Bechu! Tell me what you are looking for and your budget in BDT, and I&apos;ll show you real listings.
                   </BechuMessage>
                   {!turns.length && (
                     <div role="group" aria-label="Suggested questions" className="flex flex-wrap gap-2 pl-10">
@@ -293,7 +293,7 @@ export function Assistant({ isLoggedIn }: { isLoggedIn: boolean }) {
                       onChange={(event) => setDraft(event.target.value)}
                       maxLength={MAX_LENGTH}
                       autoComplete="off"
-                      placeholder="Try: sofa under 20,000 in Dhaka"
+                      placeholder="Try: sofa under BDT 20,000 in Dhaka"
                       aria-label="Your question"
                       aria-describedby={draft.length >= COUNTER_FROM ? "assistant-counter" : undefined}
                       className="h-9 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-sm"

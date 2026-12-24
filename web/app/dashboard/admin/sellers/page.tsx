@@ -62,7 +62,7 @@ export default async function ManageSellersPage({ searchParams }: PageProps<"/da
 
   return (
     <>
-      <PageTitle title="Manage Sellers" text="Review applications, and see, ban and unban seller accounts." />
+      <PageTitle title="Manage Sellers" text="Review applications and manage seller accounts." />
       <LinkTabs
         label="View"
         tabs={[

@@ -11,7 +11,7 @@ export default function NotFound() {
       <MessagePage
         icon={<SearchXIcon aria-hidden />}
         title="Page not found"
-        text="This page does not exist, or it has been moved or removed."
+        text="We could not find this page. It may have moved, or it was removed."
       />
     </SiteShell>
   );

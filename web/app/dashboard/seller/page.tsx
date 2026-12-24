@@ -27,7 +27,7 @@ export default async function SellerPage() {
   }
   return (
     <>
-      <PageTitle title={`Welcome, ${user.name}`} text="Your listings and sales at a glance." />
+      <PageTitle title={`Welcome, ${user.name}`} text="How your listings and sales are doing." />
       <Suspense fallback={<OverviewSkeleton cards={4} charts={2} lists={1} />}>
         <Overview />
       </Suspense>
@@ -58,7 +58,7 @@ async function Overview() {
         <StatCard
           label="Total orders received"
           value={totalOrdersReceived}
-          note="Without refunded orders"
+          note="Refunds not counted"
           icon={PackageIcon}
           href={sales}
         />
@@ -66,14 +66,14 @@ async function Overview() {
           label="Total sales revenue"
           value={totalSalesRevenue}
           isPrice
-          note="Without refunded orders"
+          note="Refunds not counted"
           icon={BanknoteIcon}
           href={`${sales}?tab=payments`}
         />
         <StatCard
           label="Pending shipments"
           value={pendingShipments}
-          note="Paid, not shipped yet"
+          note="Paid and waiting for you to ship"
           icon={TruckIcon}
           href={`${sales}?status=confirmed`}
         />

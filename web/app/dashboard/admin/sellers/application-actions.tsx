@@ -92,7 +92,7 @@ export function ApplicationActions({ application }: { application: Application }
         open={dialog === "reject"}
         onOpenChange={closeDialog}
         title="Reject this application?"
-        text={`“${businessName}” gets to read the reason and can apply again.`}
+        text={`“${businessName}” will see the reason and can apply again.`}
         action="Reject"
         onConfirm={reject}
       />

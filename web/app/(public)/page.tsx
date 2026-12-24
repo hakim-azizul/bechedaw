@@ -26,23 +26,23 @@ import { getTestimonials } from "@/lib/reviews";
 import { cn } from "@/lib/utils";
 
 const steps = [
-  { title: "Create your account", text: "Join as a buyer or a seller. It is free." },
-  { title: "List your product or browse listings", text: "Add photos and a price, or search for what you need." },
-  { title: "Complete a secure transaction", text: "Pay safely online with your card through Stripe." },
-  { title: "Receive your product and leave a review", text: "Tell others how it went and help good sellers stand out." },
+  { title: "Create your account", text: "Sign up free as a buyer or a seller." },
+  { title: "List your product or browse listings", text: "Sellers add photos and a price. Buyers search by category, price and area." },
+  { title: "Complete a secure transaction", text: "Pay by card on Stripe's secure page. We never see your card number." },
+  { title: "Receive your product and leave a review", text: "Mark it delivered, then rate the seller so the next buyer knows who to trust." },
 ];
 
 // Each benefit has its own accent color. Only the assistant has a tag, because it is the one
 // benefit that works differently.
 const benefits = [
-  { icon: BadgeCheckIcon, title: "Verified Sellers", text: "Our team approves every seller first.", accent: accents.teal },
-  { icon: ListChecksIcon, title: "Moderated Listings", text: "We check each listing before it goes live.", accent: accents.mustard },
-  { icon: ShieldCheckIcon, title: "Secure Payments", text: "Stripe handles your card details, not us.", accent: accents.sage },
-  { icon: StarIcon, title: "Community Reviews", text: "Only real buyers can review a seller.", accent: accents.coral },
+  { icon: BadgeCheckIcon, title: "Verified Sellers", text: "Our team checks each seller's NID or business document before they can sell.", accent: accents.teal },
+  { icon: ListChecksIcon, title: "Moderated Listings", text: "A person on our team reads every listing before buyers can see it.", accent: accents.mustard },
+  { icon: ShieldCheckIcon, title: "Secure Payments", text: "Pay by card through Stripe. If something goes wrong, you can ask for a refund.", accent: accents.sage },
+  { icon: StarIcon, title: "Community Reviews", text: "Only buyers who received their item can leave a review.", accent: accents.coral },
   {
     icon: BotIcon,
     title: "AI Shopping Assistant",
-    text: "Describe what you want and get real listings.",
+    text: "Type “a used iPhone under BDT 30,000 in Dhaka” and Bechu finds real listings.",
     accent: accents.plum,
     tag: "AI-powered",
   },
@@ -71,8 +71,7 @@ export default function HomePage() {
           <div className="space-y-6">
             <h1 className={`text-h1 ${reveal}`}>Give good things a second home</h1>
             <p className={`max-w-prose text-lg text-muted-foreground ${reveal} animation-delay-75`}>
-              Bechedaw.com is the marketplace for pre-owned goods. Buy from verified sellers, sell what
-              you no longer need, and pay securely online.
+              Buy and sell pre-owned goods across Bangladesh. Phones, sofas, books and bikes from sellers our team has checked, with safe card payment.
             </p>
             <div className={`flex flex-wrap gap-3 pt-2 ${reveal} animation-delay-150`}>
               <StartSelling />
@@ -95,8 +94,8 @@ export default function HomePage() {
       <Section tone="cream">
         <SectionHeader
           title="Featured Listings"
-          text="Hand-checked items from verified sellers, newest first."
-          link={{ href: "/listings", label: "All listings" }}
+          text="Picked by our team from approved sellers."
+          link={{ href: "/listings", label: "See all listings" }}
         />
         <Suspense fallback={<Skeletons count={4} grid={cardGrid} Card={ListingCardSkeleton} />}>
           <FeaturedListings />
@@ -106,7 +105,7 @@ export default function HomePage() {
       <Section tone="white" id="how-it-works">
         <SectionHeader
           title="How Bechedaw.com Works"
-          text="From sign-up to review in four simple steps."
+          text="Four steps, from sign-up to review."
         />
         <ol className="grid gap-10 lg:grid-cols-4 lg:gap-8">
           {steps.map((step, index) => (
@@ -118,8 +117,8 @@ export default function HomePage() {
       <Section tone="cream">
         <SectionHeader
           title="Popular Categories"
-          text="Find what you need faster by starting from a category."
-          link={{ href: "/categories", label: "All categories" }}
+          text="Start with a category, then narrow it down by price and area."
+          link={{ href: "/categories", label: "See all categories" }}
         />
         <Suspense fallback={<Skeletons count={6} grid={threeColumns} Card={CategoryCardSkeleton} />}>
           <PopularCategories />
@@ -129,7 +128,7 @@ export default function HomePage() {
       <Section tone="sage">
         <SectionHeader
           title="Why Choose Bechedaw.com?"
-          text="A marketplace built on trust, for buyers and sellers alike."
+          text="Buying from a stranger should not feel like a gamble. This is how we make it safer."
         />
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
           {benefits.map(({ icon: Icon, title, text, accent, tag }) => (
@@ -169,8 +168,8 @@ export default function HomePage() {
         <div className="blob -top-40 -right-24 size-[28rem] bg-primary-foreground/5" aria-hidden />
         <FadeIn className="relative page-container section-y">
           <SectionHeader
-            title="Have something you no longer use?"
-            text="Turn it into money and make someone else happy. Adding a listing takes only a few minutes."
+            title="Got something you no longer use?"
+            text="List it in a few minutes with photos and a price. We check it, and buyers can find it by your area."
             isDark
           >
             <StartSelling />
@@ -218,7 +217,7 @@ function Step({ title, text, number, isLast }: (typeof steps)[number] & { number
 
 async function FeaturedListings() {
   const listings = await getFeaturedListings().catch(() => null);
-  if (!listings) return <LoadError text="The listings could not be loaded." />;
+  if (!listings) return <LoadError text="We could not load the listings." />;
   if (!listings.length) return <p className="py-12 text-center text-muted-foreground">No listings yet</p>;
 
   return (
@@ -234,7 +233,7 @@ async function FeaturedListings() {
 
 async function PopularCategories() {
   const categories = await getCategories({ activeOnly: true }).catch(() => null);
-  if (!categories) return <LoadError text="The categories could not be loaded." />;
+  if (!categories) return <LoadError text="We could not load the categories." />;
 
   return (
     <div className={threeColumns}>
@@ -263,7 +262,7 @@ async function Testimonials() {
           ))}
         </ul>
       ) : (
-        <LoadError text="The reviews could not be loaded." />
+        <LoadError text="We could not load the reviews." />
       )}
     </TestimonialSection>
   );
@@ -272,7 +271,7 @@ async function Testimonials() {
 function TestimonialSection({ children }: { children: ReactNode }) {
   return (
     <Section tone="white">
-      <SectionHeader title="What Our Buyers Say" text="Real reviews from buyers after their order arrived." />
+      <SectionHeader title="What Our Buyers Say" text="Written by buyers after their item arrived." />
       {children}
     </Section>
   );

@@ -138,7 +138,7 @@ export function FiltersSheet(props: PanelProps) {
       <SheetContent side="left" className="overflow-y-auto">
         <SheetHeader>
           <SheetTitle>Filters</SheetTitle>
-          <SheetDescription>Narrow down the listings.</SheetDescription>
+          <SheetDescription>Narrow down by category, condition, price and area.</SheetDescription>
         </SheetHeader>
         <div className="px-4 pb-4">
           <FilterPanel {...props} onDone={() => setOpen(false)} />
