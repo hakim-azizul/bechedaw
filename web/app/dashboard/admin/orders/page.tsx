@@ -61,7 +61,7 @@ export default async function ManageOrdersPage({ searchParams }: PageProps<"/das
 async function Orders({ filters }: { filters: Filters }) {
   const { data, meta } = await apiGetPage<Order>(filtersUrl("/orders", filters));
   const pageUrl = (page: number) => filtersUrl(PATH, { ...filters, page: String(page) });
-  // For example after a refund, while filtering on paid orders.
+  // After an action the last page can be empty; then the new last page opens.
   if (!data.length && meta.total) redirect(pageUrl(meta.totalPages));
 
   if (!data.length) {

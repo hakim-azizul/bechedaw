@@ -17,7 +17,6 @@ import { api } from "@/lib/api";
 import type { User } from "./page";
 import { UserDetails } from "./user-details";
 
-// The menu at the end of a table row.
 export function UserActions({ user }: { user: User }) {
   const router = useRouter();
   const [dialog, setDialog] = useState<"details" | "promote" | "ban" | null>(null);

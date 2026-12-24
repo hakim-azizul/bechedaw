@@ -16,7 +16,7 @@ import {
 import { api, errorMessage } from "@/lib/api";
 import type { Application } from "./page";
 
-// The menu at the end of a table row. A decided application without a document needs none.
+// A decided application without a document needs none.
 export function ApplicationActions({ application }: { application: Application }) {
   const router = useRouter();
   const [dialog, setDialog] = useState<"approve" | "reject" | null>(null);

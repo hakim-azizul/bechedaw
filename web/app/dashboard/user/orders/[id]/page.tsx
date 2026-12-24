@@ -16,7 +16,7 @@ import { guardDashboard } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Order Details" };
 
-// Approved sellers see their purchases here too, with their own sidebar (Q-77).
+// Approved sellers see their purchases here too, with their own sidebar.
 export default async function OrderPage({ params }: PageProps<"/dashboard/user/orders/[id]">) {
   const { id } = await params;
   await guardDashboard(`/dashboard/user/orders/${id}`);

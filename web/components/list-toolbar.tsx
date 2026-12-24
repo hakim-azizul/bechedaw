@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Spinner } from "@/components/ui/spinner";
 import { filtersUrl } from "@/lib/listings";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 type Props = {
   path: string;

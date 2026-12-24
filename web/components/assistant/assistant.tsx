@@ -37,7 +37,7 @@ type Answer = { reply: string; listings: Suggestion[] };
 // An answer is missing while the assistant is thinking, or when it failed.
 type Turn = { question: string; answer?: Answer };
 
-// Each starter has its own icon and accent color (Q-126).
+// Each starter has its own icon and accent color.
 const STARTERS = [
   { text: "I need a used iPhone under 30,000 BDT in Dhaka", Icon: SmartphoneIcon, accent: accents.teal },
   { text: "Which condition is good for a phone?", Icon: TagIcon, accent: accents.mustard },

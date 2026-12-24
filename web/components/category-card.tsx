@@ -15,7 +15,7 @@ export const cardGrid = "grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl
 export const cardHover = "transition duration-200 hover:shadow-lg hover:shadow-foreground/10 motion-safe:hover:-translate-y-1";
 export const imageZoom = "transition-transform duration-300 ease-out motion-safe:group-hover:scale-104";
 
-// The caption sits on its own soft tint with a colored stripe on top; `index` picks the color (Q-122).
+// The caption sits on its own soft tint with a colored stripe on top; `index` picks the color.
 export function CategoryCard({ category, index }: { category: Category; index: number }) {
   const accent = categoryAccents[index % categoryAccents.length];
   return (

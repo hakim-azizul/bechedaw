@@ -16,7 +16,7 @@ import {
 import { api } from "@/lib/api";
 import type { Listing } from "@/lib/listings";
 
-// The menu at the end of a table row. A sold listing can only be viewed.
+// A sold listing can only be viewed.
 export function ListingActions({ listing: { _id, title, status } }: { listing: Listing }) {
   const router = useRouter();
   const [deleting, setDeleting] = useState(false);

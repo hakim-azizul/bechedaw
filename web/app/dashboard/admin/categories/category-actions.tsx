@@ -30,7 +30,6 @@ export function AddCategory() {
   );
 }
 
-// The menu at the end of a table row.
 export function CategoryActions({ category }: { category: Category }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);

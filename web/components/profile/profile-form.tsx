@@ -25,8 +25,7 @@ export type Profile = {
   businessDescription: string | null;
 };
 
-// Validates the profile form of buyers and admins. Only the name is required; an empty phone or
-// address is sent as "", which clears it. The image is optional, because the current one can stay.
+// Validates the profile form of buyers and admins; an empty phone or address clears it.
 const profileSchema = z.object({
   name: z.string().trim().min(1, "Name is required.").max(100, "Use at most 100 characters."),
   phone: z.string().trim().max(20, "Use at most 20 characters."),

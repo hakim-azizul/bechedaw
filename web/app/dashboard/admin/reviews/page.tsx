@@ -50,7 +50,7 @@ export default async function ManageReviewsPage({ searchParams }: PageProps<"/da
 async function Reviews({ filters }: { filters: Filters }) {
   const { data, meta } = await apiGetPage<AdminReview>(filtersUrl("/reviews", filters));
   const pageUrl = (page: number) => filtersUrl(PATH, { ...filters, page: String(page) });
-  // For example after removing the only review of the last page.
+  // After an action the last page can be empty; then the new last page opens.
   if (!data.length && meta.total) redirect(pageUrl(meta.totalPages));
 
   if (!data.length) {
@@ -79,7 +79,6 @@ async function Reviews({ filters }: { filters: Filters }) {
                   <Stars rating={review.rating} />
                   <p className="wrap-anywhere whitespace-pre-line">{review.comment}</p>
                   <SaleLink isAdmin orderId={review.orderId} title={review.title} />
-                  {/* On small screens the other columns are hidden, so their values are here. */}
                   <p className="text-sm text-muted-foreground wrap-anywhere lg:hidden">
                     Buyer: {review.reviewer.name}, Seller: {review.seller.name} · {formatDate(review.createdAt)}
                   </p>

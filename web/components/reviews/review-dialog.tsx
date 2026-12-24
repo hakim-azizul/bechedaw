@@ -22,8 +22,7 @@ import { useFormErrors } from "@/hooks/use-form-errors";
 import { api, errorMessage } from "@/lib/api";
 import type { Order } from "@/lib/orders";
 
-// Validates the review form with the same limits as the API: 1 to 5 stars and a comment. A form gives
-// text, so coerce turns "5" into 5. Without a chosen star there is no number, which shows the message.
+// Validates the review form: 1 to 5 stars (coerce turns "5" into 5) and a comment.
 const reviewSchema = z.object({
   rating: z.coerce.number("Choose a rating.").int().min(1).max(5),
   comment: z.string().trim().min(1, "Write a comment.").max(500, "Use at most 500 characters."),

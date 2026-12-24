@@ -9,8 +9,7 @@ import { CancelledPayment } from "./cancelled-payment";
 
 export const metadata: Metadata = { title: "Payment cancelled" };
 
-// Where Stripe's back link leads. The item stays reserved for a short time, so the buyer can try again
-// (Q-105, Q-107).
+// Where Stripe's back link leads. The item stays reserved for a short time, so the buyer can try again.
 export default async function PaymentCancelPage({ searchParams }: PageProps<"/payment/cancel">) {
   const { orderId } = await searchParams;
   const order = await getMyOrder(orderId, true);

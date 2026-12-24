@@ -1,6 +1,6 @@
 import { MailIcon, MapPinIcon } from "lucide-react";
 
-// Placeholder details, because this is a demo project (Q-97).
+// Placeholder details, because this is a demo project.
 export const CONTACT = { email: "support@bechedaw.com", location: "Dhaka, Bangladesh" };
 
 export function ContactDetails() {

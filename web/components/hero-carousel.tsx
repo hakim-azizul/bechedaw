@@ -12,7 +12,7 @@ import "swiper/css/effect-fade";
 import "swiper/css/pagination";
 
 // Four of the seeded categories, with their Cloudinary images. They are fixed here instead of loaded
-// from the API, so the first image can start loading at once (Q-117).
+// from the API, so the first image can start loading at once.
 const slides = [
   { slug: "furniture", name: "Furniture", text: "Sofas, tables, beds and storage", image: "https://res.cloudinary.com/lzszb2ca/image/upload/v1797626244/bechedaw/categories/furniture.jpg" },
   { slug: "electronics", name: "Electronics", text: "Phones, laptops, cameras and accessories", image: "https://res.cloudinary.com/lzszb2ca/image/upload/v1797626243/bechedaw/categories/electronics.jpg" },

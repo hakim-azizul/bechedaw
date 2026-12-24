@@ -10,8 +10,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useCheckout } from "@/hooks/use-checkout";
 import { useFormErrors } from "@/hooks/use-form-errors";
 
-// Validates where to send the order, with the same limits as the API (api/src/modules/orders).
-// - phone: digits, spaces and "-", with an optional "+" in front
+// Validates where to send the order, with the same limits as the API.
 const deliverySchema = z.object({
   name: z.string().trim().min(1, "Name is required.").max(100, "Use at most 100 characters."),
   phone: z

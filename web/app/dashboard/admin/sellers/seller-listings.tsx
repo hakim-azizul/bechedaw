@@ -9,7 +9,7 @@ import { formatPrice } from "@/lib/format";
 import type { Listing } from "@/lib/listings";
 import type { Seller } from "./page";
 
-// A drawer with the newest listings of a seller (Q-78).
+// A drawer with the newest listings of a seller.
 export function SellerListings({ seller, onClose }: { seller: Seller; onClose: () => void }) {
   const [listings, setListings] = useState<Listing[]>();
   const [error, setError] = useState("");

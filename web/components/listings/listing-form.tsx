@@ -17,9 +17,7 @@ import { api, ApiError, errorMessage } from "@/lib/api";
 import { CONDITIONS, type Listing } from "@/lib/listings";
 import { uploadImage } from "@/lib/upload";
 
-// Validates the listing form with the same limits as the API (api/src/modules/listings).
-// - price: an input always gives text, so an empty one is refused first and then turned into a number
-// - images: only the number of them; ImagesField already checked the type and size of each file
+// Validates the listing form with the same limits as the API; ImagesField checks each file itself.
 const listingSchema = z.object({
   title: z.string().trim().min(1, "Title is required.").max(100, "Use at most 100 characters."),
   description: z

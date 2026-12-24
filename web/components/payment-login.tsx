@@ -6,7 +6,7 @@ import { loginPath } from "@/lib/redirects";
 import { getSession } from "@/lib/session";
 
 // The payment pages for anyone who is not the buyer of the order. It never repeats what the address
-// says, because anybody can type "?status=confirmed" (Q-82).
+// says, because anybody can type "?status=confirmed".
 export async function PaymentLogin({ title, path }: { title: string; path: string }) {
   const session = await getSession();
   return (

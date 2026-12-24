@@ -88,7 +88,7 @@ export async function getReceipt(orderId: string): Promise<Receipt | "not-paid" 
 
 // Server only: one order of the logged-in buyer. Returns null for guests, who can open the payment pages,
 // and for everyone who is not the buyer. With `hasLeft` it also tells the API that the buyer came back
-// from Stripe without paying, which shortens the reservation (Q-107). Reloading the page is harmless.
+// from Stripe without paying, which shortens the reservation. Reloading the page is harmless.
 export async function getMyOrder(id: unknown, hasLeft = false): Promise<OrderDetails | null> {
   const session = await getSession();
   if (session?.isBanned) redirect("/banned");
@@ -117,7 +117,7 @@ export function secondsToPay({ status, expiresAt }: Order) {
   return Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 1000));
 }
 
-// Explains why a buyer cannot order an item for a while (Q-107).
+// Explains why a buyer cannot order an item for a while.
 export function blockedText(blockedUntil: string) {
   const minutes = Math.max(1, Math.ceil((new Date(blockedUntil).getTime() - Date.now()) / 60_000));
   return `You cancelled the payment for this item 3 times. You can order it again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}.`;

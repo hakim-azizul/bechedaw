@@ -4,7 +4,6 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { api } from "@/lib/api";
 
-// For admins: bans the user, or unbans someone who is banned.
 export function BanDialog({
   user: { _id, name, isBanned },
   ...dialog

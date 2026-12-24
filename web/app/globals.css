@@ -31,7 +31,7 @@
   --border: #e2dbcc;
   --input: #e2dbcc;
   --ring: #2f4b3c;
-  /* Four accents (Q-122). The base is for shapes only; text and icons on the tint use the ink. */
+  /* Four accents. The base is for shapes only; text and icons on the tint use the ink. */
   --mustard: #e0a526;
   --mustard-tint: #fbf0d5;
   --mustard-ink: #7a5300;
@@ -188,7 +188,7 @@
   }
 }
 
-/* Toasts (Q-125). Each type has a color for the left border, the light tint and the progress bar, and an
+/* Toasts. Each type has a color for the left border, the light tint and the progress bar, and an
    ink for the icon (at least 6:1 on the tint): success green, error red, warning mustard, the rest teal.
    The bar is a background that shrinks while the toast waits, and stops while the stack is open on hover,
    like the timer of Sonner. The toast springs in a little past its place. With reduced motion Sonner
@@ -251,7 +251,7 @@
   }
 }
 
-/* The assistant launcher shines once, a light band sweeping across it after the page loads (Q-126).
+/* The assistant launcher shines once, a light band sweeping across it after the page loads.
    Not with reduced motion. */
 .assistant-shine {
   position: absolute;

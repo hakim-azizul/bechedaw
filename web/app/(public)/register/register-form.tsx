@@ -49,7 +49,7 @@ export function RegisterForm({ defaultIntent }: { defaultIntent: Intent }) {
     }
   }
 
-  // The account exists at this point, so a failed upload must not stop the registration (Q-91).
+  // The account exists at this point, so a failed upload must not stop the registration.
   async function saveProfileImage(file: File) {
     try {
       await api("/users/me", "PATCH", { profileImage: await uploadImage("profile-image", file) });

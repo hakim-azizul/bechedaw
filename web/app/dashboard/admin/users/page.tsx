@@ -51,7 +51,7 @@ export default async function ManageUsersPage({ searchParams }: PageProps<"/dash
 async function Users({ filters }: { filters: Record<string, string | undefined> }) {
   const { data, meta } = await apiGetPage<User>(filtersUrl("/users", filters));
   const pageUrl = (page: number) => filtersUrl(PATH, { ...filters, page: String(page) });
-  // For example after promoting the only user of the last page.
+  // After an action the last page can be empty; then the new last page opens.
   if (!data.length && meta.total) redirect(pageUrl(meta.totalPages));
 
   if (!data.length) {

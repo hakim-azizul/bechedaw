@@ -1,4 +1,4 @@
-// The four accent colors of Q-122 as Tailwind classes, plus the brand sage. `tint` is a background, `ink`
+// The four accent colors as Tailwind classes, plus the brand sage. `tint` is a background, `ink`
 // the text and icon color on it (at least 5.5:1), `base` a solid shape such as a stripe.
 export const accents = {
   teal: { tint: "bg-teal-tint", ink: "text-teal-ink", base: "border-teal" },

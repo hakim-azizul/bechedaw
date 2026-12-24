@@ -16,7 +16,7 @@ import {
 import { api, errorMessage } from "@/lib/api";
 import type { Listing } from "@/lib/listings";
 
-// The menu at the end of a table row. What an admin can do depends on the status.
+// What an admin can do depends on the status.
 export function ListingActions({ listing }: { listing: Listing }) {
   const router = useRouter();
   const [asking, setAsking] = useState(false);

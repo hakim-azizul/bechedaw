@@ -12,8 +12,7 @@ import { useFormErrors } from "@/hooks/use-form-errors";
 
 const SUBJECTS = { order: "Order", listing: "Listing", selling: "Selling", other: "Other" };
 
-// Validates the contact form: every field is required, the email must look like one, the subject must
-// be one of the four in the list, and the message needs at least 10 characters, so it says something.
+// Validates the contact form: every field is required and the message needs at least 10 characters.
 const contactSchema = z.object({
   name: z.string().trim().min(1, "Name is required.").max(100, "Use at most 100 characters."),
   email: z.email("Enter a valid email."),
@@ -28,7 +27,7 @@ const contactSchema = z.object({
 // As a ref: moves focus to the thank-you heading, so a screen reader announces it.
 const focusNow = (element: HTMLElement | null) => element?.focus();
 
-// UI only (Q-33): the message is checked, but nothing is sent or stored.
+// UI only: the message is checked, but nothing is sent or stored.
 export function ContactForm() {
   const { errors, showErrors, clearError } = useFormErrors();
   const [sentBy, setSentBy] = useState<string | null>(null);

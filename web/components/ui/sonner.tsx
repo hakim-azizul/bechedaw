@@ -7,7 +7,7 @@ import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon
 const DURATION = 5000
 
 // ShadCN toaster, fixed to the light theme because the site has no dark mode. The colors per type, the
-// progress bar and the spring are in globals.css (Q-125).
+// progress bar and the spring are in globals.css.
 const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner

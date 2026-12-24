@@ -23,8 +23,7 @@ import { api, ApiError, errorMessage } from "@/lib/api";
 import type { Category } from "@/lib/categories";
 import { optionalImageSchema, uploadImage } from "@/lib/upload";
 
-// Validates the category form before anything is sent. Only the name is required.
-// A switch that is on sends "on" and one that is off sends nothing, so this turns it into true/false.
+// Validates the category form; a switch sends "on" or nothing, so it is turned into true or false.
 const categoryFormSchema = z.object({
   name: z.string().trim().min(1, "Name is required.").max(50, "Use at most 50 characters."),
   description: z.string().trim().max(300, "Use at most 300 characters."),

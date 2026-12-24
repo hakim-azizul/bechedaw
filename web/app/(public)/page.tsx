@@ -32,7 +32,7 @@ const steps = [
   { title: "Receive your product and leave a review", text: "Tell others how it went and help good sellers stand out." },
 ];
 
-// Each benefit has its own accent color (Q-122). Only the assistant has a tag, because it is the one
+// Each benefit has its own accent color. Only the assistant has a tag, because it is the one
 // benefit that works differently.
 const benefits = [
   { icon: BadgeCheckIcon, title: "Verified Sellers", text: "Our team approves every seller first.", accent: accents.teal },
@@ -247,7 +247,7 @@ async function PopularCategories() {
   );
 }
 
-// The whole section, title included, is hidden when there are no good reviews (Q-20).
+// The whole section, title included, is hidden when there are no good reviews.
 async function Testimonials() {
   const testimonials = await getTestimonials().catch(() => null);
   if (testimonials?.length === 0) return null;

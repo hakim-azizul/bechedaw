@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 
-// UI only (FR-PAGE-02): nothing is sent or stored.
+// UI only: nothing is sent or stored.
 export function NewsletterForm() {
   const [submitted, setSubmitted] = useState(false);
 

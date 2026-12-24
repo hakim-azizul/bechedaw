@@ -35,7 +35,7 @@ export type Side = "buyer" | "seller";
 
 // The next step that this side can take, or nothing (docs/domain/state-machines.md, Order).
 function nextStep({ status, snapshot: { title }, refundRequest }: Order, side: Side) {
-  // An open refund request freezes the order (Q-53).
+  // An open refund request freezes the order.
   if (refundRequest && refundRequest.status !== "rejected") return null;
   if (side === "seller" && status === "confirmed") {
     return {
@@ -61,8 +61,8 @@ function nextStep({ status, snapshot: { title }, refundRequest }: Order, side: S
   };
 }
 
-// Once per paid order: before the delivery, or within 3 days after the seller marked it as delivered
-// (Q-41). The API checks this again.
+// Once per paid order: before the delivery, or within 3 days after the seller marked it as delivered.
+// The API checks this again.
 function canAskRefund({ status, paymentStatus, refundRequest, deliveredBy, deliveredAt }: Order) {
   if (paymentStatus !== "paid" || refundRequest) return false;
   if (status === "confirmed" || status === "shipped") return true;
@@ -142,7 +142,7 @@ function useOrderActions(order: Order, side: Side) {
   return { actions, dialogs, pending };
 }
 
-// The menu at the end of a table row. A buyer's order has its own page; a sale opens in a drawer (Q-78).
+// The menu at the end of a table row. A buyer's order has its own page; a sale opens in a drawer.
 export function OrderMenu({ order, side }: { order: Order; side: Side }) {
   const [isViewing, setIsViewing] = useState(false);
   const { actions, dialogs, pending } = useOrderActions(order, side);

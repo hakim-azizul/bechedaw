@@ -1,8 +1,7 @@
 import { z } from "zod";
 import { api, ApiError } from "@/lib/api";
 
-// Validates a file from an image field: one must be chosen, JPG or PNG, at most 5 MB.
-// An empty file field gives a file of 0 bytes, which is why min(1) means "nothing chosen".
+// Validates a chosen JPG or PNG image of at most 5 MB; an empty file field gives 0 bytes.
 export const imageSchema = z
   .file()
   .min(1, "Choose an image.")
@@ -16,8 +15,7 @@ export const documentSchema = z
   .mime(["image/jpeg", "image/png", "application/pdf"], "Choose a JPG, PNG or PDF file.")
   .max(5 * 1024 * 1024, "The file can be at most 5 MB.");
 
-// Validate a file field that may stay empty: no file becomes undefined, any other file is checked
-// with the schema above.
+// Validates a file field that may stay empty: no file becomes undefined.
 const emptyToUndefined = (file: unknown) => (file instanceof File && !file.size ? undefined : file);
 export const optionalImageSchema = z.preprocess(emptyToUndefined, imageSchema.optional());
 export const optionalDocumentSchema = z.preprocess(emptyToUndefined, documentSchema.optional());

@@ -1,8 +1,8 @@
 type Review = { rating: number; comment: string; createdAt: string };
 export type MyReview = Review & { _id: string; orderId: string; title: string; seller: { _id: string; name: string } };
 export type AdminReview = MyReview & { reviewer: { _id: string; name: string } };
-export type SellerReview = Review & { name: string };
-export type Testimonial = { rating: number; comment: string; name: string };
+type SellerReview = Review & { name: string };
+type Testimonial = { rating: number; comment: string; name: string };
 
 // Server only. Public data, so no login is needed.
 async function load(path: string) {

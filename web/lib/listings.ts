@@ -32,10 +32,10 @@ export const SORTS = {
   popular: "Most popular",
 };
 
-// The search parameters of API-LISTING-01 that a visitor can set. They are kept in the page URL, so a
+// The search parameters that a visitor can set. They are kept in the page URL, so a
 // refresh, the back button and a shared link all show the same results.
 const FILTERS = ["q", "categoryId", "minPrice", "maxPrice", "condition", "location", "sort", "page"] as const;
-// Admins have three more (API-ADMIN-05).
+// Admins have three more.
 const ADMIN_FILTERS = [...FILTERS, "status", "sellerId", "isFeatured"] as const;
 export type Filters = Partial<Record<(typeof ADMIN_FILTERS)[number], string>>;
 

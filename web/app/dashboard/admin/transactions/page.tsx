@@ -70,7 +70,7 @@ async function FailedRefunds({ filters }: { filters: Filters }) {
     filtersUrl("/admin/refunds/needs-attention", { page: filters.refundPage }),
   );
   const pageUrl = (page: number) => filtersUrl(PATH, { ...filters, refundPage: String(page) });
-  // For example after refunding the only one of the last page.
+  // After an action the last page can be empty; then the new last page opens.
   if (!data.length && meta.total) redirect(pageUrl(meta.totalPages));
 
   if (!data.length) {
@@ -98,7 +98,6 @@ async function FailedRefunds({ filters }: { filters: Filters }) {
                   <SaleLink isAdmin orderId={refund.orderId} title={`Order ${refund.orderId}`} />
                   <p className="text-sm text-muted-foreground">{sources[refund.source]}</p>
                   <p className="text-sm text-destructive wrap-anywhere">{refund.refundError}</p>
-                  {/* On small screens the other columns are hidden, so their values are here. */}
                   <p className="text-sm text-muted-foreground lg:hidden">
                     {formatPrice(refund.amount)} · {formatDateTime(refund.createdAt)}
                   </p>
@@ -123,7 +122,7 @@ async function Payments({ filters }: { filters: Filters }) {
   const { data, meta } = await apiGetPage<Payment>(filtersUrl("/admin/transactions", { status, from, to, sort, page }));
   const { revenue = 0 } = meta as PageMeta & { revenue?: number }; // missing after an invalid filter
   const pageUrl = (page: number) => filtersUrl(PATH, { ...filters, page: String(page) });
-  // For example after a refund, while filtering on paid payments.
+  // After an action the last page can be empty; then the new last page opens.
   if (!data.length && meta.total) redirect(pageUrl(meta.totalPages));
 
   return (

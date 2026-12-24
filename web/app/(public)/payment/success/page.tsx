@@ -11,7 +11,7 @@ import { VerifyingPayment } from "./verifying-payment";
 export const metadata: Metadata = { title: "Payment result" };
 
 // Stripe's buyers land here after the API has checked the payment. Only the order itself decides what is
-// shown; `status` in the address is ignored, because anybody can change it (Q-82).
+// shown; `status` in the address is ignored, because anybody can change it.
 export default async function PaymentResultPage({ searchParams }: PageProps<"/payment/success">) {
   const { orderId } = await searchParams;
   const order = await getMyOrder(orderId);

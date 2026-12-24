@@ -51,7 +51,7 @@ const tones: Record<Variant, string> = {
   sell: "bg-linear-to-br from-brand-accent-strong to-coral-ink text-white",
 };
 
-// Login and register (Q-123): a colorful banner beside the form from 1024 px, a short strip above the
+// Login and register: a colorful banner beside the form from 1024 px, a short strip above the
 // form below that. On register the form slides to the left and the banner to the right when Sell is
 // chosen; with "reduce motion" on, they switch at once.
 export function AuthLayout({

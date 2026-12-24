@@ -1,6 +1,5 @@
 import { TextField } from "@/components/text-field";
 
-// File field for the identity document.
 export function DocumentField({ name, label, hint, error }: { name: string; label: string; hint?: string; error?: string }) {
   return (
     <TextField

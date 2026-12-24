@@ -8,7 +8,7 @@ import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Account banned" };
 
-// The reason is never shown here (Q-82d).
+// The reason is never shown here.
 export default async function BannedPage() {
   const session = await getSession();
   if (!session) redirect("/");

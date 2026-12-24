@@ -31,7 +31,7 @@ export async function OrderList({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const query = await searchParams;
-  // Sellers never see an order that is not paid yet (BR-ORDER-15).
+  // Sellers never see an order that is not paid yet.
   const statuses = ORDER_STATUSES.filter((value) => side === "buyer" || value !== "pending");
   const isPayments = query.tab === "payments";
   const filters = readParams(query, ["status", "sort", "page"]);

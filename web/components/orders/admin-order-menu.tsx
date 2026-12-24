@@ -17,7 +17,7 @@ import { api } from "@/lib/api";
 import { formatPrice } from "@/lib/format";
 import type { Order } from "@/lib/orders";
 
-// The menu at the end of a table row in Manage Orders. An admin decides once about a refund request.
+// The row menu of Manage Orders. An admin decides once about a refund request.
 export function AdminOrderMenu({ order }: { order: Order }) {
   const router = useRouter();
   const [dialog, setDialog] = useState<"details" | "approved" | "rejected" | null>(null);
@@ -29,7 +29,7 @@ export function AdminOrderMenu({ order }: { order: Order }) {
       await api(`/orders/${_id}/refund-decision`, "POST", { decision, adminNote });
       toast.success(decision === "approved" ? "Refund approved. The money is sent back." : "Refund request rejected.");
     } finally {
-      router.refresh(); // also after a failure, because the request stays approved when Stripe fails (Q-61)
+      router.refresh(); // also after a failure, because the request stays approved when Stripe fails
     }
   }
 

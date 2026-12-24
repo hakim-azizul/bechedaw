@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "My Reviews" };
 
 const PATH = "/dashboard/user/reviews";
 
-// Approved sellers see the reviews of their purchases here too, with their own sidebar (Q-77).
+// Approved sellers see the reviews of their purchases here too, with their own sidebar.
 export default async function MyReviewsPage({ searchParams }: PageProps<"/dashboard/user/reviews">) {
   await guardDashboard(PATH);
   const filters = readParams(await searchParams, ["sort", "page"]);

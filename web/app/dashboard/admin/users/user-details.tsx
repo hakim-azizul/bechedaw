@@ -9,7 +9,7 @@ import { formatDate, formatPrice } from "@/lib/format";
 import type { Order } from "@/lib/orders";
 import type { User } from "./page";
 
-// A drawer with the contact details of a user and the newest 50 orders that they placed (Q-78).
+// A drawer with the contact details of a user and the newest 50 orders that they placed.
 export function UserDetails({ user, onClose }: { user: User; onClose: () => void }) {
   const { _id, name, email, phone, address, banReason, createdAt } = user;
   const [orders, setOrders] = useState<Order[]>();

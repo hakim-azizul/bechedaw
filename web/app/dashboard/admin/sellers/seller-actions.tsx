@@ -14,7 +14,6 @@ import {
 import type { Seller } from "./page";
 import { SellerListings } from "./seller-listings";
 
-// The menu at the end of a table row.
 export function SellerActions({ seller }: { seller: Seller }) {
   const [dialog, setDialog] = useState<"listings" | "ban" | null>(null);
   const { _id, name, isBanned } = seller;

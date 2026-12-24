@@ -20,10 +20,10 @@ export const metadata: Metadata = { title: "Wishlist" };
 
 const PATH = "/dashboard/user/wishlist";
 
-// A listing that is not public now has only these two fields (Q-80).
+// A listing that is not public now has only these two fields.
 type WishlistItem = (Listing & { status: "approved" | "sold" }) | { _id: string; status: "pending" | "rejected" };
 
-// Approved sellers see their saved listings here too, with their own sidebar (Q-77).
+// Approved sellers see their saved listings here too, with their own sidebar.
 export default async function WishlistPage({ searchParams }: PageProps<"/dashboard/user/wishlist">) {
   const { user } = await guardDashboard(PATH);
   const filters = readParams(await searchParams, ["sort", "page"]);

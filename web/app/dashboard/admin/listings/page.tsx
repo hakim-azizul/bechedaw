@@ -67,7 +67,7 @@ export default async function ManageListingsPage({ searchParams }: PageProps<"/d
 async function Listings({ filters }: { filters: Filters }) {
   const { data, meta } = await searchListings(filters, await getToken());
   const pageUrl = (page: number) => filtersUrl(PATH, { ...filters, page: String(page) });
-  // For example after approving the only pending listing of the last page.
+  // After an action the last page can be empty; then the new last page opens.
   if (!data.length && meta.total) redirect(pageUrl(meta.totalPages));
 
   if (!data.length) {
@@ -120,7 +120,6 @@ function ListingRow({ listing }: { listing: Listing }) {
             <p className="text-sm text-muted-foreground">
               {seller.name} · {category.name}
             </p>
-            {/* On small screens the other columns are hidden, so their values are here. */}
             <p className="text-sm text-muted-foreground lg:hidden">
               {formatPrice(price)} · {formatDate(createdAt)}
             </p>

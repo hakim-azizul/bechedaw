@@ -14,8 +14,7 @@ import { api } from "@/lib/api";
 import type { SellerApplication } from "@/lib/seller-application";
 import { optionalDocumentSchema, uploadDocument } from "@/lib/upload";
 
-// Validates the seller application with the same limits as the API. Only the business name is
-// required; the document can be added later.
+// Validates the seller application; only the business name is required.
 const applicationSchema = z.object({
   businessName: z
     .string()

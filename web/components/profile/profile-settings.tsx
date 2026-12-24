@@ -5,7 +5,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiGet } from "@/lib/server-api";
 
-// Content of the profile page in all three dashboards.
 export function ProfileSettings() {
   return (
     <>

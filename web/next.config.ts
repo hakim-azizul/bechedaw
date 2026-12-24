@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   // Vercel keeps the build cache between deployments, and the live site once got an old globals.css
   // without our colors. A build takes seconds, so it always starts fresh.
   experimental: { turbopackFileSystemCacheForBuild: false },
-  // Auth goes through the web domain, so the login cookie belongs to this site (Q-83).
+  // Auth goes through the web domain, so the login cookie belongs to this site.
   async rewrites() {
     return [
       {

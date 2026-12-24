@@ -36,7 +36,6 @@ export function Navbar() {
   );
 }
 
-// Opens /listings?q=...
 function SearchForm({ className }: { className?: string }) {
   return (
     <Form action="/listings" role="search" className={className}>

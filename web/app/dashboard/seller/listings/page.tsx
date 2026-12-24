@@ -49,7 +49,7 @@ export default async function MyListingsPage({ searchParams }: PageProps<"/dashb
 async function Listings({ filters }: { filters: Filters }) {
   const { data, meta } = await apiGetPage<Listing>(filtersUrl("/listings/mine", filters));
   const pageUrl = (page: number) => filtersUrl(PATH, { ...filters, page: String(page) });
-  // For example after deleting the only listing of the last page.
+  // After an action the last page can be empty; then the new last page opens.
   if (!data.length && meta.total) redirect(pageUrl(meta.totalPages));
 
   if (!data.length && (filters.status || Number(filters.page) > 1)) {
@@ -103,7 +103,6 @@ function ListingRow({ listing }: { listing: Listing }) {
           </div>
           <div className="min-w-0 space-y-0.5">
             <p className="font-medium wrap-anywhere">{title}</p>
-            {/* On small screens the other columns are hidden, so their values are here. */}
             <p className="text-sm text-muted-foreground lg:hidden">
               {formatPrice(price)} · {views} views · {formatDate(createdAt)}
             </p>

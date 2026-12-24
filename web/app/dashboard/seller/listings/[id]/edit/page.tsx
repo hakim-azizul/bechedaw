@@ -34,7 +34,7 @@ export default async function EditListingPage({ params }: PageProps<"/dashboard/
   );
 }
 
-// What the API will accept (docs/api/listings.md, API-LISTING-05).
+// What the API will accept (docs/api/listings.md).
 function explain({ status, isReserved, rejectionReason }: ListingDetails) {
   if (status === "sold") return "This listing is sold, so it can no longer be changed.";
   if (isReserved) return "A buyer is paying for this listing right now. Until that is done, you can only change the location.";

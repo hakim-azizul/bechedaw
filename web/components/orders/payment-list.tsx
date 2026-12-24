@@ -68,7 +68,6 @@ export function PaymentTable({ payments, side }: { payments: Payment[]; side: Si
                 )}
                 <p className="text-sm text-muted-foreground wrap-anywhere">ID {transactionId}</p>
                 {side === "admin" && <p className="text-sm text-muted-foreground wrap-anywhere">Order {orderId}</p>}
-                {/* On small screens the other columns are hidden, so their values are here. */}
                 <p className="text-sm text-muted-foreground lg:hidden">
                   {formatPrice(amount)} · Stripe · {formatDateTime(createdAt)}
                 </p>
