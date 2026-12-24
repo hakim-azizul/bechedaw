@@ -147,7 +147,7 @@ export function AuthLayout({
           {/* Below 1024 px the banner is this short strip above the form. */}
           <div className={cn("relative mt-6 overflow-hidden rounded-xl p-4 lg:hidden", tones[variant])}>
             <p className="font-heading text-lg font-semibold">{banner.title}</p>
-            <p className="mt-1 text-sm">{banner.text}</p>
+            <p className="mt-1">{banner.text}</p>
             <div aria-hidden className="absolute inset-x-0 bottom-0 flex h-1.5">
               <span className={cn("flex-1", variant === "sell" ? "bg-coral" : "bg-mustard")} />
               <span className={cn("flex-1", variant === "sell" ? "bg-coral-tint" : "bg-teal")} />

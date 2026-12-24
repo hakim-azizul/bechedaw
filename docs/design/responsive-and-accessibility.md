@@ -7,6 +7,7 @@ Purpose: Define responsive behavior and accessibility requirements.
 - Tablet: 640-1023px
 - Desktop: >=1024px
 - Wide: >=1280px
+- Extra wide: >=1536px (the page container grows to 1360 px)
 
 ## Responsive rules
 - Navbar becomes hamburger menu on mobile.
@@ -14,6 +15,8 @@ Purpose: Define responsive behavior and accessibility requirements.
 - Dashboard sidebar becomes drawer on mobile.
 - Tables: on mobile render stacked cards or horizontal scroll with sticky key column; actions remain reachable.
 - Checkout: single column mobile, two-column desktop.
+- Type is fluid (Q-128): headings and body grow with the screen from 360 px to 1440 px ([design-tokens.md](design-tokens.md#typography)). Body text is never below 16 px, prose is at most about 70 characters wide, and no page scrolls sideways.
+- On touch screens (`pointer: coarse`) every link, button and form control is at least 44 × 44 px; links inside running text, radio buttons, checkboxes and switches keep their size, and the carousel dots keep their look with a 44 px tap area.
 - Images use fixed aspect ratios (`aspect-[4/3]` for listings) with `object-cover`.
 
 ## Accessibility

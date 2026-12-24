@@ -33,18 +33,18 @@ Charts: `--primary` for lines and bars; the listing status ring uses `--primary`
 
 ## Typography
 - Font families: heading `Fraunces` (serif fallback), body `Inter` (sans fallback), wordmark only `Outfit` 700 (`font-logo`, Q-122).
-- Type scale (Q-120), as Tailwind classes in `web/app/globals.css`. Headings are Fraunces 600; the rest is Inter.
+- Type scale (Q-120, Q-128), as Tailwind classes in `web/app/globals.css`. Headings are Fraunces 600; the rest is Inter. Sizes are fluid (`clamp()`): they grow evenly from a 360 px screen to 1440 px and stay the same above.
 
 | Class | Use | Size | Line height | Letter spacing |
 |---|---|---|---|---|
-| `text-h1` | Page title (one per page) | 32 px phone to 44 px desktop | 1.12 | -0.02em |
-| `text-h2` | Section title, dashboard page title, listing title | 26 px to 34 px | 1.2 | -0.015em |
-| `text-h3` | Step, benefit and sub-section titles | 20 px | 1.35 | -0.01em |
+| `text-h1` | Page title (one per page) | 36 px to 64 px | 1.12 | -0.02em |
+| `text-h2` | Section title, dashboard page title, listing title | 28 px to 44 px | 1.2 | -0.015em |
+| `text-h3` | Step, benefit and sub-section titles | 20 px to 28 px | 1.35 | -0.01em |
 | `text-eyebrow` | Small uppercase label: footer column titles only (Inter 600) | 13 px | 1.2 | 0.08em |
-| `text-base` / `text-lg` | Body / subtitle | 16 / 18 px | 1.6 | 0 |
-| `text-sm` | Small text, meta, labels | 14 px | 1.5 | 0 |
+| `text-base` / `text-lg` | Body / subtitle | 16 to 18 px / 18 to 20 px | 1.6 | 0 |
+| `text-sm` | Small text only: meta, labels, badges and form hints, never paragraphs | 14 px | 1.5 | 0 |
 
-- Prose is at most 65 characters wide (`max-w-prose`). Headings use balanced line breaks.
+- Body text is never below 16 px. Prose is at most about 70 characters wide (`max-w-prose`, set to 52ch, because a ch is the width of a zero). Headings use balanced line breaks.
 - Section header: heading, subtitle and an optional link on the right, no eyebrow (Q-122); always left aligned (`web/components/section-header.tsx`).
 
 ## Spacing / radius / shadow
@@ -53,7 +53,7 @@ Charts: `--primary` for lines and bars; the listing status ring uses `--primary`
 - Shadows: one resting `shadow-card` on every card (Q-120). Cards that are links (listing, category, dashboard stat) also lift 4 px with a larger soft shadow on hover; other cards do not move.
 
 ## Layout
-- One page container (`page-container`): 1280 px wide, side padding 16 px, 24 px from 640 px, 32 px from 1024 px; navbar, sections and footer all use it (Q-120).
+- One page container (`page-container`): 1280 px wide (1360 px from a 1536 px screen, Q-128), side padding 16 px, 24 px from 640 px, 32 px from 1024 px; navbar, sections and footer all use it (Q-120).
 - Section padding (`section-y`): 56 px top and bottom on phones, 96 px from 1024 px. A section title sits 40 px above its content.
 - Section backgrounds on the home page take turns: cream (`--background`), white (`--card`), light sage (`--secondary` with a light dot pattern, `bg-dots`), and one dark green band (`--primary`) for the closing call to action. Soft rounded shapes sit behind the hero and that band. No heavy gradients.
 - Browse, Categories and category pages open with the section header as their h1, on a light sage band.

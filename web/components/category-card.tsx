@@ -41,7 +41,7 @@ export function CategoryCard({ category, index }: { category: Category; index: n
           <CardTitle>
             <h2>{category.name}</h2>
           </CardTitle>
-          <p className="mt-1 line-clamp-2 text-muted-foreground">{category.description}</p>
+          <p className="mt-1 line-clamp-2 text-base text-muted-foreground">{category.description}</p>
         </CardContent>
       </Card>
     </Link>

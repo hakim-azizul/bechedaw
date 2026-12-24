@@ -37,7 +37,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
         <CardTitle>
           <h2 className="line-clamp-2 break-words">{listing.title}</h2>
         </CardTitle>
-        <p className="line-clamp-2 text-sm break-words text-muted-foreground">{listing.description}</p>
+        <p className="line-clamp-2 text-base break-words text-muted-foreground">{listing.description}</p>
         <div className="mt-auto pt-1">
           <p className="text-lg font-semibold text-brand-accent-strong">{formatPrice(listing.price)}</p>
           <p className="flex items-center gap-1 text-sm text-muted-foreground">

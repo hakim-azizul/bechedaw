@@ -92,7 +92,7 @@ export function RegisterForm({ defaultIntent }: { defaultIntent: Intent }) {
                 autoComplete="organization"
                 error={errors.businessName}
               />
-              <p className="flex gap-2 rounded-lg bg-secondary p-3 text-sm text-secondary-foreground">
+              <p className="flex gap-2 rounded-lg bg-secondary p-3 text-secondary-foreground">
                 <InfoIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
                 Our team approves every seller before they can list. After you sign up, upload your NID or a business
                 document on your seller status page. You can shop while you wait.
@@ -129,7 +129,7 @@ function IntentToggle({ value, onChange }: { value: Intent; onChange: (value: In
         <RadioGroup.Item
           key={option}
           value={option}
-          className="relative flex items-center justify-center gap-2 rounded-md px-3 py-2.5 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=checked]:text-foreground"
+          className="relative flex min-h-11 items-center justify-center gap-2 rounded-md px-3 py-2.5 text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=checked]:text-foreground"
         >
           {value === option && (
             <motion.span layoutId="intent-pill" className="absolute inset-0 rounded-md bg-card shadow-card" />

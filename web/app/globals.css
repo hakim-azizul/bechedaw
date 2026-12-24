@@ -103,17 +103,18 @@
   --radius-lg: 14px;
   --radius-xl: 14px; /* ShadCN cards and dialogs use xl; our largest corner is 14px */
 
-  /* One type scale (design-tokens.md): text-h1, text-h2, text-h3, text-eyebrow; body is text-base and small
-     is text-sm. The two big headings grow with the screen from their mobile to their desktop size. */
-  --text-h1: clamp(2rem, 1.6rem + 1.6vw, 2.75rem);
+  /* One type scale (design-tokens.md): text-h1, text-h2, text-h3, text-eyebrow; body is text-base, the subtitle
+     text-lg and small text-sm. Headings, body and subtitle grow evenly from a 360 px screen to 1440 px:
+     h1 36 to 64 px, h2 28 to 44, h3 20 to 28, body 16 to 18, subtitle 18 to 20. */
+  --text-h1: clamp(2.25rem, 1.6667rem + 2.5926vw, 4rem);
   --text-h1--line-height: 1.12;
   --text-h1--letter-spacing: -0.02em;
   --text-h1--font-weight: 600;
-  --text-h2: clamp(1.625rem, 1.4rem + 0.9vw, 2.125rem);
+  --text-h2: clamp(1.75rem, 1.4167rem + 1.4815vw, 2.75rem);
   --text-h2--line-height: 1.2;
   --text-h2--letter-spacing: -0.015em;
   --text-h2--font-weight: 600;
-  --text-h3: 1.25rem;
+  --text-h3: clamp(1.25rem, 1.0833rem + 0.7407vw, 1.75rem);
   --text-h3--line-height: 1.35;
   --text-h3--letter-spacing: -0.01em;
   --text-h3--font-weight: 600;
@@ -121,7 +122,9 @@
   --text-eyebrow--line-height: 1.2;
   --text-eyebrow--letter-spacing: 0.08em;
   --text-eyebrow--font-weight: 600;
+  --text-base: clamp(1rem, 0.9583rem + 0.1852vw, 1.125rem);
   --text-base--line-height: 1.6;
+  --text-lg: clamp(1.125rem, 1.0833rem + 0.1852vw, 1.25rem);
   --text-lg--line-height: 1.6;
   --text-sm--line-height: 1.5;
   --text-2xl--line-height: 1.25;
@@ -130,11 +133,15 @@
   --shadow-card: 0 1px 2px rgb(31 42 36 / 0.05), 0 2px 6px rgb(31 42 36 / 0.04);
 }
 
-/* The one page width and side padding: navbar, every section and the footer. */
+/* The one page width and side padding: navbar, every section and the footer. 1280 px, and 1360 px
+   from a 1536 px screen. */
 @utility page-container {
   margin-inline: auto;
   width: 100%;
   max-width: 80rem;
+  @media (width >= 96rem) {
+    max-width: 85rem;
+  }
   padding-inline: 1rem;
   @media (width >= 40rem) {
     padding-inline: 1.5rem;
@@ -150,6 +157,12 @@
   @media (width >= 64rem) {
     padding-block: 6rem;
   }
+}
+
+/* Prose stops near 70 characters. A ch is the width of a zero, which is wider than an average letter,
+   so 52ch holds about 70 letters. Outside a layer, so it wins over Tailwind's own 65ch. */
+.max-w-prose {
+  max-width: 52ch;
 }
 
 /* A light dot pattern behind a quiet section. Decoration only. */
@@ -170,7 +183,7 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background font-sans text-foreground;
+    @apply bg-background font-sans text-base text-foreground;
     /* Fraunces without its soft corners and "wonky" letters; its optical size follows the font size.
        Inter has neither axis, so it does not change. */
     font-variation-settings: "SOFT" 0, "WONK" 0;
@@ -185,6 +198,31 @@
   button:not(:disabled),
   [role="button"]:not(:disabled) {
     cursor: pointer;
+  }
+  /* On touch screens every control is at least 44 px tall, and buttons 44 px wide. Links inside running
+     text are inline, so min-height does not apply to them. Radio buttons, checkboxes and switches keep
+     their size, because their label is part of the target. */
+  @media (pointer: coarse) {
+    :is(a, button, input, select, textarea, [role="button"], [role="tab"]):not(
+        [type="checkbox"], [type="radio"], [role="radio"], [role="checkbox"], [role="switch"], .swiper-pagination-bullet
+      ) {
+      min-height: 44px;
+    }
+    :is(a, button, [role="button"]):not([role="radio"], [role="checkbox"], [role="switch"], .swiper-pagination-bullet) {
+      min-width: 44px;
+    }
+  }
+}
+
+/* On touch screens the carousel dots stay 10 px dots with a 44 px area to tap. Outside the base layer,
+   because the Swiper styles are not in a layer and would win. */
+@media (pointer: coarse) {
+  .hero-dots .swiper-pagination-bullet {
+    box-sizing: content-box;
+    padding: 17px;
+    margin: 0 !important;
+    flex-shrink: 0;
+    background-clip: content-box;
   }
 }
 

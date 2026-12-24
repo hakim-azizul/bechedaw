@@ -146,7 +146,7 @@ export default function HomePage() {
                     )}
                   </div>
                   <h3 className="text-h3">{title}</h3>
-                  <p className="text-muted-foreground">{text}</p>
+                  <p className="text-base text-muted-foreground">{text}</p>
                 </CardContent>
               </Card>
             </li>
